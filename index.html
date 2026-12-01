@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Website resmi Leonardo Guruh Kencana. Kenali profil, perjalanan, karya, dan informasi lebih lanjut.">
+  <meta name="author" content="Leonardo Guruh Kencana">
+  <title>Leonardo Guruh Kencana | Official Website</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0b0b0b;
+      color: #f5f5f5;
+      line-height: 1.7;
+    }
+
+    :root {
+      --gold: #d6b56d;
+      --dark: #0b0b0b;
+      --light: #f5f0e5;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(10,10,10,.95);
+      border-bottom: 1px solid rgba(214,181,109,.3);
+      padding: 18px 8%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      color: var(--gold);
+      font-weight: bold;
+      letter-spacing: 2px;
+      font-size: 17px;
+    }
+
+    nav {
+      display: flex;
+      gap: 25px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-size: 13px;
+      transition: .3s;
+    }
+
+    nav a:hover {
+      color: var(--gold);
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 120px 20px 70px;
+      background:
+        radial-gradient(ellipse at center,
+        #292015 0%, #111 45%, #080808 100%);
+    }
+
+    .hero-content {
+      max-width: 850px;
+    }
+
+    .tagline {
+      color: var(--gold);
+      letter-spacing: 5px;
+      font-size: 12px;
+      margin-bottom: 25px;
+    }
+
+    .hero h1 {
+      font-size: clamp(38px, 8vw, 76px);
+      line-height: 1.15;
+      letter-spacing: 3px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 span {
+      color: var(--gold);
+    }
+
+    .hero p {
+      color: #ccc;
+      max-width: 600px;
+      margin: auto;
+      font-size: 16px;
+    }
+
+    .gold-line {
+      width: 75px;
+      height: 2px;
+      background: var(--gold);
+      margin: 30px auto;
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 30px;
+      padding: 13px 30px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      text-decoration: none;
+      letter-spacing: 1px;
+      transition: .3s;
+    }
+
+    .btn:hover {
+      background: var(--gold);
+      color: #111;
+    }
+
+    section {
+      padding: 100px 9%;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .section-title small {
+      color: var(--gold);
+      letter-spacing: 4px;
+    }
+
+    .section-title h2 {
+      font-size: 34px;
+      margin-top: 10px;
+    }
+
+    .about {
+      background: #111;
+    }
+
+    .about-content {
+      max-width: 800px;
+      margin: auto;
+      text-align: center;
+      color: #ccc;
+    }
+
+    .about-content h3 {
+      color: var(--gold);
+      font-size: 25px;
+      margin-bottom: 20px;
+    }
+
+    .journey {
+      background: #0b0b0b;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 25px;
+    }
+
+    .card {
+      background: #151515;
+      border: 1px solid #35302a;
+      padding: 35px 25px;
+      transition: .3s;
+    }
+
+    .card:hover {
+      transform: translateY(-7px);
+      border-color: var(--gold);
+    }
+
+    .card h3 {
+      color: var(--gold);
+      margin-bottom: 15px;
+    }
+
+    .card p {
+      color: #bbb;
+      font-size: 14px;
+    }
+
+    .quote {
+      text-align: center;
+      background: linear-gradient(135deg, #211a10, #101010);
+      padding: 90px 20px;
+    }
+
+    .quote h2 {
+      color: var(--gold);
+      font-size: 27px;
+      margin-bottom: 15px;
+    }
+
+    .quote p {
+      color: #ddd;
+      font-style: italic;
+    }
+
+    .contact {
+      background: #111;
+      text-align: center;
+    }
+
+    .contact p {
+      color: #ccc;
+      margin-bottom: 10px;
+    }
+
+    footer {
+      background: #070707;
+      text-align: center;
+      padding: 30px 15px;
+      color: #888;
+      border-top: 1px solid #292319;
+      font-size: 13px;
+    }
+
+    footer span {
+      color: var(--gold);
+    }
+
+    @media (max-width: 700px) {
+      header {
+        padding: 15px 5%;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      nav {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      nav a {
+        font-size: 11px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      section {
+        padding: 75px 7%;
+      }
+
+      .hero h1 {
+        font-size: 39px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">LGK.</div>
+    <nav>
+      <a href="#home">Beranda</a>
+      <a href="#about">Tentang</a>
+      <a href="#journey">Perjalanan</a>
+      <a href="#contact">Kontak</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <div class="tagline">OFFICIAL PERSONAL WEBSITE</div>
+
+      <h1>
+        LEONARDO<br>
+        <span>GURUH KENCANA</span>
+      </h1>
+
+      <div class="gold-line"></div>
+
+      <p>
+        Selamat datang di halaman resmi Leonardo Guruh Kencana.
+        Sebuah ruang untuk mengenal identitas, perjalanan,
+        pemikiran, dan berbagai hal tentang diri saya.
+      </p>
+
+      <a href="#about" class="btn">KENALI SAYA</a>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="section-title">
+      <small>GET TO KNOW ME</small>
+      <h2>Tentang Saya</h2>
+    </div>
+
+    <div class="about-content">
+      <h3>Leonardo Guruh Kencana</h3>
+
+      <p>
+        Saya adalah Leonardo Guruh Kencana.
+        Melalui website ini, saya ingin memperkenalkan
+        diri kepada publik serta membangun identitas
+        pribadi yang positif dan profesional.
+      </p>
+
+      <br>
+
+      <p>
+        Setiap perjalanan memiliki cerita, setiap pengalaman
+        memberikan pelajaran, dan setiap langkah merupakan
+        bagian dari proses untuk terus berkembang.
+      </p>
+    </div>
+  </section>
+
+  <section class="journey" id="journey">
+    <div class="section-title">
+      <small>MY PERSONAL SPACE</small>
+      <h2>Perjalanan & Identitas</h2>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>01. Profil</h3>
+        <p>
+          Mengenal lebih dekat sosok Leonardo Guruh Kencana
+          melalui profil dan latar belakang pribadi.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>02. Pengalaman</h3>
+        <p>
+          Ruang untuk berbagi perjalanan, pengalaman,
+          pencapaian, dan proses pengembangan diri.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>03. Visi</h3>
+        <p>
+          Terus bertumbuh, membangun relasi positif,
+          dan memberikan kontribusi yang bermakna.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="quote">
+    <h2>Every Journey Has a Story.</h2>
+    <p>
+      "Terus berkembang, terus melangkah,
+      dan jadilah versi terbaik dari diri sendiri."
+    </p>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="section-title">
+      <small>GET IN TOUCH</small>
+      <h2>Hubungi Saya</h2>
+    </div>
+
+    <p>Terima kasih telah mengunjungi website saya.</p>
+    <p>Untuk informasi dan kerja sama, silakan hubungi saya.</p>
+
+    <!-- Ganti dengan alamat email dan media sosial milikmu -->
+    <a href="mailto:emailkamu@example.com" class="btn">
+      HUBUNGI SAYA
+    </a>
+  </section>
+
+  <footer>
+    <p>
+      © 2026 <span>Leonardo Guruh Kencana</span>.
+      All Rights Reserved.
+    </p>
+    <p>Official Personal Website</p>
+  </footer>
+
+</body>
+</html>
