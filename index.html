@@ -277,6 +277,26 @@
       margin: 0 auto 25px;
       border: 3px solid #333;
       }
+    /* ACCORDION PROFIL, PENGALAMAN, DAN VISI */
+
+    .card {
+      cursor: pointer;
+      transition: all 0.4s ease;
+      }
+    .card-detail {
+      display: none;
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid #c9a45c;
+      text-align: left;
+    }
+    .card.active .card-detail {
+      display: block;
+    }
+    .card-detail p {
+      margin-bottom: 12px;
+      line-height: 1.7;
+    }
   </style>
 </head>
 
@@ -420,6 +440,14 @@
     </p>
     <p>Official Personal Website</p>
   </footer>
+
+ 
+  <script>
+    document.querySelectorAll('.cards .card').forEach(card => {
+      card.addEventListener('click', () => 
+        {card.classList.toggle('active') ;  });
+    });
+  </script>
 
 </body>
 </html>
