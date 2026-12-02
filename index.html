@@ -712,6 +712,13 @@ footer span {
   padding: 8px;
 }
 
+.network-image-grid img.image-potrait {
+  aspect-ratio: 730 / 1188;
+  height: auto;
+  object-fit: contain;
+  padding: 0;
+}
+
 @media (max-width: 600px) {
   .documentation-categories {
     gap: 10px;
@@ -1041,11 +1048,13 @@ footer span {
 
       <div class="network-image-grid">
 
-        <img src="layout-network-diagram-michelia-cctv.jpeg"
+        <img src="layout-network-diagram-michelia-cctv.jpg"
              alt="Layout Network Diagram 1">
 
-        <img src="IMG-20261202-WA0084.jpg"
-             alt="Layout Network Diagram 2">
+        <img 
+          class="image-portrait"
+          src="IMG-20261202-WA0084.jpg"
+          alt="Layout Network Diagram 2">
 
         <img src="layout-network-diagram-3.png"
              alt="Layout Network Diagram 3">
