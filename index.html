@@ -1109,6 +1109,7 @@ footer span {
 
 <a href="#home" class="back-top" id="backTop" aria-label="Kembali ke atas">↑</a>
 
+
 <script>
 /* ACCORDION */
 
@@ -1147,30 +1148,35 @@ window.addEventListener('scroll', () => {
   }
 });
 
-  // TEMPEL JAVASCRIPT BARU DI SINI
-  function showDocumentation(galleryId, button) {
+/* DOCUMENTATION CATEGORY */
 
-    const selectedGallery = document.getElementById(galleryId);
+function showDocumentation(galleryId, button) {
 
-    if (selectedGallery.classList.contains('active')) {
-      selectedGallery.classList.remove('active');
-      button.classList.remove('active');
-      return;
-    }
+  const selectedGallery = document.getElementById(galleryId);
 
-    document.querySelectorAll('.documentation-gallery')
-      .forEach(gallery => {
-        gallery.classList.remove('active');
-      });
-
-    document.querySelectorAll('.documentation-category')
-      .forEach(category => {
-        category.classList.remove('active');
-      });
-
-    selectedGallery.classList.add('active');
-    button.classList.add('active');
+  // Tutup galeri jika kategori yang sama diklik lagi
+  if (selectedGallery.classList.contains('active')) {
+    selectedGallery.classList.remove('active');
+    button.classList.remove('active');
+    return;
   }
+
+  // Tutup semua galeri
+  document.querySelectorAll('.documentation-gallery')
+    .forEach(gallery => {
+      gallery.classList.remove('active');
+    });
+
+  // Hapus status aktif semua kategori
+  document.querySelectorAll('.documentation-category')
+    .forEach(category => {
+      category.classList.remove('active');
+    });
+
+  // Tampilkan galeri yang dipilih
+  selectedGallery.classList.add('active');
+  button.classList.add('active');
+}
 
 </script>
 
