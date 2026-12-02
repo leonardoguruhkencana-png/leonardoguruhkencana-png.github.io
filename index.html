@@ -636,6 +636,100 @@ footer span {
     transition-duration: .01ms !important;
   }
 }
+  
+/* DOCUMENTATION CATEGORY */
+.documentation-categories {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin: 30px 0;
+}
+
+.documentation-category {
+  background: #171717;
+  border: 1px solid #9b7a3c;
+  border-radius: 12px;
+  padding: 25px 18px;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.documentation-category:hover,
+.documentation-category.active {
+  border-color: #d6b36a;
+  background: #242018;
+  transform: translateY(-3px);
+}
+
+.category-icon {
+  display: block;
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.category-title {
+  display: block;
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.category-subtitle {
+  display: block;
+  color: #c9a45c;
+  font-size: 12px;
+}
+
+.documentation-gallery {
+  display: none;
+  margin-top: 30px;
+}
+
+.documentation-gallery.active {
+  display: block;
+}
+
+.documentation-gallery h3 {
+  color: #c9a45c;
+  margin-bottom: 20px;
+}
+
+.network-image-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.network-image-grid img {
+  width: 100%;
+  height: 280px;
+  object-fit: contain;
+  background: #111;
+  border: 1px solid #9b7a3c;
+  border-radius: 10px;
+  padding: 8px;
+}
+
+@media (max-width: 600px) {
+  .documentation-categories {
+    gap: 10px;
+  }
+
+  .documentation-category {
+    padding: 18px 12px;
+  }
+
+  .category-title {
+    font-size: 13px;
+  }
+
+  .network-image-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 </head>
 
@@ -895,22 +989,74 @@ footer span {
 
 <!-- PROJECTS -->
 
+
 <section class="projects" id="projects">
   <div class="container">
+
+    <!-- JUDUL PROJECT DOCUMENTATION -->
     <div class="section-heading reveal">
       <small>SELECTED WORKS</small>
-      <h2>Projects & Documentation</h2>
-      <p>Dokumentasi perjalanan dan aktivitas dalam dunia teknologi jaringan.</p>
+      <h2>Project Documentation</h2>
+      <p>Dokumentasi perjalanan dan aktivitas</p>
     </div>
 
-    <div class="project-box reveal">
-      <h3>Project Documentation</h3>
-      <p>
-        Image progress
-      </p>
+    <!-- DUA KOTAK KATEGORI -->
+    <div class="documentation-categories">
+
+      <!-- KATEGORI PROJECT DOCUMENTATION -->
+      <button class="documentation-category"
+        onclick="showDocumentation('project-gallery', this)">
+
+        <span class="category-icon">📁</span>
+        <span class="category-title">Project Documentation</span>
+        <span class="category-subtitle">View project photos</span>
+
+      </button>
+
+      <!-- KATEGORI LAYOUT NETWORK DIAGRAM -->
+      <button class="documentation-category"
+        onclick="showDocumentation('network-gallery', this)">
+
+        <span class="category-icon">🌐</span>
+        <span class="category-title">Layout Network Diagram</span>
+        <span class="category-subtitle">View network diagrams</span>
+
+      </button>
+
     </div>
+
+    <!-- GALERI PROJECT DOCUMENTATION -->
+    <div id="project-gallery" class="documentation-gallery">
+
+      <h3>Project Documentation</h3>
+
+      <!-- MASUKKAN KODE FOTO DOKUMENTASI LAMA DI SINI -->
+
+    </div>
+
+    <!-- GALERI LAYOUT NETWORK DIAGRAM -->
+    <div id="network-gallery" class="documentation-gallery">
+
+      <h3>Layout Network Diagram</h3>
+
+      <div class="network-image-grid">
+
+        <img src="layout-network-diagram-1.png"
+             alt="Layout Network Diagram 1">
+
+        <img src="layout-network-diagram-2.png"
+             alt="Layout Network Diagram 2">
+
+        <img src="layout-network-diagram-3.png"
+             alt="Layout Network Diagram 3">
+
+      </div>
+
+    </div>
+
   </div>
 </section>
+
 
 <!-- QUOTE -->
 
@@ -1000,6 +1146,39 @@ window.addEventListener('scroll', () => {
     backTop.classList.remove('show');
   }
 });
+
+  <script>
+
+  // JAVASCRIPT LAMA WEBSITE-MU
+  function contohFungsi() {
+    console.log("Hello");
+  }
+
+  // TEMPEL JAVASCRIPT BARU DI SINI
+  function showDocumentation(galleryId, button) {
+
+    const selectedGallery = document.getElementById(galleryId);
+
+    if (selectedGallery.classList.contains('active')) {
+      selectedGallery.classList.remove('active');
+      button.classList.remove('active');
+      return;
+    }
+
+    document.querySelectorAll('.documentation-gallery')
+      .forEach(gallery => {
+        gallery.classList.remove('active');
+      });
+
+    document.querySelectorAll('.documentation-category')
+      .forEach(category => {
+        category.classList.remove('active');
+      });
+
+    selectedGallery.classList.add('active');
+    button.classList.add('active');
+  }
+
 </script>
 
 </body>
