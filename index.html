@@ -2,526 +2,999 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Website resmi Leonardo Guruh Kencana. Kenali profil, perjalanan, karya, dan informasi lebih lanjut.">
-  <meta name="author" content="Leonardo Guruh Kencana">
-  <title>Leonardo Guruh Kencana | Official Website</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Website resmi Leonardo Guruh Kencana — Network Engineer, Technology Enthusiast, dan personal portfolio.">
+<meta name="author" content="Leonardo Guruh Kencana">
+<meta name="theme-color" content="#080808">
 
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      scroll-behavior: smooth;
-    }
+<title>Leonardo Guruh Kencana | Official Website</title>
 
-    body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: #0b0b0b;
-      color: #f5f5f5;
-      line-height: 1.7;
-    }
+<style>
+:root {
+  --black: #080808;
+  --dark: #111111;
+  --card: #151515;
+  --gold: #d6b56d;
+  --gold-light: #f0d99c;
+  --white: #f5f0e5;
+  --muted: #aaa49a;
+  --border: rgba(214,181,109,.22);
+}
 
-    :root {
-      --gold: #d6b56d;
-      --dark: #0b0b0b;
-      --light: #f5f0e5;
-    }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
 
-    header {
-      position: fixed;
-      top: 0;
-      width: 100%;
-      z-index: 100;
-      background: rgba(10,10,10,.95);
-      border-bottom: 1px solid rgba(214,181,109,.3);
-      padding: 18px 8%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: var(--black);
+  color: var(--white);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
 
-    .logo {
-      color: var(--gold);
-      font-weight: bold;
-      letter-spacing: 2px;
-      font-size: 17px;
-    }
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
-    nav {
-      display: flex;
-      gap: 25px;
-    }
+.container {
+  width: min(1120px, 88%);
+  margin: auto;
+}
 
-    nav a {
-      color: white;
-      text-decoration: none;
-      font-size: 13px;
-      transition: .3s;
-    }
+.gold {
+  color: var(--gold);
+}
 
-    nav a:hover {
-      color: var(--gold);
-    }
+/* NAVIGATION */
 
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 120px 20px 70px;
-      background:
-        radial-gradient(ellipse at center,
-        #292015 0%, #111 45%, #080808 100%);
-    }
+header {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+  background: rgba(8,8,8,.88);
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid var(--border);
+}
 
-    .hero-content {
-      max-width: 850px;
-    }
+.navbar {
+  width: min(1200px, 90%);
+  margin: auto;
+  min-height: 78px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
 
-    .tagline {
-      color: var(--gold);
-      letter-spacing: 5px;
-      font-size: 12px;
-      margin-bottom: 25px;
-    }
+.logo {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--gold);
+}
 
-    .hero h1 {
-      font-size: clamp(38px, 8vw, 76px);
-      line-height: 1.15;
-      letter-spacing: 3px;
-      margin-bottom: 20px;
-    }
+nav {
+  display: flex;
+  align-items: center;
+  gap: 27px;
+}
 
-    .hero h1 span {
-      color: var(--gold);
-    }
+nav a {
+  font-size: 12px;
+  color: #ddd;
+  transition: .3s;
+}
 
-    .hero p {
-      color: #ccc;
-      max-width: 600px;
-      margin: auto;
-      font-size: 16px;
-    }
+nav a:hover {
+  color: var(--gold);
+}
 
-    .gold-line {
-      width: 75px;
-      height: 2px;
-      background: var(--gold);
-      margin: 30px auto;
-    }
+/* HERO */
 
-    .btn {
-      display: inline-block;
-      margin-top: 30px;
-      padding: 13px 30px;
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      text-decoration: none;
-      letter-spacing: 1px;
-      transition: .3s;
-    }
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 140px 0 90px;
+  background:
+    radial-gradient(ellipse at 75% 45%, #302416 0%, transparent 42%),
+    linear-gradient(120deg, #080808, #111 65%, #17120b);
+}
 
-    .btn:hover {
-      background: var(--gold);
-      color: #111;
-    }
+.hero-content {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  align-items: center;
+  gap: 55px;
+}
 
-    section {
-      padding: 100px 9%;
-    }
+.tagline {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 5px;
+  margin-bottom: 25px;
+}
 
-    .section-title {
-      text-align: center;
-      margin-bottom: 50px;
-    }
+.hero h1 {
+  font-size: clamp(40px, 6vw, 76px);
+  line-height: 1.12;
+  letter-spacing: 2px;
+  margin-bottom: 25px;
+}
 
-    .section-title small {
-      color: var(--gold);
-      letter-spacing: 4px;
-    }
+.hero-description {
+  color: #c4c0b8;
+  max-width: 590px;
+  font-size: 15px;
+}
 
-    .section-title h2 {
-      font-size: 34px;
-      margin-top: 10px;
-    }
+.gold-line {
+  width: 75px;
+  height: 2px;
+  background: var(--gold);
+  margin: 25px 0;
+}
 
-    .about {
-      background: #111;
-    }
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 32px;
+}
 
-    .about-content {
-      max-width: 800px;
-      margin: auto;
-      text-align: center;
-      color: #ccc;
-    }
+.btn {
+  display: inline-block;
+  padding: 13px 25px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  transition: .3s;
+}
 
-    .about-content h3 {
-      color: var(--gold);
-      font-size: 25px;
-      margin-bottom: 20px;
-    }
+.btn.primary {
+  background: var(--gold);
+  color: #111;
+}
 
-    .journey {
-      background: #0b0b0b;
-    }
+.btn:hover {
+  background: var(--gold);
+  color: #111;
+  transform: translateY(-3px);
+}
 
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 25px;
-    }
+.hero-photo-wrap {
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
 
-    .card {
-      background: #151515;
-      border: 1px solid #35302a;
-      padding: 35px 25px;
-      transition: .3s;
-    }
+.hero-photo-frame {
+  width: min(340px, 100%);
+  aspect-ratio: 4 / 5;
+  padding: 9px;
+  border: 1px solid var(--gold);
+  border-radius: 170px 170px 18px 18px;
+  background: linear-gradient(145deg, #392c18, #111);
+  box-shadow: 0 20px 70px rgba(0,0,0,.5);
+}
 
-    .card:hover {
-      transform: translateY(-7px);
-      border-color: var(--gold);
-    }
+.hero-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 160px 160px 12px 12px;
+}
 
-    .card h3 {
-      color: var(--gold);
-      margin-bottom: 15px;
-    }
+/* SECTION GENERAL */
 
-    .card p {
-      color: #bbb;
-      font-size: 14px;
-    }
+section {
+  padding: 105px 0;
+}
 
-    .quote {
-      text-align: center;
-      background: linear-gradient(135deg, #211a10, #101010);
-      padding: 90px 20px;
-    }
+.section-heading {
+  text-align: center;
+  margin-bottom: 55px;
+}
 
-    .quote h2 {
-      color: var(--gold);
-      font-size: 27px;
-      margin-bottom: 15px;
-    }
+.section-heading small {
+  color: var(--gold);
+  letter-spacing: 4px;
+  font-size: 11px;
+}
 
-    .quote p {
-      color: #ddd;
-      font-style: italic;
-    }
+.section-heading h2 {
+  font-size: clamp(28px, 4vw, 39px);
+  margin-top: 10px;
+}
 
-    .contact {
-      background: #111;
-      text-align: center;
-    }
+.section-heading p {
+  color: var(--muted);
+  max-width: 620px;
+  margin: 12px auto 0;
+  font-size: 14px;
+}
 
-    .contact p {
-      color: #ccc;
-      margin-bottom: 10px;
-    }
+/* ABOUT */
 
-    footer {
-      background: #070707;
-      text-align: center;
-      padding: 30px 15px;
-      color: #888;
-      border-top: 1px solid #292319;
-      font-size: 13px;
-    }
+.about {
+  background: var(--dark);
+}
 
-    footer span {
-      color: var(--gold);
-    }
+.about-content {
+  max-width: 850px;
+  margin: auto;
+  text-align: center;
+}
 
-    @media (max-width: 700px) {
-      header {
-        padding: 15px 5%;
-        flex-direction: column;
-        gap: 12px;
-      }
+.about-photo {
+  width: 165px;
+  height: 165px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  padding: 5px;
+  margin-bottom: 24px;
+  box-shadow: 0 0 35px rgba(214,181,109,.15);
+}
 
-      nav {
-        gap: 15px;
-        flex-wrap: wrap;
-        justify-content: center;
-      }
+.about-content h3 {
+  color: var(--gold);
+  font-size: 25px;
+  margin-bottom: 18px;
+}
 
-      nav a {
-        font-size: 11px;
-      }
+.about-content p {
+  color: #c6c2bb;
+  font-size: 15px;
+  margin-bottom: 15px;
+}
 
-      .cards {
-        grid-template-columns: 1fr;
-      }
+/* JOURNEY */
 
-      section {
-        padding: 75px 7%;
-      }
+.journey {
+  background: var(--black);
+}
 
-      .hero h1 {
-        font-size: 39px;
-      }
-    }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  align-items: start;
+}
 
-    /* FOTO PROFILE */
-    .about-photo {
-      width: 180px;
-      height: 180px;
-      object-fit: cover;
-      border-radius: 50%;
-      display: block;
-      margin: 0 auto 25px;
-      border: 3px solid #333;
-      }
-    /* ACCORDION PROFIL, PENGALAMAN, DAN VISI */
+.card {
+  background: linear-gradient(145deg, #191919, #101010);
+  border: 1px solid #35302a;
+  padding: 30px 25px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: .35s;
+}
 
-    .card {
-      cursor: pointer;
-      transition: all 0.4s ease;
-      }
-    .card-detail {
-      display: none;
-      margin-top: 20px;
-      padding-top: 15px;
-      border-top: 1px solid #c9a45c;
-      text-align: left;
-    }
-    .card.active .card-detail {
-      display: block;
-    }
-    .card-detail p {
-      margin-bottom: 12px;
-      line-height: 1.7;
-    }
-  </style>
+.card:hover,
+.card.active {
+  border-color: var(--gold);
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0,0,0,.25);
+}
+
+.card-number {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+.card h3 {
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+
+.card > p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.card-hint {
+  color: var(--gold);
+  font-size: 11px;
+  margin-top: 20px;
+  letter-spacing: 1px;
+}
+
+.card-detail {
+  display: none;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+.card.active .card-detail {
+  display: block;
+  animation: fadeIn .4s ease;
+}
+
+.card-detail h4 {
+  color: var(--gold);
+  font-size: 14px;
+  margin: 14px 0 5px;
+}
+
+.card-detail p {
+  color: #bbb;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* TECHNICAL FOCUS */
+
+.skills {
+  background: #111;
+}
+
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.skill-item {
+  padding: 27px 18px;
+  text-align: center;
+  border: 1px solid var(--border);
+  background: #151515;
+  border-radius: 9px;
+  transition: .3s;
+}
+
+.skill-item:hover {
+  border-color: var(--gold);
+  transform: translateY(-5px);
+}
+
+.skill-icon {
+  font-size: 27px;
+  margin-bottom: 12px;
+}
+
+.skill-item h3 {
+  font-size: 15px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.skill-item p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* EXPERIENCE */
+
+.experience {
+  background: var(--black);
+}
+
+.timeline {
+  max-width: 760px;
+  margin: auto;
+  border-left: 1px solid var(--gold);
+  padding-left: 30px;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 35px;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -37px;
+  top: 29px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 12px rgba(214,181,109,.5);
+}
+
+.timeline-item h3 {
+  color: var(--gold);
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.timeline-item p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* PROJECT */
+
+.projects {
+  background: var(--dark);
+}
+
+.project-box {
+  max-width: 780px;
+  margin: auto;
+  padding: 45px 30px;
+  text-align: center;
+  border: 1px dashed rgba(214,181,109,.4);
+  border-radius: 12px;
+  background: #151515;
+}
+
+.project-box h3 {
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+
+.project-box p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* QUOTE */
+
+.quote {
+  text-align: center;
+  padding: 100px 20px;
+  background:
+    radial-gradient(ellipse at center, #302416, #0b0b0b 75%);
+}
+
+.quote h2 {
+  color: var(--gold);
+  font-size: clamp(24px, 4vw, 35px);
+  margin-bottom: 15px;
+}
+
+.quote p {
+  color: #ddd;
+  font-style: italic;
+}
+
+/* CONTACT */
+
+.contact {
+  background: var(--dark);
+  text-align: center;
+}
+
+.contact-description {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.contact-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.contact-buttons .btn {
+  margin-top: 10px;
+}
+
+/* FOOTER */
+
+footer {
+  background: #050505;
+  text-align: center;
+  padding: 30px 15px;
+  color: #888;
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+
+footer span {
+  color: var(--gold);
+}
+
+/* BACK TO TOP */
+
+.back-top {
+  position: fixed;
+  bottom: 25px;
+  right: 22px;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  background: #151515;
+  color: var(--gold);
+  border-radius: 50%;
+  font-size: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: .3s;
+  z-index: 99;
+}
+
+.back-top.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ANIMATION */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(25px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+  .hero-content {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 45px;
+  }
+
+  .hero-description {
+    margin: auto;
+  }
+
+  .gold-line {
+    margin: 25px auto;
+  }
+
+  .buttons {
+    justify-content: center;
+  }
+
+  .hero-photo-wrap {
+    grid-row: 1;
+  }
+
+  .hero-photo-frame {
+    width: 240px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .skill-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .navbar {
+    flex-direction: column;
+    justify-content: center;
+    padding: 15px 0;
+  }
+
+  nav {
+    gap: 17px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  nav a {
+    font-size: 11px;
+  }
+
+  .hero {
+    padding-top: 170px;
+  }
+}
+
+@media (max-width: 420px) {
+  .skill-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .skill-item {
+    padding: 20px 10px;
+  }
+
+  .logo {
+    font-size: 14px;
+  }
+
+  section {
+    padding: 80px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <header>
-    <div class="logo">Leonardo Guruh Kencana</div>
+<header>
+  <div class="navbar">
+    <div class="logo">LEONARDO GK.</div>
     <nav>
       <a href="#home">Beranda</a>
       <a href="#about">Tentang</a>
-      <a href="#journey">Perjalanan</a>
+      <a href="#journey">Profil</a>
+      <a href="#skills">Fokus</a>
+      <a href="#experience">Pengalaman</a>
       <a href="#contact">Kontak</a>
     </nav>
-  </header>
+  </div>
+</header>
 
-  <section class="hero" id="home">
-    <div class="hero-content">
-      <div class="tagline">NETWORK ENGINEER | 
-      TECHNOLOGY ENTHUSIAST</div>
+<!-- HERO -->
+
+<section class="hero" id="home">
+  <div class="container hero-content">
+
+    <div class="hero-text">
+      <div class="tagline">NETWORK ENGINEER | TECHNOLOGY ENTHUSIAST</div>
 
       <h1>
         LEONARDO<br>
-        <span>GURUH KENCANA</span>
+        <span class="gold">GURUH KENCANA</span>
       </h1>
 
       <div class="gold-line"></div>
 
-      <p>
-       Building Connections. Creating Solutions.
-        Berfokus pada pengembangan infrastruktur
-        jaringan, konektivitas internet, Fiber Optic,
-        dan sistem CCTV.
-        menghadirkan solusi melalui teknologi,
-        pengalaman, dan pemikiran teknis.
+      <p class="hero-description">
+        Building Connections. Creating Solutions.
+        Berfokus pada pengembangan infrastruktur jaringan,
+        konektivitas internet, Fiber Optic, dan sistem CCTV.
+        Menghadirkan solusi melalui teknologi, pengalaman,
+        dan pemikiran teknis.
       </p>
 
-      <a href="#about" class="btn">KENALI SAYA</a>
+      <div class="buttons">
+        <a href="#about" class="btn primary">KENALI SAYA</a>
+        <a href="#contact" class="btn">HUBUNGI SAYA</a>
+      </div>
     </div>
-  </section>
 
-  <section class="about" id="about">
-    <div class="section-title">
+    <div class="hero-photo-wrap">
+      <div class="hero-photo-frame">
+        <img src="leonardo-profile.jpg"
+             alt="Leonardo Guruh Kencana"
+             class="hero-photo">
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+
+<section class="about" id="about">
+  <div class="container">
+    <div class="section-heading reveal">
       <small>GET TO KNOW ME</small>
       <h2>Tentang Saya</h2>
+      <p>Mengenal lebih dekat pribadi dan perjalanan saya.</p>
     </div>
 
-    <div class="about-content">
-
+    <div class="about-content reveal">
       <img src="leonardo-profile.jpg"
-        alt="Foto Leonardo Guruh Kencana"
-        class="about-photo">
-      
+           alt="Foto Leonardo Guruh Kencana"
+           class="about-photo">
+
       <h3>Leonardo Guruh Kencana</h3>
 
       <p>
-        Saya adalah Leonardo Guruh Kencana
-        dengan nama panggilan Leo, saya memiliki
-        ambisi yang sangat tinggi dan tekad yang
-        penuh dengan kepercayaan diri untuk
-        memperdalam bidang sebagai Network Engineer.
+        Saya adalah Leonardo Guruh Kencana dengan nama panggilan Leo.
+        Saya memiliki ambisi yang tinggi dan tekad untuk memperdalam
+        bidang Network Engineering.
       </p>
-
-      <br>
 
       <p>
-       Memiliki ketertarikan dalam dunia jaringan,
-       khususnya Network Infrastructure, Fiber Optic,
-       Internet Connectivity, dan CCTV Systems.
-       </p>
+        Memiliki ketertarikan dalam dunia jaringan, khususnya
+        Network Infrastructure, Fiber Optic, Internet Connectivity,
+        dan CCTV Systems.
+      </p>
 
-      <br>
-      
-       <p>
-       Bagi Saya, setiap koneksi memiliki peran,
-       setiap infrastruktur memiliki cerita, dan
-       setiap tantangan adalah kesempatan untuk
-       menciptakan solusi dan juga 
-       kepribadian yang lebih baik.
+      <p>
+        Bagi saya, setiap koneksi memiliki peran, setiap infrastruktur
+        memiliki cerita, dan setiap tantangan adalah kesempatan
+        untuk menciptakan solusi serta membangun kepribadian yang lebih baik.
       </p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="journey" id="journey">
-    <div class="section-title">
+<!-- JOURNEY -->
+
+<section class="journey" id="journey">
+  <div class="container">
+    <div class="section-heading reveal">
       <small>MY PERSONAL SPACE</small>
       <h2>Perjalanan & Identitas</h2>
+      <p>Setiap perjalanan membentuk pengalaman dan karakter.</p>
     </div>
 
     <div class="cards">
-      <div class="card">
-    <h3>01. Profil</h3>
-    <p>
-        Mengenal lebih dekat sosok Leonardo Guruh Kencana
-        melalui profil dan latar belakang pribadi.
-    </p>
 
-    <div class="card-detail">
-        <h4>Latar Belakang</h4>
-        <p>
-            Saya adalah Leonardo Guruh Kencana, seorang individu
-            yang memiliki ketertarikan dalam bidang teknologi,
-            khususnya jaringan komputer dan infrastruktur jaringan.
-        </p>
+      <div class="card reveal">
+        <div class="card-number">01 / PROFILE</div>
+        <h3>Profil</h3>
+        <p>Mengenal lebih dekat sosok Leonardo Guruh Kencana melalui profil dan latar belakang pribadi.</p>
+        <div class="card-hint">+ KLIK UNTUK MELIHAT DETAIL</div>
 
-        <h4>Minat dan Ketertarikan</h4>
-        <p>
-            Saya memiliki minat dalam Network Engineering,
-            Fiber Optic, konfigurasi perangkat jaringan,
-            serta pengembangan teknologi informasi.
-        </p>
-
-        <h4>Prinsip Pribadi</h4>
-        <p>
-            Terus belajar, mengembangkan kemampuan, dan
-            membangun pengalaman untuk menjadi pribadi yang lebih baik.
-        </p>
-    </div>       
-</div>
-
-      <div class="card">
-        
-        <h3>02. Pengalaman</h3>
-        <p>
-          Berbagi cerita tentang perjalanan, pengalaman,
-          pembelajaran, dan pencapaian dalam setiap langkah
-          kehidupan.
-        </p>
         <div class="card-detail">
+          <h4>Latar Belakang</h4>
+          <p>Saya adalah Leonardo Guruh Kencana, seorang individu yang memiliki ketertarikan dalam bidang teknologi, khususnya jaringan komputer dan infrastruktur jaringan.</p>
 
-    <h4>Pengalaman Kerja</h4>
+          <h4>Minat dan Ketertarikan</h4>
+          <p>Saya memiliki minat dalam Network Engineering, Fiber Optic, konfigurasi perangkat jaringan, serta pengembangan teknologi informasi.</p>
 
-    <p>Saya mendapatkan sebuah pengalaman di beberapa perusahaan khususnya dalam
-    bidang Network Engineer.
-    </p>
-
-    <h4>Proyek</h4>
-
-    <p>Area Proyek yang sering saya kunjungi yaitu
-    Gedung Properti di daerah Jakarta dan Tangerang.
-    </p>
-
-    <h4>Pencapaian</h4>
-
-    <p>Berisi pencapaian, pelatihan, sertifikasi, dan kemampuan yang telah saya kembangkan.</p>
-
-</div>
+          <h4>Prinsip Pribadi</h4>
+          <p>Terus belajar, mengembangkan kemampuan, dan membangun pengalaman untuk menjadi pribadi yang lebih baik.</p>
+        </div>
       </div>
 
-      <div class="card">
-        <h3>03. Visi</h3>
-        <p>
-          Terus bertumbuh, membangun relasi positif,
-          dan memberikan kontribusi yang bermakna.
-        </p>
+      <div class="card reveal">
+        <div class="card-number">02 / EXPERIENCE</div>
+        <h3>Pengalaman</h3>
+        <p>Berbagi cerita tentang perjalanan, pengalaman, pembelajaran, dan pencapaian dalam setiap langkah kehidupan.</p>
+        <div class="card-hint">+ KLIK UNTUK MELIHAT DETAIL</div>
+
         <div class="card-detail">
+          <h4>Pengalaman Kerja</h4>
+          <p>Saya mendapatkan pengalaman di beberapa perusahaan, khususnya dalam bidang Network Engineering.</p>
 
-    <h4>Visi Karier</h4>
+          <h4>Proyek</h4>
+          <p>Area proyek yang sering saya kunjungi yaitu gedung properti di daerah Jakarta dan Tangerang.</p>
 
-    <p>Menjadi profesional yang kompeten dan berkembang di bidang Network Engineering.</p>
-
-    <h4>Pengembangan Diri</h4>
-
-    <p>Terus meningkatkan kemampuan teknis, memperluas wawasan, dan mengikuti perkembangan teknologi.</p>
-
-    <h4>Tujuan Masa Depan</h4>
-
-    <p>Membangun karier yang profesional dan memberikan kontribusi positif di bidang teknologi informasi.</p>
-
+          <h4>Pencapaian</h4>
+          <p>Bagian ini menjadi ruang untuk menampilkan pencapaian, pelatihan, sertifikasi, dan kemampuan yang telah saya kembangkan.</p>
+        </div>
       </div>
+
+      <div class="card reveal">
+        <div class="card-number">03 / VISION</div>
+        <h3>Visi</h3>
+        <p>Terus bertumbuh, membangun relasi positif, dan memberikan kontribusi yang bermakna.</p>
+        <div class="card-hint">+ KLIK UNTUK MELIHAT DETAIL</div>
+
+        <div class="card-detail">
+          <h4>Visi Karier</h4>
+          <p>Menjadi profesional yang kompeten dan berkembang di bidang Network Engineering.</p>
+
+          <h4>Pengembangan Diri</h4>
+          <p>Terus meningkatkan kemampuan teknis, memperluas wawasan, dan mengikuti perkembangan teknologi.</p>
+
+          <h4>Tujuan Masa Depan</h4>
+          <p>Membangun karier yang profesional dan memberikan kontribusi positif di bidang teknologi informasi.</p>
+        </div>
+      </div>
+
     </div>
-      
-  </section>
+  </div>
+</section>
 
-  <section class="quote">
+<!-- TECHNICAL FOCUS -->
+
+<section class="skills" id="skills">
+  <div class="container">
+    <div class="section-heading reveal">
+      <small>AREAS OF INTEREST</small>
+      <h2>Technical Focus</h2>
+      <p>Bidang teknologi yang menjadi fokus minat dan pengembangan saya.</p>
+    </div>
+
+    <div class="skill-grid">
+
+      <div class="skill-item reveal">
+        <div class="skill-icon">⌘</div>
+        <h3>Networking</h3>
+        <p>Network Infrastructure, Routing, Switching, dan konektivitas.</p>
+      </div>
+
+      <div class="skill-item reveal">
+        <div class="skill-icon">⌁</div>
+        <h3>Fiber Optic</h3>
+        <p>Fiber Optic Infrastructure dan jaringan akses optik.</p>
+      </div>
+
+      <div class="skill-item reveal">
+        <div class="skill-icon">◎</div>
+        <h3>CCTV Systems</h3>
+        <p>Instalasi dan infrastruktur sistem pengawasan CCTV.</p>
+      </div>
+
+      <div class="skill-item reveal">
+        <div class="skill-icon">◇</div>
+        <h3>Technology</h3>
+        <p>Pengembangan teknologi dan solusi infrastruktur digital.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE TIMELINE -->
+
+<section class="experience" id="experience">
+  <div class="container">
+    <div class="section-heading reveal">
+      <small>MY PROFESSIONAL JOURNEY</small>
+      <h2>Perjalanan Profesional</h2>
+      <p>Ruang untuk mendokumentasikan pengalaman dan perkembangan karier.</p>
+    </div>
+
+    <div class="timeline">
+
+      <div class="timeline-item reveal">
+        <h3>Pengalaman Profesional</h3>
+        <p>
+          Pengalaman di beberapa perusahaan dalam bidang Network Engineering.
+          Detail nama perusahaan, jabatan, dan periode kerja dapat ditambahkan
+          sesuai riwayat profesional.
+        </p>
+      </div>
+
+      <div class="timeline-item reveal">
+        <h3>Pengembangan Kompetensi</h3>
+        <p>
+          Proses pembelajaran dan pengembangan kemampuan di bidang
+          jaringan komputer, infrastruktur, Fiber Optic, dan teknologi.
+        </p>
+      </div>
+
+      <div class="timeline-item reveal">
+        <h3>Langkah Berikutnya</h3>
+        <p>
+          Terus memperluas pengalaman, meningkatkan kompetensi,
+          dan membangun perjalanan karier yang lebih baik.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+
+<section class="projects" id="projects">
+  <div class="container">
+    <div class="section-heading reveal">
+      <small>SELECTED WORKS</small>
+      <h2>Projects & Documentation</h2>
+      <p>Dokumentasi perjalanan dan aktivitas dalam dunia teknologi jaringan.</p>
+    </div>
+
+    <div class="project-box reveal">
+      <h3>Project Documentation</h3>
+      <p>
+        Ruang ini akan digunakan untuk menampilkan dokumentasi
+        instalasi jaringan, Fiber Optic, infrastruktur,
+        konfigurasi perangkat, dan proyek lainnya.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+
+<section class="quote">
+  <div class="container reveal">
     <h2>Every Journey Has a Story.</h2>
     <p>
       "Terus berkembang, terus melangkah,
       dan jadilah versi terbaik dari diri sendiri."
     </p>
-  </section>
+  </div>
+</section>
 
-  <section class="contact" id="contact">
-    <div class="section-title">
+<!-- CONTACT -->
+
+<section class="contact" id="contact">
+  <div class="container">
+    <div class="section-heading reveal">
       <small>GET IN TOUCH</small>
       <h2>Hubungi Saya</h2>
+      <p>Mari membangun komunikasi dan relasi yang positif.</p>
     </div>
 
-    <p>Terima kasih telah mengunjungi website saya.</p>
-    <p>Untuk informasi dan kerja sama, silakan hubungi saya.</p>
-
-    <div class="contact-buttons">
-
-    <!-- EMAIL -->
-    <a href="mailto:leonardoguruhkencana@gmail.com" class="btn">
-        EMAIL SAYA
-    </a>
-
-    <!-- WHATSAPP -->
-    <a href="https://wa.me/6285280138898" class="btn" target="_blank">
-        WHATSAPP
-    </a>
-
-    <!-- INSTAGRAM -->
-    <a href="https://www.instagram.com/leonardogk__/" class="btn" target="_blank">
-        INSTAGRAM
-    </a>
-
-</div>
-  </section>
-
-  <footer>
-    <p>
-      © 2026 <span>Leonardo Guruh Kencana</span>.
-      All Rights Reserved.
+    <p class="contact-description">
+      Terima kasih telah mengunjungi website saya.
+      Untuk informasi dan kerja sama, silakan hubungi saya.
     </p>
-    <p>Official Personal Website</p>
-  </footer>
 
- 
-  <script>
-    document.querySelectorAll('.cards .card').forEach(card => {
-      card.addEventListener('click', () => 
-        {card.classList.toggle('active') ;  });
-    });
-  </script>
+    <div class="contact-buttons reveal">
+      <a href="mailto:leonardoguruhkencana@gmail.com" class="btn">
+        EMAIL SAYA
+      </a>
+
+      <a href="https://wa.me/6285280138898"
+         class="btn" target="_blank" rel="noopener noreferrer">
+        WHATSAPP
+      </a>
+
+      <a href="https://www.instagram.com/leonardogk__/"
+         class="btn" target="_blank" rel="noopener noreferrer">
+        INSTAGRAM
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <span>Leonardo Guruh Kencana</span>. All Rights Reserved.</p>
+  <p>Official Personal Website</p>
+</footer>
+
+<a href="#home" class="back-top" id="backTop" aria-label="Kembali ke atas">↑</a>
+
+<script>
+/* ACCORDION */
+
+document.querySelectorAll('.cards .card').forEach(card => {
+  card.addEventListener('click', () => {
+    card.classList.toggle('active');
+  });
+});
+
+/* SCROLL REVEAL */
+
+const revealElements = document.querySelectorAll('.reveal');
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, {
+  threshold: 0.12
+});
+
+revealElements.forEach(element => observer.observe(element));
+
+/* BACK TO TOP */
+
+const backTop = document.getElementById('backTop');
+
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 400) {
+    backTop.classList.add('show');
+  } else {
+    backTop.classList.remove('show');
+  }
+});
+</script>
 
 </body>
 </html>
