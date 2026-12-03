@@ -932,24 +932,6 @@ footer span {
   }
 }
   
-/* YOUTUBE BACKGROUND PLAYER */
-
-#music-player {
-  position: fixed;
-  width: 200px;
-  height: 200px;
-  left: -10000px;
-  top: 0;
-  overflow: hidden;
-}
-
-#music-player iframe {
-  width: 200px;
-  height: 200px;
-  border: 0;
-}
-
-  
 </style>
 </head>
 
@@ -983,8 +965,10 @@ footer span {
   </div>
 </div>
 
-<!-- YOUTUBE PLAYER -->
-<div id="music-player"></div>
+<!-- MP3 BACKGROUND MUSIC -->
+<audio id="background-music" loop preload="auto">
+  <source src="backsound%20portofolio%20leo.mp3" type="audio/mpeg">
+</audio>
   
 
 <header>
@@ -1455,23 +1439,21 @@ function showDocumentation(galleryId, button) {
   button.classList.add('active');
 }
   
-/* INTRO SCREEN & YOUTUBE MUSIC */
+/* INTRO SCREEN & MP3 BACKGROUND MUSIC */
 
 function enterWebsite() {
   const intro = document.getElementById("intro-screen");
-  const player = document.getElementById("music-player");
+  const music = document.getElementById("background-music");
 
-  if (!intro || !player) return;
+  if (!intro || !music) return;
 
   intro.classList.add("hide");
 
-  player.innerHTML = `
-    <iframe
-      src="https://www.youtube-nocookie.com/embed/9_0Dk2B2zmA?autoplay=1&mute=0&controls=0&loop=1&playlist=9_0Dk2B2zmA&playsinline=1&rel=0"
-      title="Background Music"
-      allow="autoplay; encrypted-media">
-    </iframe>
-  `;
+  music.volume = 0.5;
+
+  music.play().catch(error => {
+    console.log("Musik gagal diputar:", error);
+  });
 
   setTimeout(() => {
     intro.style.display = "none";
