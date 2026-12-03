@@ -713,7 +713,7 @@ footer span {
 }
 
 .network-image-grid img.image-portrait {
-  height: auto; !important;
+  height: auto !important;
   aspect-ratio: 900/1600;
   object-fit: contain;
   padding: 0;
@@ -743,11 +743,217 @@ footer span {
   }
 }
 
+  
+/* =================================
+   INTRO SCREEN - NETWORK ENGINEER
+================================= */
+
+#intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #211a10 0%, #080808 70%);
+  transition: opacity .8s ease, visibility .8s ease;
+}
+
+#intro-screen.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-content {
+  position: relative;
+  z-index: 2;
+  width: 90%;
+  max-width: 700px;
+  text-align: center;
+  animation: introAppear 1.2s ease;
+}
+
+.intro-label {
+  color: #d6b56d;
+  font-size: 12px;
+  letter-spacing: 6px;
+  margin-bottom: 25px;
+}
+
+.intro-content h1 {
+  color: #f5f0e5;
+  font-size: clamp(35px, 8vw, 68px);
+  line-height: 1.15;
+  letter-spacing: 3px;
+  margin-bottom: 22px;
+}
+
+.intro-role {
+  color: #c9a45c;
+  font-size: 11px;
+  letter-spacing: 2px;
+  line-height: 2;
+}
+
+.intro-network {
+  width: 160px;
+  height: 2px;
+  margin: 35px auto;
+  background: linear-gradient(90deg, transparent, #d6b56d, transparent);
+  box-shadow: 0 0 15px #d6b56d;
+  position: relative;
+}
+
+.intro-network::before,
+.intro-network::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #d6b56d;
+  border-radius: 50%;
+  background: #080808;
+}
+
+.intro-network::before { left: 0; }
+.intro-network::after { right: 0; }
+
+.intro-button {
+  padding: 15px 32px;
+  color: #d6b56d;
+  background: transparent;
+  border: 1px solid #d6b56d;
+  font-size: 11px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: .35s;
+}
+
+.intro-button:hover {
+  color: #080808;
+  background: #d6b56d;
+  box-shadow: 0 0 25px rgba(214,181,109,.3);
+}
+
+.intro-footer {
+  margin-top: 35px;
+  color: #777;
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+.intro-orbit {
+  position: absolute;
+  width: min(80vw, 550px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(214,181,109,.12);
+  border-radius: 50%;
+  animation: orbitPulse 5s ease-in-out infinite;
+}
+
+.intro-orbit::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border: 1px dashed rgba(214,181,109,.15);
+  border-radius: 50%;
+}
+
+@keyframes introAppear {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes orbitPulse {
+  0%, 100% { transform: scale(.95); opacity: .4; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+/* =================================
+   CLOSING SECTION
+================================= */
+
+.closing-section {
+  min-height: 350px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 80px 20px;
+  background: radial-gradient(ellipse at center, #211a10, #080808 75%);
+  border-top: 1px solid rgba(214,181,109,.2);
+}
+
+.closing-content {
+  max-width: 750px;
+  width: 100%;
+}
+
+.closing-label {
+  color: #d6b56d;
+  font-size: 11px;
+  letter-spacing: 5px;
+  margin-bottom: 20px;
+}
+
+.closing-content h2 {
+  color: #f5f0e5;
+  font-size: clamp(25px, 5vw, 42px);
+  letter-spacing: 2px;
+}
+
+.closing-content h3 {
+  color: #d6b56d;
+  font-size: 18px;
+  letter-spacing: 3px;
+}
+
+.closing-role {
+  color: #aaa49a;
+  font-size: 11px;
+  letter-spacing: 4px;
+  margin-top: 10px;
+}
+
+.closing-quote {
+  color: #c4c0b8;
+  font-size: 13px;
+  font-style: italic;
+  margin-top: 25px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-orbit,
+  .intro-content {
+    animation: none !important;
+  }
+}
+  
+/* YOUTUBE BACKGROUND PLAYER */
+
+#music-player {
+  position: fixed;
+  width: 200px;
+  height: 200px;
+  left: -10000px;
+  top: 0;
+  overflow: hidden;
+}
+
+#music-player iframe {
+  width: 200px;
+  height: 200px;
+  border: 0;
+}
+
+  
 </style>
 </head>
 
 <body>
-
 
 <!-- INTRO SCREEN -->
 <div id="intro-screen">
@@ -1248,284 +1454,28 @@ function showDocumentation(galleryId, button) {
   selectedGallery.classList.add('active');
   button.classList.add('active');
 }
-
-
-/* ===== INTRO SCREEN: DARK LUXURY GOLD ===== */
-
-body.intro-active {
-  overflow: hidden;
-}
-
-#intro-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 25px;
-  overflow: hidden;
-  text-align: center;
-  background:
-    radial-gradient(ellipse at 50% 45%, rgba(115,83,31,.28), transparent 55%),
-    linear-gradient(135deg, #080808, #15120c, #050505);
-  color: var(--gold-light);
-  transition: opacity 1s ease, visibility 1s ease;
-}
-
-#intro-screen.hide {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.intro-content {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 850px;
-  animation: introReveal 1.5s ease both;
-}
-
-.intro-label {
-  color: var(--gold);
-  font-size: 11px;
-  letter-spacing: 6px;
-  margin-bottom: 25px;
-}
-
-.intro-content h1 {
-  font-size: clamp(35px, 7vw, 76px);
-  line-height: 1.12;
-  letter-spacing: 3px;
-  color: var(--gold-light);
-  text-shadow: 0 0 30px rgba(214,181,109,.2);
-}
-
-.intro-role {
-  margin-top: 22px;
-  font-size: 11px;
-  letter-spacing: 3px;
-  color: #aaa49a;
-}
-
-.intro-network {
-  width: min(280px, 75%);
-  height: 2px;
-  margin: 35px auto;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
-  box-shadow: 0 0 18px var(--gold);
-  animation: networkPulse 2s infinite alternate;
-}
-
-.intro-button {
-  padding: 16px 30px;
-  border: 1px solid var(--gold);
-  background: rgba(214,181,109,.08);
-  color: var(--gold-light);
-  font-size: 11px;
-  letter-spacing: 3px;
-  cursor: pointer;
-  transition: .3s;
-}
-
-.intro-button:hover {
-  background: var(--gold);
-  color: #080808;
-  box-shadow: 0 0 30px rgba(214,181,109,.4);
-  transform: translateY(-3px);
-}
-
-.intro-footer {
-  margin-top: 45px;
-  font-size: 9px;
-  letter-spacing: 3px;
-  color: #777;
-}
-
-.intro-orbit {
-  position: absolute;
-  width: 450px;
-  height: 450px;
-  border: 1px solid rgba(214,181,109,.08);
-  border-radius: 50%;
-  pointer-events: none;
-  animation: orbitRotate 25s linear infinite;
-}
-
-.intro-orbit::before,
-.intro-orbit::after {
-  content: "";
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 15px var(--gold);
-}
-
-.intro-orbit::before {
-  top: 50px;
-  left: 50px;
-}
-
-.intro-orbit::after {
-  bottom: 50px;
-  right: 50px;
-}
-
-@keyframes introReveal {
-  from {
-    opacity: 0;
-    transform: translateY(25px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes networkPulse {
-  from { opacity: .4; }
-  to { opacity: 1; }
-}
-
-@keyframes orbitRotate {
-  to { transform: rotate(360deg); }
-}
-
-/* ===== YOUTUBE MUSIC PLAYER ===== */
-
-#music-player {
-  position: fixed;
-  z-index: 1001;
-  right: 18px;
-  bottom: 85px;
-  width: 180px;
-  border: 1px solid var(--gold);
-  background: #080808;
-  box-shadow: 0 5px 25px rgba(0,0,0,.5);
-  display: none;
-}
-
-#music-player.active {
-  display: block;
-}
-
-#music-player iframe {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
-}
-
-/* ===== CLOSING SECTION ===== */
-
-.closing-section {
-  position: relative;
-  padding: 110px 20px;
-  overflow: hidden;
-  text-align: center;
-  background:
-    radial-gradient(ellipse at center, #302416, #080808 75%);
-  border-top: 1px solid var(--border);
-}
-
-.closing-content {
-  max-width: 800px;
-  margin: auto;
-}
-
-.closing-label {
-  color: var(--gold);
-  font-size: 11px;
-  letter-spacing: 5px;
-}
-
-.closing-content h2 {
-  margin-top: 22px;
-  font-size: clamp(28px, 5vw, 48px);
-  line-height: 1.2;
-  color: var(--gold-light);
-}
-
-.closing-content h3 {
-  color: var(--gold);
-  font-size: 17px;
-  letter-spacing: 3px;
-}
-
-.closing-content .closing-role {
-  margin-top: 8px;
-  color: #aaa;
-  font-size: 11px;
-  letter-spacing: 4px;
-}
-
-.closing-quote {
-  margin-top: 35px;
-  color: #c5bda9;
-  font-size: 14px;
-  font-style: italic;
-}
-
-@media (max-width: 600px) {
-  .intro-orbit {
-    width: 300px;
-    height: 300px;
-  }
-
-  .intro-label {
-    letter-spacing: 4px;
-  }
-
-  .intro-role {
-    line-height: 2;
-    letter-spacing: 2px;
-  }
-
-  #music-player {
-    width: 140px;
-    right: 10px;
-    bottom: 75px;
-  }
-
-  .closing-section {
-    padding: 85px 20px;
-  }
-}
-
   
-/* ===== INTRO & YOUTUBE MUSIC ===== */
-
-document.body.classList.add('intro-active');
+/* INTRO SCREEN & YOUTUBE MUSIC */
 
 function enterWebsite() {
-  const intro = document.getElementById('intro-screen');
-  const player = document.getElementById('music-player');
+  const intro = document.getElementById("intro-screen");
+  const player = document.getElementById("music-player");
 
-  // Sembunyikan intro
-  intro.classList.add('hide');
-  document.body.classList.remove('intro-active');
+  if (!intro || !player) return;
 
-  // Mulai musik setelah pengunjung menekan tombol
+  intro.classList.add("hide");
+
   player.innerHTML = `
     <iframe
-      src="https://www.youtube.com/embed/9_0Dk2B2zmA?autoplay=1&loop=1&playlist=9_0Dk2B2zmA&controls=1&playsinline=1&rel=0"
+      src="https://www.youtube-nocookie.com/embed/9_0Dk2B2zmA?autoplay=1&mute=0&controls=0&loop=1&playlist=9_0Dk2B2zmA&playsinline=1&rel=0"
       title="Background Music"
-      allow="autoplay; encrypted-media; picture-in-picture"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allowfullscreen>
+      allow="autoplay; encrypted-media">
     </iframe>
   `;
 
-  player.classList.add('active');
-
-  // Kembali ke bagian awal profil
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
-  });
+  setTimeout(() => {
+    intro.style.display = "none";
+  }, 900);
 }
 
 
