@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://leonardoguruhkencana-png.github.io/sitemap.xml
