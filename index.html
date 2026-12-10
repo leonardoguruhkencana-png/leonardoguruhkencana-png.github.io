@@ -979,6 +979,286 @@ footer span {
 }
 
 
+/* =========================================
+   GLOBAL NETWORK BACKGROUND ANIMATION
+========================================= */
+
+#page-network-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: .75;
+}
+
+/* Pastikan konten tetap berada di atas canvas */
+
+section > .container,
+.closing-content,
+footer > p {
+  position: relative;
+  z-index: 3;
+}
+
+/* =========================================
+   NETWORK AMBIENT BACKGROUND
+========================================= */
+
+.hero {
+  background:
+    radial-gradient(
+      ellipse at 75% 45%,
+      rgba(48,36,22,.82),
+      transparent 42%
+    ),
+    linear-gradient(
+      120deg,
+      rgba(8,8,8,.93),
+      rgba(17,17,17,.86) 65%,
+      rgba(23,18,11,.9)
+    );
+}
+
+.about,
+.contact {
+  background: rgba(17,17,17,.88);
+}
+
+.journey,
+.experience {
+  background: rgba(8,8,8,.88);
+}
+
+.skills {
+  background: rgba(17,17,17,.86);
+}
+
+.projects {
+  background: rgba(17,17,17,.9);
+}
+
+.quote {
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(48,36,22,.8),
+      rgba(11,11,11,.88) 75%
+    );
+}
+
+.closing-section {
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(33,26,16,.85),
+      rgba(8,8,8,.92) 75%
+    );
+}
+
+/* =========================================
+   SECTION SCROLL ANIMATION
+========================================= */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(45px) scale(.98);
+  filter: blur(4px);
+  transition:
+    opacity .9s ease,
+    transform .9s cubic-bezier(.2,.7,.2,1),
+    filter .9s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+
+/* =========================================
+   STAGGER ANIMATION
+========================================= */
+
+.cards .card:nth-child(1),
+.skill-grid .skill-item:nth-child(1) {
+  transition-delay: .05s;
+}
+
+.cards .card:nth-child(2),
+.skill-grid .skill-item:nth-child(2) {
+  transition-delay: .15s;
+}
+
+.cards .card:nth-child(3),
+.skill-grid .skill-item:nth-child(3) {
+  transition-delay: .25s;
+}
+
+.skill-grid .skill-item:nth-child(4) {
+  transition-delay: .35s;
+}
+
+.skill-grid .skill-item:nth-child(n+5) {
+  transition-delay: .1s;
+}
+
+/* =========================================
+   GOLDEN CARD EFFECT
+========================================= */
+
+.card,
+.skill-item,
+.timeline-item,
+.documentation-category {
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before,
+.skill-item::before,
+.documentation-category::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(214,181,109,.09),
+    transparent
+  );
+  transition: left .8s ease;
+  pointer-events: none;
+}
+
+.card:hover::before,
+.skill-item:hover::before,
+.documentation-category:hover::before {
+  left: 150%;
+}
+
+.card:hover,
+.skill-item:hover,
+.documentation-category:hover {
+  box-shadow:
+    0 0 18px rgba(214,181,109,.12),
+    0 15px 35px rgba(0,0,0,.3);
+}
+
+/* =========================================
+   IMAGE ANIMATION
+========================================= */
+
+.hero-photo-frame,
+.about-photo {
+  transition:
+    transform .6s ease,
+    box-shadow .6s ease;
+}
+
+.hero-photo-frame:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow:
+    0 0 35px rgba(214,181,109,.2),
+    0 20px 70px rgba(0,0,0,.5);
+}
+
+.about-photo:hover {
+  transform: scale(1.06) rotate(3deg);
+  box-shadow: 0 0 35px rgba(214,181,109,.35);
+}
+
+.network-image-grid img {
+  transition:
+    transform .5s ease,
+    border-color .5s ease,
+    box-shadow .5s ease;
+}
+
+.network-image-grid img:hover {
+  transform: translateY(-6px);
+  border-color: var(--gold);
+  box-shadow: 0 0 25px rgba(214,181,109,.15);
+}
+
+/* =========================================
+   SECTION HEADING EFFECT
+========================================= */
+
+.section-heading small {
+  display: inline-block;
+  animation: goldPulse 3s ease-in-out infinite;
+}
+
+@keyframes goldPulse {
+  0%, 100% {
+    text-shadow: 0 0 3px rgba(214,181,109,.15);
+  }
+  50% {
+    text-shadow: 0 0 15px rgba(214,181,109,.65);
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  #page-network-canvas {
+    opacity: .25;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+
+  .section-heading small {
+    animation: none;
+  }
+
+  .card,
+  .skill-item,
+  .timeline-item,
+  .documentation-category,
+  .network-image-grid img {
+    transition: none;
+  }
+}
+
+
+/* =========================================
+   FIX REVEAL + HOVER ANIMATION
+========================================= */
+
+/* Kartu tetap bisa naik setelah animasi scroll selesai */
+.card.reveal.visible:hover,
+.card.reveal.visible.active {
+  transform: translateY(-5px) scale(1);
+}
+
+/* Skill card tetap memiliki efek hover */
+.skill-item.reveal.visible:hover {
+  transform: translateY(-5px) scale(1);
+}
+
+/* Transisi tetap halus */
+.card,
+.skill-item {
+  transition:
+    opacity .9s ease,
+    transform .35s ease,
+    filter .9s ease,
+    border-color .35s ease,
+    box-shadow .35s ease;
+}
+
 </style>
   
 <script type="application/ld+json">
@@ -1061,6 +1341,9 @@ footer span {
     </p>
   </div>
 </div>
+
+<!-- GLOBAL NETWORK BACKGROUND -->
+<canvas id="page-network-canvas"></canvas>
 
 <!-- MP3 BACKGROUND MUSIC -->
 <audio id="background-music" loop preload="auto">
@@ -1942,6 +2225,227 @@ function enterWebsite() {
 })();
 
 
+/* =========================================
+   GLOBAL NETWORK PARTICLE ANIMATION
+========================================= */
+
+(function () {
+
+  const canvas = document.getElementById("page-network-canvas");
+
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+
+  if (!ctx) return;
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  let width = 0;
+  let height = 0;
+  let particles = [];
+  let animationId = null;
+
+  const GOLD = "214,181,109";
+
+  function resizeCanvas() {
+
+    const dpr = Math.min(
+      window.devicePixelRatio || 1,
+      2
+    );
+
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    createParticles();
+  }
+
+  function createParticles() {
+
+    particles = [];
+
+    
+const amount = width < 600
+  ? 28
+  : Math.min(75, Math.max(35, Math.floor(width / 18)));
+
+    for (let i = 0; i < amount; i++) {
+
+      particles.push({
+
+        x: Math.random() * width,
+        y: Math.random() * height,
+
+        vx: (Math.random() - .5) * .35,
+        vy: (Math.random() - .5) * .3,
+
+        radius: Math.random() * 1.7 + .5,
+
+        alpha: Math.random() * .5 + .15
+
+      });
+
+    }
+
+  }
+
+  function drawNetwork() {
+
+    ctx.clearRect(0, 0, width, height);
+
+    /* CONNECTION LINES */
+
+    for (let i = 0; i < particles.length; i++) {
+
+      const p = particles[i];
+
+      for (let j = i + 1; j < particles.length; j++) {
+
+        const q = particles[j];
+
+        const dx = p.x - q.x;
+        const dy = p.y - q.y;
+
+        const distance = Math.sqrt(
+          dx * dx + dy * dy
+        );
+
+        if (distance < 160) {
+
+          const opacity =
+            (1 - distance / 160) * .28;
+
+          ctx.beginPath();
+
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+
+          ctx.strokeStyle =
+            `rgba(${GOLD},${opacity})`;
+
+          ctx.lineWidth = .7;
+
+          ctx.stroke();
+
+        }
+
+      }
+
+    }
+
+    /* GLOWING NODES */
+
+    particles.forEach(p => {
+
+      const glow = ctx.createRadialGradient(
+        p.x, p.y, 0,
+        p.x, p.y, 13
+      );
+
+      glow.addColorStop(
+        0,
+        `rgba(${GOLD},${p.alpha})`
+      );
+
+      glow.addColorStop(
+        1,
+        `rgba(${GOLD},0)`
+      );
+
+      ctx.beginPath();
+
+      ctx.arc(
+        p.x,
+        p.y,
+        13,
+        0,
+        Math.PI * 2
+      );
+
+      ctx.fillStyle = glow;
+
+      ctx.fill();
+
+      ctx.beginPath();
+
+      ctx.arc(
+        p.x,
+        p.y,
+        p.radius,
+        0,
+        Math.PI * 2
+      );
+
+      ctx.fillStyle =
+        `rgba(255,220,155,${p.alpha})`;
+
+      ctx.fill();
+
+    });
+
+  }
+
+  function animate() {
+
+    drawNetwork();
+
+    if (!reducedMotion) {
+
+      particles.forEach(p => {
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+
+        if (p.y < -10) p.y = height + 10;
+        if (p.y > height + 10) p.y = -10;
+
+      });
+
+      animationId = requestAnimationFrame(animate);
+
+    }
+
+  }
+
+  resizeCanvas();
+
+  animate();
+
+  window.addEventListener("resize", resizeCanvas);
+
+  /* CLEANUP WHEN PAGE IS HIDDEN */
+
+  document.addEventListener("visibilitychange", () => {
+
+    if (reducedMotion) return;
+
+    if (document.hidden) {
+
+      if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+
+    } else if (animationId === null) {
+
+      animate();
+
+    }
+
+  });
+
+})();
 
 </script>
 
