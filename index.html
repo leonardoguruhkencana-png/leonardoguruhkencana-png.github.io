@@ -1259,6 +1259,55 @@ footer > p {
     box-shadow .35s ease;
 }
 
+/* AUTOMATIC PORTFOLIO CURSOR */
+
+.demo-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 10001;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition:
+    left 1s cubic-bezier(.2,.7,.2,1),
+    top 1s cubic-bezier(.2,.7,.2,1),
+    opacity .4s ease;
+}
+
+.demo-cursor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid #d6b56d;
+  border-radius: 50%;
+  box-shadow: 0 0 15px rgba(214,181,109,.6);
+}
+
+.demo-cursor::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  background: #f0d99c;
+}
+
+.demo-cursor.clicking {
+  transform: translate(-50%, -50%) scale(.65);
+}
+
+@media (max-width: 700px) {
+  .demo-cursor {
+    display: none;
+  }
+}
+
 </style>
   
 <script type="application/ld+json">
@@ -1920,7 +1969,174 @@ function enterWebsite() {
 
   setTimeout(() => {
     intro.style.display = "none";
+    startPortfolioPresentation();
   }, 900);
+}
+
+
+/* =====================================
+   AUTOMATIC PORTFOLIO PRESENTATION
+   OPTIMIZED VERSION
+===================================== */
+
+let presentationCancelled = false;
+let presentationFrame = null;
+let finishAutoScroll = null;
+
+const wait = ms =>
+  new Promise(resolve => setTimeout(resolve, ms));
+
+async function startPortfolioPresentation() {
+
+  const cards = document.querySelectorAll(".cards .card");
+
+  if (!cards.length) return;
+
+  // Hormati pengaturan pengurangan animasi
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  if (reducedMotion) return;
+
+  presentationCancelled = false;
+
+  // Buat kursor animasi
+  const cursor = document.createElement("div");
+  cursor.className = "demo-cursor";
+  document.body.appendChild(cursor);
+
+  // Hentikan presentasi ketika pengunjung berinteraksi
+  const cancelPresentation = () => {
+
+    presentationCancelled = true;
+
+    if (presentationFrame !== null) {
+      cancelAnimationFrame(presentationFrame);
+      presentationFrame = null;
+    }
+
+// Selesaikan proses auto-scroll yang sedang menunggu
+  if (finishAutoScroll !== null) {
+    finishAutoScroll();
+    finishAutoScroll = null;
+  }
+
+    cursor.style.opacity = "0";
+  };
+
+  const interactionEvents = [
+    "wheel",
+    "touchstart",
+    "keydown",
+    "pointerdown"
+  ];
+
+  interactionEvents.forEach(event => {
+    window.addEventListener(
+      event,
+      cancelPresentation,
+      { passive: true }
+    );
+  });
+
+  try {
+
+    // AUTO SCROLL PERLAHAN
+    const duration = 4000;
+    const speed = 0.8;
+    const startTime = performance.now();
+
+    await new Promise(resolve => {
+
+    finishAutoScroll = resolve;
+
+      function scrollStep(now) {
+
+    if (presentationCancelled) {
+      presentationFrame = null;
+      finishAutoScroll = null;
+      resolve();
+      return;
+    }
+
+    if (now - startTime >= duration) {
+      presentationFrame = null;
+      finishAutoScroll = null;
+      resolve();
+      return;
+
+        }
+
+        window.scrollBy(0, speed);
+
+        presentationFrame =
+          requestAnimationFrame(scrollStep);
+      }
+
+      presentationFrame =
+        requestAnimationFrame(scrollStep);
+    });
+
+    if (presentationCancelled) return;
+
+    // KURSOR BERGERAK DAN MEMBUKA KARTU
+    cursor.style.opacity = "1";
+
+    for (const card of cards) {
+
+      if (presentationCancelled) break;
+
+      // Arahkan kartu ke tengah layar
+      card.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+
+      await wait(1000);
+
+      if (presentationCancelled) break;
+
+      // Ambil posisi kartu
+      const rect = card.getBoundingClientRect();
+
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + Math.min(rect.height / 2, 80);
+
+      // Gerakkan kursor ke kartu
+      cursor.style.left = x + "px";
+      cursor.style.top = y + "px";
+
+      await wait(1100);
+
+      if (presentationCancelled) break;
+
+      // Efek klik visual dan buka kartu
+      cursor.classList.add("clicking");
+      card.classList.add("active");
+
+      await wait(350);
+
+      cursor.classList.remove("clicking");
+
+      await wait(1000);
+    }
+
+  } finally {
+
+    // Bersihkan semua event listener
+    interactionEvents.forEach(event => {
+      window.removeEventListener(
+        event,
+        cancelPresentation
+      );
+    });
+
+    // Hapus kursor setelah presentasi
+    cursor.remove();
+
+    presentationFrame = null;
+  }
 }
 
 
