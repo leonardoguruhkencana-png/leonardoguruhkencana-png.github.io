@@ -1918,17 +1918,24 @@ footer > p {
   margin-top: 15px;
 }
 
+
 .build-agent {
   position: absolute;
   left: 50%;
   top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   opacity: 0;
+  white-space: nowrap;
   pointer-events: none;
+  transform: translate(-50%, -50%);
   transition:
     left 1s ease,
     top 1s ease,
     opacity .4s ease;
-  z-index: 5;
+  animation: none !important;
+  z-index: 20;
 }
 
 .build-agent.visible {
