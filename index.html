@@ -2114,6 +2114,85 @@ async function startPortfolioPresentation() {
       await wait(1000);
     }
 
+    // LANJUT KE NETWORK DIAGRAM
+    if (!presentationCancelled) {
+
+      const networkButton = document.querySelector(
+        '.documentation-category[onclick*="network-gallery"]'
+      );
+
+      if (networkButton) {
+
+        // Arahkan layar ke kategori Network Diagram
+        networkButton.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+
+        await wait(1000);
+
+        if (!presentationCancelled) {
+
+          // Gerakkan cursor ke tombol kategori
+          let rect = networkButton.getBoundingClientRect();
+
+          cursor.style.left = (rect.left + rect.width / 2) + "px";
+          cursor.style.top = (rect.top + rect.height / 2) + "px";
+
+          await wait(1100);
+
+          if (!presentationCancelled) {
+
+            // Efek klik dan buka kategori
+            cursor.classList.add("clicking");
+            networkButton.click();
+
+            await wait(350);
+            cursor.classList.remove("clicking");
+
+            await wait(800);
+
+            // Gerakkan cursor ke setiap gambar diagram
+            const networkImages = document.querySelectorAll(
+              "#network-gallery .network-image-grid img"
+            );
+
+            for (const img of networkImages) {
+
+              if (presentationCancelled) break;
+
+              img.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+              });
+
+              await wait(900);
+
+              if (presentationCancelled) break;
+
+              rect = img.getBoundingClientRect();
+
+              cursor.style.left = (rect.left + rect.width / 2) + "px";
+              cursor.style.top = (rect.top + rect.height / 2) + "px";
+
+              await wait(1100);
+
+              if (presentationCancelled) break;
+
+              // Efek klik visual pada gambar
+              cursor.classList.add("clicking");
+
+              await wait(350);
+
+              cursor.classList.remove("clicking");
+
+              await wait(700);
+            }
+          }
+        }
+      }
+    }
+
   } finally {
 
     // Bersihkan semua event listener
