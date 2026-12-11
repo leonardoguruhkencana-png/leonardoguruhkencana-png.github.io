@@ -1302,6 +1302,132 @@ footer > p {
   transform: translate(-50%, -50%) scale(.65);
 }
 
+
+/* =====================================
+   FUTURISTIC WEBSITE ASSEMBLY EFFECT
+===================================== */
+
+/* Efek cahaya pada elemen yang muncul */
+.reveal.visible {
+  animation: assemblyGlow 1.2s ease both;
+}
+
+@keyframes assemblyGlow {
+  0% {
+    filter: brightness(1.8) drop-shadow(0 0 15px rgba(214,181,109,.5));
+  }
+  100% {
+    filter: brightness(1) drop-shadow(0 0 0 transparent);
+  }
+}
+
+/* Garis scanning keemasan */
+.assembly-scan {
+  position: fixed;
+  left: 0;
+  top: -10%;
+  width: 100%;
+  height: 3px;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: .8;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #d6b56d,
+    #fff0c2,
+    #d6b56d,
+    transparent
+  );
+  box-shadow: 0 0 18px #d6b56d;
+  animation: scanScreen 4s linear infinite;
+}
+
+@keyframes scanScreen {
+  0% { top: -5%; opacity: 0; }
+  10% { opacity: .8; }
+  90% { opacity: .8; }
+  100% { top: 105%; opacity: 0; }
+}
+
+/* Cursor tambahan */
+.assembly-cursor {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  z-index: 10002;
+  pointer-events: none;
+  border: 2px solid #f0d99c;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #d6b56d;
+  animation: cursorPulse 1.2s ease-in-out infinite;
+}
+
+.assembly-cursor::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: white;
+}
+
+.assembly-cursor.one {
+  animation: cursorOne 7s ease-in-out infinite,
+             cursorPulse 1.2s infinite;
+}
+
+.assembly-cursor.two {
+  animation: cursorTwo 8s ease-in-out infinite,
+             cursorPulse 1.4s infinite;
+}
+
+.assembly-cursor.three {
+  animation: cursorThree 6s ease-in-out infinite,
+             cursorPulse 1s infinite;
+}
+
+@keyframes cursorOne {
+  0%, 100% { left: 12%; top: 25%; }
+  35% { left: 75%; top: 30%; }
+  70% { left: 45%; top: 75%; }
+}
+
+@keyframes cursorTwo {
+  0%, 100% { left: 80%; top: 65%; }
+  40% { left: 25%; top: 40%; }
+  75% { left: 65%; top: 20%; }
+}
+
+@keyframes cursorThree {
+  0%, 100% { left: 45%; top: 85%; }
+  35% { left: 85%; top: 35%; }
+  70% { left: 15%; top: 60%; }
+}
+
+@keyframes cursorPulse {
+  0%, 100% { transform: scale(.8); opacity: .55; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+
+/* Optimasi layar HP */
+@media (max-width: 600px) {
+  .assembly-cursor {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assembly-scan,
+  .assembly-cursor {
+    animation: none !important;
+  }
+}
+
 </style>
   
 <script type="application/ld+json">
@@ -1980,6 +2106,37 @@ let finishAutoScroll = null;
 const wait = ms =>
   new Promise(resolve => setTimeout(resolve, ms));
 
+
+/* =====================================
+   MULTIPLE ASSEMBLY CURSORS
+===================================== */
+
+function startAssemblyEffects() {
+
+  // Garis scanning layar
+  const scan = document.createElement("div");
+  scan.className = "assembly-scan";
+  document.body.appendChild(scan);
+
+  // Tiga cursor tambahan
+  const cursorClasses = ["one", "two", "three"];
+  const cursors = [];
+
+  cursorClasses.forEach(className => {
+    const cursor = document.createElement("div");
+    cursor.className = "assembly-cursor " + className;
+
+    document.body.appendChild(cursor);
+    cursors.push(cursor);
+  });
+
+  // Fungsi untuk membersihkan animasi
+  return function stopAssemblyEffects() {
+    scan.remove();
+    cursors.forEach(cursor => cursor.remove());
+  };
+}
+
 async function startPortfolioPresentation() {
 
   const cards = document.querySelectorAll(".cards .card");
@@ -1994,6 +2151,7 @@ async function startPortfolioPresentation() {
   if (reducedMotion) return;
 
   presentationCancelled = false;
+  const stopAssemblyEffects = startAssemblyEffects();
 
   // Buat kursor animasi
   const cursor = document.createElement("div");
@@ -2261,6 +2419,8 @@ async function startPortfolioPresentation() {
 
 
   } finally {
+    
+    stopAssemblyEffects();
 
     // Bersihkan semua event listener
     interactionEvents.forEach(event => {
