@@ -1302,12 +1302,6 @@ footer > p {
   transform: translate(-50%, -50%) scale(.65);
 }
 
-@media (max-width: 700px) {
-  .demo-cursor {
-    display: none;
-  }
-}
-
 </style>
   
 <script type="application/ld+json">
@@ -2027,9 +2021,7 @@ async function startPortfolioPresentation() {
 
   const interactionEvents = [
     "wheel",
-    "touchstart",
     "keydown",
-    "pointerdown"
   ];
 
   interactionEvents.forEach(event => {
