@@ -1545,6 +1545,126 @@ footer > p {
 }
 
 
+/* ===== PORTFOLIO BUILD PRESENTATION ===== */
+
+.build-cursor {
+  position: fixed;
+  z-index: 99999;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition:
+    left 1s cubic-bezier(.2,.8,.2,1),
+    top 1s cubic-bezier(.2,.8,.2,1),
+    opacity .3s ease;
+  font: 12px Arial, sans-serif;
+}
+
+.build-cursor.show {
+  opacity: 1;
+}
+
+.build-cursor .cursor-arrow {
+  font-size: 25px;
+  color: var(--cursor-color, #d6b56d);
+  text-shadow: 0 0 12px var(--cursor-color, #d6b56d);
+}
+
+.build-cursor .cursor-name {
+  display: block;
+  margin: 3px 0 0 13px;
+  padding: 5px 9px;
+  color: #080808;
+  background: var(--cursor-color, #d6b56d);
+  border-radius: 4px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.build-console {
+  position: fixed;
+  z-index: 99998;
+  right: 18px;
+  bottom: 18px;
+  width: min(310px, calc(100vw - 36px));
+  padding: 13px 15px;
+  color: #e9e1cf;
+  background: rgba(10, 10, 10, .94);
+  border: 1px solid rgba(214, 181, 109, .55);
+  border-radius: 10px;
+  box-shadow: 0 8px 35px rgba(0,0,0,.4);
+  font: 11px/1.7 monospace;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: .4s ease;
+  pointer-events: none;
+}
+
+.build-console.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.build-console .console-heading {
+  color: #d6b56d;
+  font-weight: bold;
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+
+.build-console .console-line {
+  min-height: 19px;
+  overflow-wrap: anywhere;
+}
+
+.build-console .console-line::before {
+  content: "> ";
+  color: #d6b56d;
+}
+
+.build-highlight {
+  outline: 2px solid rgba(214,181,109,.9) !important;
+  outline-offset: 5px;
+  box-shadow: 0 0 25px rgba(214,181,109,.2) !important;
+  transition: outline .3s ease, box-shadow .3s ease;
+}
+
+.builder-image {
+  animation: builderImageReveal .8s ease both;
+}
+
+@keyframes builderImageReveal {
+  from {
+    opacity: .2;
+    transform: translateY(12px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .build-console {
+    right: 10px;
+    bottom: 10px;
+    width: min(260px, calc(100vw - 20px));
+    font-size: 10px;
+  }
+}
+/* TEMPORARY DISABLE ALL OLD CURSOR EFFECTS */
+
+.demo-cursor,
+.assembly-cursor,
+.builder-cursor,
+.build-cursor,
+.assembly-scan {
+  display: none !important;
+}
+
+
 </style>
   
 <script type="application/ld+json">
@@ -2205,9 +2325,9 @@ function enterWebsite() {
   });
 
   setTimeout(() => {
-    intro.style.display = "none";
-    startPortfolioPresentation();
-  }, 900);
+  intro.style.display = "none";
+}, 900);
+
 }
 
 
@@ -2222,233 +2342,6 @@ let finishAutoScroll = null;
 
 const wait = ms =>
   new Promise(resolve => setTimeout(resolve, ms));
-
-/* =========================================
-   MULTI CURSOR WEBSITE BUILDER ENGINE
-========================================= */
-
-async function runWebsiteBuilder(cancelled) {
-
-  const jobs = [
-    { name: "PROFILE DESIGNER", color: "one" },
-    { name: "CONTENT DESIGNER", color: "two" },
-    { name: "VISUAL DESIGNER", color: "three" },
-    { name: "NETWORK DESIGNER", color: "four" }
-  ];
-
-  const cursors = jobs.map(job => {
-    const el = document.createElement("div");
-    el.className = "builder-cursor";
-
-    const label = document.createElement("span");
-    label.className = "builder-cursor-label";
-    label.textContent = job.name;
-
-    el.appendChild(label);
-    document.body.appendChild(el);
-
-    return el;
-  });
-
-  const moveTo = async (cursor, element) => {
-    if (!element || cancelled()) return;
-
-    element.scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-
-    await wait(900);
-    if (cancelled()) return;
-
-    const rect = element.getBoundingClientRect();
-
-    cursor.style.left =
-      (rect.left + rect.width / 2) + "px";
-
-    cursor.style.top =
-      (rect.top + rect.height / 2) + "px";
-
-    cursor.classList.add("active");
-
-    await wait(900);
-  };
-
-  const clickElement = async (cursor, element) => {
-    if (!element || cancelled()) return;
-
-    await moveTo(cursor, element);
-    if (cancelled()) return;
-
-    cursor.classList.add("click");
-    element.classList.add("builder-working");
-
-    element.click();
-
-    await wait(400);
-
-    cursor.classList.remove("click");
-    element.classList.remove("builder-working");
-
-    await wait(500);
-  };
-
-  const typeText = async (cursor, element) => {
-    if (!element || cancelled()) return;
-
-    await moveTo(cursor, element);
-    if (cancelled()) return;
-
-    const original = element.textContent.trim();
-
-    element.textContent = "";
-    element.classList.add("builder-typing");
-
-    for (const character of original) {
-      if (cancelled()) break;
-
-      element.textContent += character;
-      await wait(22);
-    }
-
-    element.classList.remove("builder-typing");
-  };
-
-  const installImages = async (cursor, selector) => {
-    const images = document.querySelectorAll(selector);
-
-    for (const img of images) {
-      if (cancelled()) break;
-
-      await moveTo(cursor, img);
-      if (cancelled()) break;
-
-      img.classList.add("builder-image");
-      cursor.classList.add("click");
-
-      await wait(400);
-
-      cursor.classList.remove("click");
-      await wait(700);
-    }
-  };
-
-  try {
-
-    const [profile, content, visual, network] = cursors;
-
-    /* PROFILE DESIGN */
-    const profileHeading = document.querySelector(
-      ".about-content h3"
-    );
-
-    const profilePhoto = document.querySelector(
-      ".hero-photo"
-    );
-
-    await moveTo(profile, profilePhoto);
-
-    if (cancelled()) return;
-
-    profilePhoto.classList.add("builder-image");
-
-    await typeText(
-      content,
-      document.querySelector(".hero .tagline")
-    );
-
-    await typeText(
-      content,
-      profileHeading
-    );
-
-    /* BUILD PERSONAL CARDS */
-    const cards = document.querySelectorAll(".cards .card");
-
-    for (const card of cards) {
-      if (cancelled()) break;
-
-      await clickElement(visual, card);
-
-      card.classList.add("builder-panel");
-
-      await typeText(
-        content,
-        card.querySelector("h3")
-      );
-    }
-
-    /* BUILD TECHNICAL SKILLS */
-    const skills = document.querySelectorAll(
-      ".skill-grid .skill-item"
-    );
-
-    for (const skill of skills) {
-      if (cancelled()) break;
-
-      await moveTo(network, skill);
-      skill.classList.add("builder-panel");
-
-      await typeText(
-        content,
-        skill.querySelector("h3")
-      );
-    }
-
-    /* BUILD EXPERIENCE */
-    const experience = document.querySelectorAll(
-      ".timeline-item"
-    );
-
-    for (const item of experience) {
-      if (cancelled()) break;
-
-      await moveTo(visual, item);
-      item.classList.add("builder-panel");
-    }
-
-    /* INSTALL PROJECT DOCUMENTATION */
-    const projectButton = document.querySelector(
-      '.documentation-category[onclick*="project-gallery"]'
-    );
-
-    await clickElement(visual, projectButton);
-
-    await installImages(
-      profile,
-      "#project-gallery img"
-    );
-
-    /* INSTALL NETWORK DIAGRAM */
-    const networkButton = document.querySelector(
-      '.documentation-category[onclick*="network-gallery"]'
-    );
-
-    await clickElement(network, networkButton);
-
-    await installImages(
-      network,
-      "#network-gallery img"
-    );
-
-    /* FINAL CONTACT */
-    const contact = document.querySelector(
-      ".contact .section-heading h2"
-    );
-
-    await typeText(content, contact);
-
-    const closing = document.querySelector(
-      ".closing-content h2"
-    );
-
-    await moveTo(profile, closing);
-
-  } finally {
-    cursors.forEach(cursor => cursor.remove());
-  }
-}
-
 
 /* =====================================
    MULTIPLE ASSEMBLY CURSORS
@@ -2479,309 +2372,6 @@ function startAssemblyEffects() {
     cursors.forEach(cursor => cursor.remove());
   };
 }
-
-async function startPortfolioPresentation() {
-
-  const cards = document.querySelectorAll(".cards .card");
-
-  if (!cards.length) return;
-
-  // Hormati pengaturan pengurangan animasi
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-
-  if (reducedMotion) return;
-
-  presentationCancelled = false;
-  const stopAssemblyEffects = startAssemblyEffects();
-
-  // Buat kursor animasi
-  const cursor = document.createElement("div");
-  cursor.className = "demo-cursor";
-  document.body.appendChild(cursor);
-
-  // Hentikan presentasi ketika pengunjung berinteraksi
-  const cancelPresentation = () => {
-
-    presentationCancelled = true;
-
-    if (presentationFrame !== null) {
-      cancelAnimationFrame(presentationFrame);
-      presentationFrame = null;
-    }
-
-// Selesaikan proses auto-scroll yang sedang menunggu
-  if (finishAutoScroll !== null) {
-    finishAutoScroll();
-    finishAutoScroll = null;
-  }
-
-    cursor.style.opacity = "0";
-  };
-
-  const interactionEvents = [
-    "wheel",
-    "keydown",
-  ];
-
-  interactionEvents.forEach(event => {
-    window.addEventListener(
-      event,
-      cancelPresentation,
-      { passive: true }
-    );
-  });
-
-  try {
-
-    // AUTO SCROLL PERLAHAN
-    const duration = 4000;
-    const speed = 0.8;
-    const startTime = performance.now();
-
-    await new Promise(resolve => {
-
-    finishAutoScroll = resolve;
-
-      function scrollStep(now) {
-
-    if (presentationCancelled) {
-      presentationFrame = null;
-      finishAutoScroll = null;
-      resolve();
-      return;
-    }
-
-    if (now - startTime >= duration) {
-      presentationFrame = null;
-      finishAutoScroll = null;
-      resolve();
-      return;
-
-        }
-
-        window.scrollBy(0, speed);
-
-        presentationFrame =
-          requestAnimationFrame(scrollStep);
-      }
-
-      presentationFrame =
-        requestAnimationFrame(scrollStep);
-    });
-
-    if (presentationCancelled) return;
-
-    // KURSOR BERGERAK DAN MEMBUKA KARTU
-    cursor.style.opacity = "1";
-
-    for (const card of cards) {
-
-      if (presentationCancelled) break;
-
-      // Arahkan kartu ke tengah layar
-      card.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-
-      await wait(1000);
-
-      if (presentationCancelled) break;
-
-      // Ambil posisi kartu
-      const rect = card.getBoundingClientRect();
-
-      const x = rect.left + rect.width / 2;
-      const y = rect.top + Math.min(rect.height / 2, 80);
-
-      // Gerakkan kursor ke kartu
-      cursor.style.left = x + "px";
-      cursor.style.top = y + "px";
-
-      await wait(1100);
-
-      if (presentationCancelled) break;
-
-      // Efek klik visual dan buka kartu
-      cursor.classList.add("clicking");
-      card.classList.add("active");
-
-      await wait(350);
-
-      cursor.classList.remove("clicking");
-
-      await wait(1000);
-    }
-
-    // LANJUT KE NETWORK DIAGRAM
-    if (!presentationCancelled) {
-
-      const networkButton = document.querySelector(
-        '.documentation-category[onclick*="network-gallery"]'
-      );
-
-      if (networkButton) {
-
-        // Arahkan layar ke kategori Network Diagram
-        networkButton.scrollIntoView({
-          behavior: "smooth",
-          block: "center"
-        });
-
-        await wait(1000);
-
-        if (!presentationCancelled) {
-
-          // Gerakkan cursor ke tombol kategori
-          let rect = networkButton.getBoundingClientRect();
-
-          cursor.style.left = (rect.left + rect.width / 2) + "px";
-          cursor.style.top = (rect.top + rect.height / 2) + "px";
-
-          await wait(1100);
-
-          if (!presentationCancelled) {
-
-            // Efek klik dan buka kategori
-            cursor.classList.add("clicking");
-            networkButton.click();
-
-            await wait(350);
-            cursor.classList.remove("clicking");
-
-            await wait(800);
-
-            // Gerakkan cursor ke setiap gambar diagram
-            const networkImages = document.querySelectorAll(
-              "#network-gallery .network-image-grid img"
-            );
-
-            for (const img of networkImages) {
-
-              if (presentationCancelled) break;
-
-              img.scrollIntoView({
-                behavior: "smooth",
-                block: "center"
-              });
-
-              await wait(900);
-
-              if (presentationCancelled) break;
-
-              rect = img.getBoundingClientRect();
-
-              cursor.style.left = (rect.left + rect.width / 2) + "px";
-              cursor.style.top = (rect.top + rect.height / 2) + "px";
-
-              await wait(1100);
-
-              if (presentationCancelled) break;
-
-              // Efek klik visual pada gambar
-              cursor.classList.add("clicking");
-
-              await wait(350);
-
-              cursor.classList.remove("clicking");
-
-              await wait(700);
-            }
-          }
-        }
-      }
-    }
-    
-    // LANJUT KE PROJECT DOCUMENTATION
-    if (!presentationCancelled) {
-      const projectButton = document.querySelector(
-        '.documentation-category[onclick*="project-gallery"]'
-      );
-
-      if (projectButton) {
-        projectButton.scrollIntoView({
-          behavior: "smooth",
-          block: "center"
-        });
-
-        await wait(1000);
-
-        if (!presentationCancelled) {
-          let rect = projectButton.getBoundingClientRect();
-
-          cursor.style.left = (rect.left + rect.width / 2) + "px";
-          cursor.style.top = (rect.top + rect.height / 2) + "px";
-
-          await wait(1100);
-
-          if (!presentationCancelled) {
-            cursor.classList.add("clicking");
-            projectButton.click();
-
-            await wait(350);
-            cursor.classList.remove("clicking");
-            await wait(800);
-
-            const projectImages = document.querySelectorAll(
-              "#project-gallery img"
-            );
-
-            for (const img of projectImages) {
-              if (presentationCancelled) break;
-
-              img.scrollIntoView({
-                behavior: "smooth",
-                block: "center"
-              });
-
-              await wait(900);
-
-              if (presentationCancelled) break;
-
-              rect = img.getBoundingClientRect();
-
-              cursor.style.left = (rect.left + rect.width / 2) + "px";
-              cursor.style.top = (rect.top + rect.height / 2) + "px";
-
-              await wait(1100);
-
-              if (presentationCancelled) break;
-
-              cursor.classList.add("clicking");
-              await wait(350);
-              cursor.classList.remove("clicking");
-
-              await wait(700);
-            }
-          }
-        }
-      }
-    }
-await runWebsiteBuilder(
-  () => presentationCancelled
-);
-
-  } finally {
-    
-    stopAssemblyEffects();
-
-    // Bersihkan semua event listener
-    interactionEvents.forEach(event => {
-      window.removeEventListener(
-        event,
-        cancelPresentation
-      );
-    });
-
-    // Hapus kursor setelah presentasi
-    cursor.remove();
-
-    presentationFrame = null;
-  }
-}
-
 
 /* =====================================
    GOLDEN NETWORK PARTICLE ANIMATION
@@ -3305,6 +2895,226 @@ const amount = width < 600
   });
 
 })();
+
+/* ===== PORTFOLIO BUILD PRESENTATION ===== */
+
+async function startPortfolioPresentation() {
+  let cancelled = false;
+  let active = true;
+
+  const wait = (ms) =>
+    new Promise(resolve => setTimeout(resolve, ms));
+
+  // Panel proses
+  const consolePanel = document.createElement("div");
+  consolePanel.className = "build-console";
+  consolePanel.innerHTML = `
+    <div class="console-heading">LEONARDO // BUILD PROCESS</div>
+    <div class="console-line" id="build-console-text">
+      Initializing portfolio...
+    </div>
+  `;
+  document.body.appendChild(consolePanel);
+
+  // Tiga kursor dengan tugas berbeda
+  const cursorSettings = [
+    { name: "PROFILE BUILDER", color: "#d6b56d" },
+    { name: "LAYOUT DESIGNER", color: "#73c7ff" },
+    { name: "DOCUMENTATION", color: "#b9e58a" }
+  ];
+
+  const cursors = cursorSettings.map(item => {
+    const cursor = document.createElement("div");
+    cursor.className = "build-cursor";
+    cursor.style.setProperty("--cursor-color", item.color);
+    cursor.innerHTML = `
+      <span class="cursor-arrow">➤</span>
+      <span class="cursor-name">${item.name}</span>
+    `;
+    document.body.appendChild(cursor);
+    return cursor;
+  });
+
+  const consoleText = consolePanel.querySelector("#build-console-text");
+
+  function moveCursor(index, element) {
+    if (!element || cancelled) return;
+
+    const rect = element.getBoundingClientRect();
+    const cursor = cursors[index];
+
+    cursor.style.left = Math.max(
+      12,
+      Math.min(window.innerWidth - 35, rect.left + rect.width / 2)
+    ) + "px";
+
+    cursor.style.top = Math.max(
+      20,
+      Math.min(window.innerHeight - 45, rect.top + rect.height / 2)
+    ) + "px";
+
+    cursor.classList.add("show");
+  }
+
+  async function typeStatus(message) {
+    if (cancelled) return;
+
+    consoleText.textContent = "";
+    for (const character of message) {
+      if (cancelled) return;
+      consoleText.textContent += character;
+      await wait(24);
+    }
+  }
+
+  function highlight(element) {
+    if (!element) return;
+
+    element.classList.add("build-highlight");
+
+    setTimeout(() => {
+      element.classList.remove("build-highlight");
+    }, 1700);
+  }
+
+  async function visitSection(selector, message, cursorIndex = 0) {
+    if (cancelled) return;
+
+    const section = document.querySelector(selector);
+    if (!section) return;
+
+    await typeStatus(message);
+
+    section.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+    await wait(1000);
+
+    const target =
+      section.querySelector("h1, h2, h3, .card, img, button") || section;
+
+    moveCursor(cursorIndex, target);
+    highlight(target);
+
+    await wait(900);
+  }
+
+  // Batalkan presentasi jika pengunjung mengambil alih
+  function stopPresentation() {
+    cancelled = true;
+    active = false;
+
+    cursors.forEach(cursor => cursor.remove());
+    consolePanel.remove();
+
+    window.removeEventListener("wheel", stopPresentation);
+    window.removeEventListener("touchstart", stopPresentation);
+    window.removeEventListener("keydown", stopPresentation);
+    window.removeEventListener("pointerdown", stopPresentation);
+  }
+
+  window.addEventListener("wheel", stopPresentation, { passive: true });
+  window.addEventListener("touchstart", stopPresentation, { passive: true });
+  window.addEventListener("keydown", stopPresentation);
+  window.addEventListener("pointerdown", stopPresentation);
+
+  consolePanel.classList.add("show");
+
+  try {
+    // 1. Membangun halaman utama
+    await visitSection("#home", "Building homepage and hero section...", 0);
+
+    // 2. Menyusun profil
+    await visitSection("#about", "Creating professional profile...", 0);
+
+    // 3. Mengaktifkan kartu perjalanan
+    if (!cancelled) {
+      await typeStatus("Assembling profile and experience cards...");
+
+      const cards = document.querySelectorAll("#journey .card");
+
+      for (let i = 0; i < cards.length; i++) {
+        if (cancelled) break;
+
+        moveCursor(1, cards[i]);
+        highlight(cards[i]);
+        cards[i].classList.add("active");
+
+        await wait(650);
+      }
+    }
+
+    // 4. Menyusun bagian keahlian
+    await visitSection("#skills", "Loading network engineering skills...", 1);
+
+    // 5. Membangun pengalaman kerja
+    await visitSection("#experience", "Building professional experience timeline...", 0);
+
+    // 6. Menyusun dokumentasi proyek
+    await visitSection("#projects", "Installing project documentation...", 2);
+
+    if (!cancelled) {
+      const projectButton = document.querySelector(
+        '[onclick*="project-gallery"]'
+      );
+
+      if (projectButton) {
+        moveCursor(2, projectButton);
+        highlight(projectButton);
+        projectButton.click();
+        await wait(700);
+      }
+
+      document.querySelectorAll("#project-gallery img").forEach(img => {
+        img.classList.add("builder-image");
+      });
+    }
+
+    // 7. Menyusun diagram jaringan
+    if (!cancelled) {
+      await typeStatus("Installing network layout diagrams...");
+
+      const networkButton = document.querySelector(
+        '[onclick*="network-gallery"]'
+      );
+
+      if (networkButton) {
+        moveCursor(2, networkButton);
+        highlight(networkButton);
+        networkButton.click();
+        await wait(700);
+      }
+
+      document.querySelectorAll("#network-gallery img").forEach(img => {
+        img.classList.add("builder-image");
+      });
+    }
+
+    // 8. Bagian kontak
+    await visitSection("#contact", "Preparing contact and communication section...", 1);
+
+    // 9. Selesai
+    if (!cancelled) {
+      await typeStatus("Portfolio successfully assembled. Welcome!");
+
+      await wait(2200);
+
+      cursors.forEach(cursor => cursor.remove());
+      consolePanel.remove();
+
+      window.removeEventListener("wheel", stopPresentation);
+      window.removeEventListener("touchstart", stopPresentation);
+      window.removeEventListener("keydown", stopPresentation);
+      window.removeEventListener("pointerdown", stopPresentation);
+    }
+
+  } catch (error) {
+    console.error("Portfolio presentation error:", error);
+    stopPresentation();
+  }
+}
 
 </script>
 
