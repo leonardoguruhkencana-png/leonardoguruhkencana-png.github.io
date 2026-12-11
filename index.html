@@ -2192,6 +2192,73 @@ async function startPortfolioPresentation() {
         }
       }
     }
+    
+    // LANJUT KE PROJECT DOCUMENTATION
+    if (!presentationCancelled) {
+      const projectButton = document.querySelector(
+        '.documentation-category[onclick*="project-gallery"]'
+      );
+
+      if (projectButton) {
+        projectButton.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+
+        await wait(1000);
+
+        if (!presentationCancelled) {
+          let rect = projectButton.getBoundingClientRect();
+
+          cursor.style.left = (rect.left + rect.width / 2) + "px";
+          cursor.style.top = (rect.top + rect.height / 2) + "px";
+
+          await wait(1100);
+
+          if (!presentationCancelled) {
+            cursor.classList.add("clicking");
+            projectButton.click();
+
+            await wait(350);
+            cursor.classList.remove("clicking");
+            await wait(800);
+
+            const projectImages = document.querySelectorAll(
+              "#project-gallery img"
+            );
+
+            for (const img of projectImages) {
+              if (presentationCancelled) break;
+
+              img.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+              });
+
+              await wait(900);
+
+              if (presentationCancelled) break;
+
+              rect = img.getBoundingClientRect();
+
+              cursor.style.left = (rect.left + rect.width / 2) + "px";
+              cursor.style.top = (rect.top + rect.height / 2) + "px";
+
+              await wait(1100);
+
+              if (presentationCancelled) break;
+
+              cursor.classList.add("clicking");
+              await wait(350);
+              cursor.classList.remove("clicking");
+
+              await wait(700);
+            }
+          }
+        }
+      }
+    }
+
 
   } finally {
 
