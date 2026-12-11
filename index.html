@@ -1654,16 +1654,13 @@ footer > p {
     font-size: 10px;
   }
 }
-/* TEMPORARY DISABLE ALL OLD CURSOR EFFECTS */
-
+/* DISABLE OLD CURSOR EFFECTS */
 .demo-cursor,
 .assembly-cursor,
 .builder-cursor,
-.build-cursor,
 .assembly-scan {
   display: none !important;
 }
-
 
 /* MULTI CURSOR BUILD SCREEN */
 
@@ -2670,6 +2667,7 @@ async function startMultiCursorBuild() {
 
   screen.classList.remove("exit");
   screen.classList.add("active");
+  await startPortfolioPresentation();
 
   const positions = [
     { left: "8%", top: "15%" },
