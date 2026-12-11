@@ -1831,6 +1831,122 @@ footer > p {
 }
 
 
+/* FIVE MULTI-CURSOR BUILD SCREEN */
+
+#multi-build-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 8, 8, 0.96);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .7s ease, visibility .7s ease;
+  overflow: hidden;
+}
+
+#multi-build-screen.active {
+  display: flex;
+  opacity: 1;
+  visibility: visible;
+}
+
+#multi-build-screen.exit {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.build-stage {
+  width: min(90%, 650px);
+  text-align: center;
+  position: relative;
+}
+
+.build-eyebrow {
+  color: #d6b56d;
+  letter-spacing: 5px;
+  font-size: 11px;
+}
+
+.build-title {
+  color: #f5f0e5;
+  font-size: clamp(30px, 7vw, 58px);
+  margin: 25px 0 12px;
+}
+
+.build-title span {
+  color: #d6b56d;
+}
+
+.build-subtitle {
+  color: #aaa49a;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 30px;
+}
+
+.build-progress {
+  height: 3px;
+  background: #29251d;
+  overflow: hidden;
+}
+
+.build-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: #d6b56d;
+  transition: width .5s ease;
+}
+
+.build-status {
+  color: #d6b56d;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 15px;
+}
+
+.build-agent {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    left 1s ease,
+    top 1s ease,
+    opacity .4s ease;
+  z-index: 5;
+}
+
+.build-agent.visible {
+  opacity: 1;
+}
+
+.build-pointer {
+  display: block;
+  width: 13px;
+  height: 13px;
+  background: #d6b56d;
+  transform: rotate(-45deg);
+  border-radius: 2px;
+  box-shadow: 0 0 15px #d6b56d;
+}
+
+.build-agent-label {
+  display: block;
+  margin-top: 9px;
+  padding: 5px 8px;
+  color: #f5f0e5;
+  background: #17140e;
+  border: 1px solid #d6b56d;
+  font-size: 9px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+
 </style>
   
 <script type="application/ld+json">
@@ -2477,25 +2593,30 @@ function showDocumentation(galleryId, button) {
 
 /* INTRO SCREEN & MULTI CURSOR START */
 
+
 function enterWebsite() {
   const intro = document.getElementById("intro-screen");
   const music = document.getElementById("background-music");
 
-  if (!intro || !music) return;
+  if (!intro) {
+    console.error("Intro screen tidak ditemukan!");
+    return;
+  }
 
   intro.classList.add("hide");
 
-  music.volume = 0.5;
-  music.play().catch(error => {
-    console.log("Musik gagal diputar:", error);
-  });
+  if (music) {
+    music.volume = 0.5;
+    music.play().catch(error => {
+      console.log("Musik gagal diputar:", error);
+    });
+  }
 
   setTimeout(() => {
     intro.style.display = "none";
     startMultiCursorBuild();
   }, 900);
 }
-
 
 /* =========================================
    NEW FIVE MULTI-CURSOR ANIMATION
