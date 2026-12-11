@@ -1665,6 +1665,172 @@ footer > p {
 }
 
 
+/* MULTI CURSOR BUILD SCREEN */
+
+#multi-build-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at center,
+      rgba(214,181,109,.13), transparent 55%),
+    #080808;
+  color: #f5f0e5;
+}
+
+#multi-build-screen.active {
+  display: flex;
+}
+
+#multi-build-screen.exit {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1s ease, visibility 1s;
+  pointer-events: none;
+}
+
+.build-stage {
+  position: relative;
+  width: min(900px, 92%);
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.build-eyebrow {
+  color: #d6b56d;
+  font-size: 10px;
+  letter-spacing: 5px;
+  margin-bottom: 24px;
+}
+
+.build-title {
+  font-size: clamp(27px, 6vw, 55px);
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.build-title span {
+  color: #d6b56d;
+}
+
+.build-subtitle {
+  color: #aaa49a;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 16px;
+}
+
+.build-progress {
+  width: min(340px, 80%);
+  height: 3px;
+  background: #28251f;
+  margin-top: 35px;
+  overflow: hidden;
+}
+
+.build-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: #d6b56d;
+  box-shadow: 0 0 15px #d6b56d;
+  transition: width .5s ease;
+}
+
+.build-status {
+  margin-top: 15px;
+  color: #d6b56d;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 600px) {
+  .build-stage {
+    min-height: 420px;
+  }
+
+  .build-agent-label {
+    font-size: 7px;
+    padding: 5px 6px;
+  }
+
+  .build-pointer {
+    width: 22px;
+    height: 28px;
+  }
+}
+
+
+/* =================================
+   MULTI CURSOR COMPONENTS
+================================= */
+
+.build-team {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* WADAH SETIAP CURSOR */
+.build-agent {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  opacity: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity .4s ease;
+  animation: agentFloat 2s ease-in-out infinite;
+}
+
+.build-agent.visible {
+  opacity: 1;
+}
+
+/* GOLD OUTLINE POINTER */
+.build-pointer {
+  display: block;
+  width: 28px;
+  height: 34px;
+  flex-shrink: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath d='M4 3 L27 20 L17 20 L21 30 L16 32 L12 22 L5 29 Z' fill='none' stroke='%23d6b56d' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  filter: drop-shadow(0 0 5px rgba(214,181,109,.8));
+}
+
+/* LABEL CURSOR */
+.build-agent-label {
+  background: rgba(214,181,109,.13);
+  border: 1px solid rgba(214,181,109,.55);
+  color: #f0d99c;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 9px;
+  letter-spacing: 1px;
+  box-shadow: 0 5px 25px rgba(0,0,0,.4);
+}
+
+/* CURSOR MOVEMENT */
+@keyframes agentFloat {
+  0%, 100% {
+    transform: translate(0,0);
+  }
+  50% {
+    transform: translate(9px,-7px);
+  }
+}
+
+
 </style>
   
 <script type="application/ld+json">
@@ -2308,7 +2474,8 @@ function showDocumentation(galleryId, button) {
   button.classList.add('active');
 }
   
-/* INTRO SCREEN & MP3 BACKGROUND MUSIC */
+
+/* INTRO SCREEN & MULTI CURSOR START */
 
 function enterWebsite() {
   const intro = document.getElementById("intro-screen");
@@ -2319,15 +2486,147 @@ function enterWebsite() {
   intro.classList.add("hide");
 
   music.volume = 0.5;
-
   music.play().catch(error => {
     console.log("Musik gagal diputar:", error);
   });
 
   setTimeout(() => {
-  intro.style.display = "none";
-}, 900);
+    intro.style.display = "none";
+    startMultiCursorBuild();
+  }, 900);
+}
 
+
+/* =========================================
+   NEW FIVE MULTI-CURSOR ANIMATION
+========================================= */
+
+async function startMultiCursorBuild() {
+
+  const screen = document.getElementById("multi-build-screen");
+  const progress = document.getElementById("build-progress-fill");
+  const status = document.getElementById("build-status");
+  const subtitle = document.getElementById("build-subtitle");
+
+  if (!screen || !progress || !status || !subtitle) return;
+
+  const agents = [
+    document.getElementById("agent-profile"),
+    document.getElementById("agent-ui"),
+    document.getElementById("agent-content"),
+    document.getElementById("agent-network"),
+    document.getElementById("agent-visual")
+  ];
+
+  if (agents.some(agent => !agent)) return;
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  const wait = ms => new Promise(resolve => setTimeout(
+    resolve,
+    reducedMotion ? 100 : ms
+  ));
+
+  screen.classList.remove("exit");
+  screen.classList.add("active");
+
+  const positions = [
+    { left: "8%", top: "15%" },
+    { left: "72%", top: "15%" },
+    { left: "12%", top: "75%" },
+    { left: "72%", top: "75%" },
+    { left: "42%", top: "88%" }
+  ];
+
+  function moveAgent(agent, position) {
+    agent.style.left = position.left;
+    agent.style.top = position.top;
+    agent.classList.add("visible");
+  }
+
+  function updateProgress(percent, message, detail) {
+    progress.style.width = percent + "%";
+    status.textContent = message + " — " + percent + "%";
+    subtitle.textContent = detail;
+  }
+
+  // TAHAP 1: TEAM INITIALIZATION
+
+  updateProgress(5, "INITIALIZING", "ASSEMBLING CREATIVE TEAM...");
+
+  for (let i = 0; i < agents.length; i++) {
+    moveAgent(agents[i], positions[i]);
+    await wait(350);
+  }
+
+  await wait(700);
+
+  // TAHAP 2: PROFILE BUILDER
+
+  updateProgress(20, "PROFILE BUILDING", "CREATING PROFESSIONAL IDENTITY...");
+
+  moveAgent(agents[0], { left: "15%", top: "25%" });
+  moveAgent(agents[2], { left: "65%", top: "30%" });
+
+  await wait(1200);
+
+  // TAHAP 3: UI DESIGN
+
+  updateProgress(40, "INTERFACE DESIGN", "BUILDING PREMIUM USER INTERFACE...");
+
+  moveAgent(agents[1], { left: "70%", top: "20%" });
+  moveAgent(agents[4], { left: "35%", top: "70%" });
+
+  await wait(1200);
+
+  // TAHAP 4: CONTENT ASSEMBLY
+
+  updateProgress(60, "CONTENT ASSEMBLY", "INSTALLING PROFILE AND EXPERIENCE...");
+
+  moveAgent(agents[2], { left: "12%", top: "65%" });
+  moveAgent(agents[0], { left: "55%", top: "25%" });
+
+  await wait(1200);
+
+  // TAHAP 5: NETWORK DOCUMENTATION
+
+  updateProgress(80, "NETWORK DOCUMENTATION", "INSTALLING NETWORK DIAGRAMS...");
+
+  moveAgent(agents[3], { left: "72%", top: "65%" });
+  moveAgent(agents[1], { left: "30%", top: "20%" });
+
+  await wait(1200);
+
+  // TAHAP 6: FINAL VISUAL CHECK
+
+  updateProgress(95, "FINAL OPTIMIZATION", "PERFORMING FINAL VISUAL CHECK...");
+
+  moveAgent(agents[4], { left: "45%", top: "35%" });
+  moveAgent(agents[0], { left: "20%", top: "40%" });
+  moveAgent(agents[1], { left: "70%", top: "40%" });
+  moveAgent(agents[2], { left: "20%", top: "75%" });
+  moveAgent(agents[3], { left: "70%", top: "75%" });
+
+  await wait(1400);
+
+  // TAHAP 7: COMPLETED
+
+  updateProgress(100, "COMPLETED", "PORTFOLIO SUCCESSFULLY ASSEMBLED");
+
+  await wait(1200);
+
+  agents.forEach(agent => {
+    agent.classList.remove("visible");
+  });
+
+  screen.classList.add("exit");
+
+  await wait(1100);
+
+  screen.classList.remove("active");
+  screen.classList.remove("exit");
 }
 
 
@@ -3117,6 +3416,66 @@ async function startPortfolioPresentation() {
 }
 
 </script>
+
+
+<!-- MULTI CURSOR BUILD SCREEN -->
+<div id="multi-build-screen">
+
+  <div class="build-stage">
+
+    <div class="build-eyebrow">
+      LEONARDO GURUH KENCANA
+    </div>
+
+    <h1 class="build-title">
+      BUILDING <span>IDENTITY</span>
+    </h1>
+
+    <div class="build-subtitle" id="build-subtitle">
+      INITIALIZING CREATIVE TEAM...
+    </div>
+
+    <div class="build-progress">
+      <div class="build-progress-fill"
+           id="build-progress-fill"></div>
+    </div>
+
+    <div class="build-status" id="build-status">
+      SYSTEM INITIALIZATION — 0%
+    </div>
+
+    <div class="build-team">
+
+      <div class="build-agent" id="agent-profile">
+        <span class="build-pointer"></span>
+        <span class="build-agent-label">PROFILE BUILDER</span>
+      </div>
+
+      <div class="build-agent" id="agent-ui">
+        <span class="build-pointer"></span>
+        <span class="build-agent-label">UI DESIGNER</span>
+      </div>
+
+      <div class="build-agent" id="agent-content">
+        <span class="build-pointer"></span>
+        <span class="build-agent-label">CONTENT DESIGNER</span>
+      </div>
+
+      <div class="build-agent" id="agent-network">
+        <span class="build-pointer"></span>
+        <span class="build-agent-label">NETWORK ENGINEER</span>
+      </div>
+
+      <div class="build-agent" id="agent-visual">
+        <span class="build-pointer"></span>
+        <span class="build-agent-label">VISUAL DESIGNER</span>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+<!-- END MULTI CURSOR BUILD SCREEN -->
 
 </body>
 </html>
