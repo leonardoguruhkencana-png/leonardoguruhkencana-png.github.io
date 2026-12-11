@@ -1962,6 +1962,167 @@ footer > p {
 }
 
 
+/* =====================================
+   PORTFOLIO CONSTRUCTION ANIMATION
+===================================== */
+
+body.portfolio-building header,
+body.portfolio-building section,
+body.portfolio-building footer,
+body.portfolio-building .back-top {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .8s ease, visibility .8s ease;
+}
+
+body.portfolio-building .build-visible {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+body.portfolio-building section.build-visible .reveal {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+
+.build-cursor {
+  position: fixed;
+  z-index: 1000000;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: left .8s cubic-bezier(.2,.8,.2,1),
+              top .8s cubic-bezier(.2,.8,.2,1),
+              opacity .4s ease;
+  display: block !important;
+}
+
+.build-cursor.show {
+  opacity: 1;
+}
+
+.build-cursor .cursor-arrow {
+  font-size: 25px;
+  color: var(--cursor-color);
+  text-shadow: 0 0 12px var(--cursor-color);
+}
+
+.build-cursor .cursor-name {
+  display: block;
+  margin: 4px 0 0 12px;
+  padding: 5px 9px;
+  background: var(--cursor-color);
+  color: #080808;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.build-selection {
+  position: fixed;
+  z-index: 999998;
+  pointer-events: none;
+  border: 1px solid var(--selection-color, #d6b56d);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--selection-color, #d6b56d) 35%, transparent);
+  border-radius: 5px;
+  opacity: 0;
+  transition: opacity .35s ease;
+}
+
+.build-selection.active {
+  opacity: 1;
+}
+
+.build-selection::before {
+  content: "BUILDING";
+  position: absolute;
+  top: -23px;
+  left: -1px;
+  padding: 2px 7px;
+  color: #080808;
+  background: var(--selection-color, #d6b56d);
+  font: 9px Arial, sans-serif;
+  letter-spacing: 1px;
+}
+
+.build-highlight {
+  outline: 2px solid var(--gold) !important;
+  outline-offset: 5px;
+  box-shadow: 0 0 25px rgba(214,181,109,.25) !important;
+}
+
+#portfolio-outro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px;
+  background: radial-gradient(ellipse at center, #241b0d, #080808 72%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1s ease, visibility 1s ease;
+}
+
+#portfolio-outro.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.outro-content {
+  transform: translateY(25px);
+  transition: transform 1s ease;
+}
+
+#portfolio-outro.active .outro-content {
+  transform: translateY(0);
+}
+
+.outro-kicker {
+  color: #d6b56d;
+  letter-spacing: 5px;
+  font-size: 11px;
+  margin-bottom: 25px;
+}
+
+.outro-content h2 {
+  color: #f5f0e5;
+  font-size: clamp(26px, 6vw, 48px);
+  letter-spacing: 2px;
+}
+
+.outro-content h2 span {
+  color: #d6b56d;
+}
+
+.outro-name {
+  margin-top: 22px;
+  color: #d6b56d;
+  letter-spacing: 4px;
+  font-size: 14px;
+}
+
+.outro-role {
+  margin-top: 8px;
+  color: #aaa49a;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+@media (max-width: 600px) {
+  .build-cursor .cursor-name {
+    font-size: 8px;
+    padding: 4px 6px;
+  }
+}
+
+
 </style>
   
 <script type="application/ld+json">
@@ -2638,7 +2799,6 @@ function enterWebsite() {
 ========================================= */
 
 async function startMultiCursorBuild() {
-
   const screen = document.getElementById("multi-build-screen");
   const progress = document.getElementById("build-progress-fill");
   const status = document.getElementById("build-status");
@@ -2646,125 +2806,46 @@ async function startMultiCursorBuild() {
 
   if (!screen || !progress || !status || !subtitle) return;
 
-  const agents = [
-    document.getElementById("agent-profile"),
-    document.getElementById("agent-ui"),
-    document.getElementById("agent-content"),
-    document.getElementById("agent-network"),
-    document.getElementById("agent-visual")
-  ];
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-  if (agents.some(agent => !agent)) return;
-
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-
-  const wait = ms => new Promise(resolve => setTimeout(
-    resolve,
-    reducedMotion ? 100 : ms
-  ));
-
-  screen.classList.remove("exit");
-  screen.classList.add("active");
-  await startPortfolioPresentation();
-
-  const positions = [
-    { left: "8%", top: "15%" },
-    { left: "72%", top: "15%" },
-    { left: "12%", top: "75%" },
-    { left: "72%", top: "75%" },
-    { left: "42%", top: "88%" }
-  ];
-
-  function moveAgent(agent, position) {
-    agent.style.left = position.left;
-    agent.style.top = position.top;
-    agent.classList.add("visible");
-  }
-
-  function updateProgress(percent, message, detail) {
-    progress.style.width = percent + "%";
-    status.textContent = message + " — " + percent + "%";
-    subtitle.textContent = detail;
-  }
-
-  // TAHAP 1: TEAM INITIALIZATION
-
-  updateProgress(5, "INITIALIZING", "ASSEMBLING CREATIVE TEAM...");
-
-  for (let i = 0; i < agents.length; i++) {
-    moveAgent(agents[i], positions[i]);
-    await wait(350);
-  }
-
-  await wait(700);
-
-  // TAHAP 2: PROFILE BUILDER
-
-  updateProgress(20, "PROFILE BUILDING", "CREATING PROFESSIONAL IDENTITY...");
-
-  moveAgent(agents[0], { left: "15%", top: "25%" });
-  moveAgent(agents[2], { left: "65%", top: "30%" });
-
-  await wait(1200);
-
-  // TAHAP 3: UI DESIGN
-
-  updateProgress(40, "INTERFACE DESIGN", "BUILDING PREMIUM USER INTERFACE...");
-
-  moveAgent(agents[1], { left: "70%", top: "20%" });
-  moveAgent(agents[4], { left: "35%", top: "70%" });
-
-  await wait(1200);
-
-  // TAHAP 4: CONTENT ASSEMBLY
-
-  updateProgress(60, "CONTENT ASSEMBLY", "INSTALLING PROFILE AND EXPERIENCE...");
-
-  moveAgent(agents[2], { left: "12%", top: "65%" });
-  moveAgent(agents[0], { left: "55%", top: "25%" });
-
-  await wait(1200);
-
-  // TAHAP 5: NETWORK DOCUMENTATION
-
-  updateProgress(80, "NETWORK DOCUMENTATION", "INSTALLING NETWORK DIAGRAMS...");
-
-  moveAgent(agents[3], { left: "72%", top: "65%" });
-  moveAgent(agents[1], { left: "30%", top: "20%" });
-
-  await wait(1200);
-
-  // TAHAP 6: FINAL VISUAL CHECK
-
-  updateProgress(95, "FINAL OPTIMIZATION", "PERFORMING FINAL VISUAL CHECK...");
-
-  moveAgent(agents[4], { left: "45%", top: "35%" });
-  moveAgent(agents[0], { left: "20%", top: "40%" });
-  moveAgent(agents[1], { left: "70%", top: "40%" });
-  moveAgent(agents[2], { left: "20%", top: "75%" });
-  moveAgent(agents[3], { left: "70%", top: "75%" });
-
-  await wait(1400);
-
-  // TAHAP 7: COMPLETED
-
-  updateProgress(100, "COMPLETED", "PORTFOLIO SUCCESSFULLY ASSEMBLED");
-
-  await wait(1200);
-
-  agents.forEach(agent => {
+  // Pastikan seluruh cursor loading tidak terlihat
+  document.querySelectorAll(".build-agent").forEach(agent => {
     agent.classList.remove("visible");
   });
 
-  screen.classList.add("exit");
+  screen.classList.remove("exit");
+  screen.classList.add("active");
 
+  const stages = [
+    [10, "INITIALIZING", "PREPARING WORKSPACE..."],
+    [25, "PROFILE SYSTEM", "PREPARING PERSONAL IDENTITY..."],
+    [40, "INTERFACE SYSTEM", "PREPARING USER INTERFACE..."],
+    [55, "CONTENT SYSTEM", "PREPARING PROFESSIONAL CONTENT..."],
+    [70, "NETWORK SYSTEM", "PREPARING TECHNICAL DOCUMENTATION..."],
+    [85, "VISUAL SYSTEM", "PREPARING VISUAL ELEMENTS..."],
+    [100, "COMPLETED", "WORKSPACE READY"]
+  ];
+
+  for (const [percent, message, detail] of stages) {
+    progress.style.width = percent + "%";
+    status.textContent = message + " — " + percent + "%";
+    subtitle.textContent = detail;
+    await wait(percent === 100 ? 1300 : 850);
+  }
+
+  // Siapkan halaman kosong sebelum loading ditutup
+  document.body.classList.add("portfolio-building");
+
+  screen.classList.add("exit");
   await wait(1100);
 
   screen.classList.remove("active");
   screen.classList.remove("exit");
+
+  // Mulai pembangunan website setelah loading benar-benar selesai
+  startPortfolioPresentation();
 }
+
 
 
 /* =====================================
@@ -3334,221 +3415,372 @@ const amount = width < 600
 
 /* ===== PORTFOLIO BUILD PRESENTATION ===== */
 
+
 async function startPortfolioPresentation() {
-  let cancelled = false;
-  let active = true;
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-  const wait = (ms) =>
-    new Promise(resolve => setTimeout(resolve, ms));
-
-  // Panel proses
-  const consolePanel = document.createElement("div");
-  consolePanel.className = "build-console";
-  consolePanel.innerHTML = `
-    <div class="console-heading">LEONARDO // BUILD PROCESS</div>
-    <div class="console-line" id="build-console-text">
-      Initializing portfolio...
-    </div>
-  `;
-  document.body.appendChild(consolePanel);
-
-  // Tiga kursor dengan tugas berbeda
-  const cursorSettings = [
+  const team = [
     { name: "PROFILE BUILDER", color: "#d6b56d" },
-    { name: "LAYOUT DESIGNER", color: "#73c7ff" },
-    { name: "DOCUMENTATION", color: "#b9e58a" }
+    { name: "UI DESIGNER", color: "#73c7ff" },
+    { name: "CONTENT DESIGNER", color: "#b9e58a" },
+    { name: "NETWORK ENGINEER", color: "#d99cff" },
+    { name: "VISUAL DESIGNER", color: "#ffad7a" }
   ];
 
-  const cursors = cursorSettings.map(item => {
+  const cursors = team.map(person => {
     const cursor = document.createElement("div");
     cursor.className = "build-cursor";
-    cursor.style.setProperty("--cursor-color", item.color);
+    cursor.style.setProperty("--cursor-color", person.color);
     cursor.innerHTML = `
       <span class="cursor-arrow">➤</span>
-      <span class="cursor-name">${item.name}</span>
+      <span class="cursor-name">${person.name}</span>
     `;
     document.body.appendChild(cursor);
     return cursor;
   });
 
-  const consoleText = consolePanel.querySelector("#build-console-text");
+  const consolePanel = document.createElement("div");
+  consolePanel.className = "build-console show";
+  consolePanel.innerHTML = `
+    <div class="console-heading">LEONARDO // WEBSITE CONSTRUCTION</div>
+    <div class="console-line" id="construction-status">
+      Initializing workspace...
+    </div>
+  `;
+  document.body.appendChild(consolePanel);
+
+  const status = consolePanel.querySelector("#construction-status");
+
+  function setStatus(message) {
+    status.textContent = message;
+  }
 
   function moveCursor(index, element) {
-    if (!element || cancelled) return;
+    if (!element) return;
 
     const rect = element.getBoundingClientRect();
     const cursor = cursors[index];
 
-    cursor.style.left = Math.max(
-      12,
-      Math.min(window.innerWidth - 35, rect.left + rect.width / 2)
-    ) + "px";
+    cursor.style.left =
+      Math.max(10, Math.min(innerWidth - 150, rect.left + rect.width / 2)) + "px";
 
-    cursor.style.top = Math.max(
-      20,
-      Math.min(window.innerHeight - 45, rect.top + rect.height / 2)
-    ) + "px";
+    cursor.style.top =
+      Math.max(20, Math.min(innerHeight - 65, rect.top + rect.height / 2)) + "px";
 
     cursor.classList.add("show");
   }
 
-  async function typeStatus(message) {
-    if (cancelled) return;
-
-    consoleText.textContent = "";
-    for (const character of message) {
-      if (cancelled) return;
-      consoleText.textContent += character;
-      await wait(24);
-    }
-  }
-
-  function highlight(element) {
+  async function buildElement(index, element, message) {
     if (!element) return;
 
+    element.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+    await wait(800);
+
+    moveCursor(index, element);
+
+    const rect = element.getBoundingClientRect();
+    const selection = document.createElement("div");
+    selection.className = "build-selection";
+    selection.style.setProperty(
+      "--selection-color",
+      team[index].color
+    );
+
+    selection.style.left = Math.max(4, rect.left - 7) + "px";
+    selection.style.top = Math.max(4, rect.top - 7) + "px";
+    selection.style.width = Math.min(rect.width + 14, innerWidth - 8) + "px";
+    selection.style.height = Math.min(rect.height + 14, innerHeight - 8) + "px";
+
+    document.body.appendChild(selection);
+
+    setStatus(message);
+    await wait(150);
+
+    selection.classList.add("active");
     element.classList.add("build-highlight");
 
-    setTimeout(() => {
-      element.classList.remove("build-highlight");
-    }, 1700);
+    await wait(950);
+
+    selection.remove();
+    element.classList.remove("build-highlight");
   }
 
-  async function visitSection(selector, message, cursorIndex = 0) {
-    if (cancelled) return;
-
+  async function revealSection(selector, index, message) {
     const section = document.querySelector(selector);
     if (!section) return;
 
-    await typeStatus(message);
+    section.classList.add("build-visible");
 
-    section.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    await wait(350);
 
-    await wait(1000);
+    const target = section.querySelector(
+      "h1, h2, h3, .hero-photo-frame, .about-photo"
+    ) || section;
 
-    const target =
-      section.querySelector("h1, h2, h3, .card, img, button") || section;
-
-    moveCursor(cursorIndex, target);
-    highlight(target);
-
-    await wait(900);
+    await buildElement(index, target, message);
   }
 
-  // Batalkan presentasi jika pengunjung mengambil alih
-  function stopPresentation() {
-    cancelled = true;
-    active = false;
+  try {
+    // HEADER DAN HERO
+    document.querySelector("header")?.classList.add("build-visible");
+
+    await revealSection(
+      "#home",
+      0,
+      "Creating profile identity and installing portrait..."
+    );
+
+    const heroPhoto = document.querySelector(".hero-photo-frame");
+    await buildElement(
+      0,
+      heroPhoto,
+      "Placing professional profile photograph..."
+    );
+
+    await buildElement(
+      2,
+      document.querySelector(".hero h1"),
+      "Entering name and professional identity..."
+    );
+
+    await buildElement(
+      1,
+      document.querySelector(".hero-description"),
+      "Designing introduction text layout..."
+    );
+
+    // ABOUT
+    await revealSection(
+      "#about",
+      2,
+      "Building about me content..."
+    );
+
+    await buildElement(
+      0,
+      document.querySelector(".about-photo"),
+      "Installing profile image..."
+    );
+
+    await buildElement(
+      2,
+      document.querySelector(".about-content h3"),
+      "Adding profile name and information..."
+    );
+
+    // JOURNEY
+    await revealSection(
+      "#journey",
+      1,
+      "Constructing profile cards and personal journey..."
+    );
+
+    const cards = document.querySelectorAll("#journey .card");
+
+    for (const card of cards) {
+      await buildElement(
+        1,
+        card,
+        "Drawing card container and arranging content..."
+      );
+    }
+
+    // SKILLS
+    await revealSection(
+      "#skills",
+      4,
+      "Designing technical skills section..."
+    );
+
+    const skills = document.querySelectorAll("#skills .skill-item");
+
+    for (const skill of skills) {
+      await buildElement(
+        4,
+        skill,
+        "Placing technical skill component..."
+      );
+    }
+
+    // EXPERIENCE
+    await revealSection(
+      "#experience",
+      2,
+      "Assembling professional experience timeline..."
+    );
+
+    const timeline = document.querySelectorAll(
+      "#experience .timeline-item"
+    );
+
+    for (const item of timeline) {
+      await buildElement(
+        2,
+        item,
+        "Adding work experience and technical history..."
+      );
+    }
+
+    // PROJECT DOCUMENTATION
+    await revealSection(
+      "#projects",
+      3,
+      "Building project documentation area..."
+    );
+
+    const projectButton = document.querySelector("#projects .project-box");
+    
+  if (projectButton) {
+  await buildElement(
+  3,
+
+    projectButton,
+
+    "Opening project documentation gallery..."
+
+  );
+
+  projectButton.click();
+
+  await wait(800);
+
+}
+
+const projectImages = document.querySelectorAll(
+
+  "#project-gallery img"
+
+);
+
+for (const img of projectImages) {
+
+  await buildElement(
+
+    4,
+
+    img,
+
+    "Installing project documentation image..."
+
+  );
+
+}
+    
+
+    // NETWORK DIAGRAM
+    const networkButton = document.querySelector(
+  '[onclick*="network-gallery"]'
+);
+
+if (networkButton) {
+  await buildElement(
+    3,
+    networkButton,
+    "Opening network layout documentation..."
+  );
+
+  networkButton.click();
+  await wait(800);
+}
+
+const networkImages = document.querySelectorAll(
+  "#network-gallery img"
+);
+
+for (const img of networkImages) {
+  await buildElement(
+    3,
+    img,
+    "Installing fiber optic and network diagrams..."
+  );
+}
+
+    // CONTACT
+    await revealSection(
+      "#contact",
+      2,
+      "Building contact and communication section..."
+    );
+
+    // CLOSING SECTION DAN FOOTER
+    await revealSection(
+      ".closing-section",
+      4,
+      "Completing final identity statement..."
+    );
+
+    document.querySelector("footer")?.classList.add("build-visible");
+
+    await buildElement(
+      1,
+      document.querySelector("footer"),
+      "Finalizing website footer..."
+    );
+
+    setStatus("All website components successfully assembled.");
+
+    await wait(1500);
+
+    // SEMUA CURSOR BERKUMPUL
+    const center = {
+      left: innerWidth / 2,
+      top: innerHeight / 2
+    };
+
+    cursors.forEach(cursor => {
+      cursor.style.left = center.left + "px";
+      cursor.style.top = center.top + "px";
+    });
+
+    setStatus("FINAL QUALITY CHECK — COMPLETED");
+
+    await wait(1300);
+
+    // HAPUS CURSOR DAN PANEL
+    cursors.forEach(cursor => cursor.remove());
+    consolePanel.remove();
+
+    // OUTRO
+    const outro = document.createElement("div");
+    outro.id = "portfolio-outro";
+
+    outro.innerHTML = `
+      <div class="outro-content">
+        <p class="outro-kicker">FINAL CONSTRUCTION COMPLETE</p>
+        <h2>IDENTITY <span>SUCCESSFULLY BUILT</span></h2>
+        <p class="outro-name">LEONARDO GURUH KENCANA</p>
+        <p class="outro-role">NETWORK ENGINEER</p>
+      </div>
+    `;
+
+    document.body.appendChild(outro);
+
+    requestAnimationFrame(() => {
+      outro.classList.add("active");
+    });
+
+    await wait(4000);
+
+    outro.classList.remove("active");
+
+    await wait(1100);
+
+    outro.remove();
+
+    // Website kembali normal dan siap digunakan
+    document.body.classList.remove("portfolio-building");
+
+  } catch (error) {
+    console.error("Construction animation error:", error);
 
     cursors.forEach(cursor => cursor.remove());
     consolePanel.remove();
 
-    window.removeEventListener("wheel", stopPresentation);
-    window.removeEventListener("touchstart", stopPresentation);
-    window.removeEventListener("keydown", stopPresentation);
-    window.removeEventListener("pointerdown", stopPresentation);
-  }
-
-  window.addEventListener("wheel", stopPresentation, { passive: true });
-  window.addEventListener("touchstart", stopPresentation, { passive: true });
-  window.addEventListener("keydown", stopPresentation);
-  window.addEventListener("pointerdown", stopPresentation);
-
-  consolePanel.classList.add("show");
-
-  try {
-    // 1. Membangun halaman utama
-    await visitSection("#home", "Building homepage and hero section...", 0);
-
-    // 2. Menyusun profil
-    await visitSection("#about", "Creating professional profile...", 0);
-
-    // 3. Mengaktifkan kartu perjalanan
-    if (!cancelled) {
-      await typeStatus("Assembling profile and experience cards...");
-
-      const cards = document.querySelectorAll("#journey .card");
-
-      for (let i = 0; i < cards.length; i++) {
-        if (cancelled) break;
-
-        moveCursor(1, cards[i]);
-        highlight(cards[i]);
-        cards[i].classList.add("active");
-
-        await wait(650);
-      }
-    }
-
-    // 4. Menyusun bagian keahlian
-    await visitSection("#skills", "Loading network engineering skills...", 1);
-
-    // 5. Membangun pengalaman kerja
-    await visitSection("#experience", "Building professional experience timeline...", 0);
-
-    // 6. Menyusun dokumentasi proyek
-    await visitSection("#projects", "Installing project documentation...", 2);
-
-    if (!cancelled) {
-      const projectButton = document.querySelector(
-        '[onclick*="project-gallery"]'
-      );
-
-      if (projectButton) {
-        moveCursor(2, projectButton);
-        highlight(projectButton);
-        projectButton.click();
-        await wait(700);
-      }
-
-      document.querySelectorAll("#project-gallery img").forEach(img => {
-        img.classList.add("builder-image");
-      });
-    }
-
-    // 7. Menyusun diagram jaringan
-    if (!cancelled) {
-      await typeStatus("Installing network layout diagrams...");
-
-      const networkButton = document.querySelector(
-        '[onclick*="network-gallery"]'
-      );
-
-      if (networkButton) {
-        moveCursor(2, networkButton);
-        highlight(networkButton);
-        networkButton.click();
-        await wait(700);
-      }
-
-      document.querySelectorAll("#network-gallery img").forEach(img => {
-        img.classList.add("builder-image");
-      });
-    }
-
-    // 8. Bagian kontak
-    await visitSection("#contact", "Preparing contact and communication section...", 1);
-
-    // 9. Selesai
-    if (!cancelled) {
-      await typeStatus("Portfolio successfully assembled. Welcome!");
-
-      await wait(2200);
-
-      cursors.forEach(cursor => cursor.remove());
-      consolePanel.remove();
-
-      window.removeEventListener("wheel", stopPresentation);
-      window.removeEventListener("touchstart", stopPresentation);
-      window.removeEventListener("keydown", stopPresentation);
-      window.removeEventListener("pointerdown", stopPresentation);
-    }
-
-  } catch (error) {
-    console.error("Portfolio presentation error:", error);
-    stopPresentation();
+    document.body.classList.remove("portfolio-building");
   }
 }
 
@@ -3579,35 +3811,6 @@ async function startPortfolioPresentation() {
 
     <div class="build-status" id="build-status">
       SYSTEM INITIALIZATION — 0%
-    </div>
-
-    <div class="build-team">
-
-      <div class="build-agent" id="agent-profile">
-        <span class="build-pointer"></span>
-        <span class="build-agent-label">PROFILE BUILDER</span>
-      </div>
-
-      <div class="build-agent" id="agent-ui">
-        <span class="build-pointer"></span>
-        <span class="build-agent-label">UI DESIGNER</span>
-      </div>
-
-      <div class="build-agent" id="agent-content">
-        <span class="build-pointer"></span>
-        <span class="build-agent-label">CONTENT DESIGNER</span>
-      </div>
-
-      <div class="build-agent" id="agent-network">
-        <span class="build-pointer"></span>
-        <span class="build-agent-label">NETWORK ENGINEER</span>
-      </div>
-
-      <div class="build-agent" id="agent-visual">
-        <span class="build-pointer"></span>
-        <span class="build-agent-label">VISUAL DESIGNER</span>
-      </div>
-
     </div>
 
   </div>
