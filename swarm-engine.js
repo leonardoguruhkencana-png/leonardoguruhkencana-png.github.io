@@ -48,7 +48,7 @@
       ".leo-swarm-cursor{position:absolute;left:0;top:0;width:27px;height:36px;will-change:transform;filter:drop-shadow(0 0 7px var(--cursor-color)) drop-shadow(0 3px 5px #000);opacity:0;z-index:2;transition:opacity .25s ease}",
       ".leo-swarm-cursor svg{width:27px;height:36px;display:block;overflow:visible}",
       ".leo-swarm-cursor:after{content:attr(data-agent);position:absolute;left:19px;top:24px;padding:4px 7px;border:1px solid var(--cursor-color);border-radius:4px;background:rgba(3,13,27,.97);color:var(--cursor-color);font:800 9px/1.2 Arial;letter-spacing:1px;white-space:nowrap;box-shadow:0 0 16px color-mix(in srgb,var(--cursor-color) 55%,transparent)}",
-      ".leo-swarm-cursor:before{content:"";position:absolute;left:8px;top:8px;width:34px;height:34px;border:1px solid var(--cursor-color);border-radius:50%;opacity:.45;transform:translate(-50%,-50%);animation:leo-agent-pulse 1.8s ease-out infinite;pointer-events:none}",
+      '.leo-swarm-cursor:before{content:"";position:absolute;left:8px;top:8px;width:34px;height:34px;border:1px solid var(--cursor-color);border-radius:50%;opacity:.45;transform:translate(-50%,-50%);animation:leo-agent-pulse 1.8s ease-out infinite;pointer-events:none}',
       "@keyframes leo-agent-pulse{0%{transform:translate(-50%,-50%) scale(.25);opacity:.7}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}",
       ".leo-agent-target{outline:1px solid rgba(36,217,255,.78)!important;outline-offset:4px!important;box-shadow:0 0 0 3px rgba(36,217,255,.09),0 0 24px rgba(36,217,255,.22)!important;transition:outline .2s ease,box-shadow .2s ease!important}",
       ".leo-swarm-live-selection{position:fixed;z-index:2147482615;border:2px dashed #54e5ff;background:#24d9ff18;box-shadow:0 0 20px #24d9ff55;pointer-events:none;animation:leo-live-select .7s ease-in-out infinite alternate}",
@@ -229,7 +229,8 @@
         el.className = "leo-swarm-cursor";
         el.style.setProperty("--cursor-color", colors[i]);
         el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + colors[i % colors.length] + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-      el.dataset.agent = "AGENT-" + String(i+1).padStart(2,"0");
+        el.style.opacity = "1";
+        el.dataset.agent = "AGENT-" + String(i+1).padStart(2,"0");
         st.agentLayer.appendChild(el);
         x = innerWidth * (0.08 + (i % 4) * 0.27);
         y = innerHeight * (0.18 + Math.floor(i / 4) * 0.25);
