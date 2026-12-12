@@ -2750,93 +2750,7 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
 @media(max-width:800px){.professional-skills-grid{grid-template-columns:1fr;gap:16px}.professional-skill-card{padding:23px}}
 @media(max-width:600px){.professional-technical-skills{padding:76px 0}.professional-skills-grid{margin-top:30px}.professional-skill-card h3{font-size:20px}}
 
-/* =====================================================
-   LEO FUTURE NETWORK / CYAN NEON VISUAL SYSTEM
-   Reference-inspired full portfolio visual refresh
-===================================================== */
-:root{
- --black:#050914;--dark:#081426;--card:#0b1b30;
- --gold:#24d9ff;--gold-light:#9af1ff;--white:#eaf8ff;
- --muted:#91aabd;--border:rgba(36,217,255,.24);
- --neo:#24d9ff;--neo-soft:rgba(36,217,255,.13);
-}
-html{background:#050914}
-body{
- background:
-  radial-gradient(ellipse at 12% 8%,rgba(0,133,190,.16),transparent 34%),
-  radial-gradient(ellipse at 88% 38%,rgba(22,91,160,.12),transparent 38%),
-  #050914;
- color:#eaf8ff;
-}
-body:before{
- content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
- background-image:linear-gradient(rgba(45,190,235,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(45,190,235,.045) 1px,transparent 1px);
- background-size:48px 48px;
- mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 88%);
-}
-header{background:rgba(4,12,25,.82);border-bottom:1px solid rgba(36,217,255,.2);box-shadow:0 8px 35px rgba(0,0,0,.2)}
-.logo,.gold,.section-heading small,.card-number,.card-detail h4,.skill-item h3,.timeline-item h3,.project-box h3,footer span{color:#24d9ff}
-nav a{color:#b9d3e2} nav a:hover{color:#6ceaff;text-shadow:0 0 12px #24d9ff}
-.hero{
- background:radial-gradient(ellipse at 78% 44%,rgba(0,167,220,.2),transparent 42%),linear-gradient(120deg,#050914,#081426 65%,#071b2e);
-}
-.hero:after,.closing-section:after{
- content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;
- background:linear-gradient(115deg,transparent 20%,rgba(36,217,255,.08) 50%,transparent 75%);
-}
-.tagline,.intro-label,.closing-label{color:#54e5ff}
-.hero h1,.section-heading h2,.closing-content h2{text-shadow:0 0 28px rgba(36,217,255,.12)}
-.hero-photo-frame{border-color:#24d9ff;background:linear-gradient(145deg,#0d4962,#081426);box-shadow:0 0 0 1px rgba(36,217,255,.14),0 20px 70px rgba(0,0,0,.55),0 0 45px rgba(36,217,255,.13)}
-.hero-photo{filter:saturate(.88) contrast(1.04)}
-.gold-line{background:linear-gradient(90deg,transparent,#24d9ff,transparent);box-shadow:0 0 16px #24d9ff}
-.btn,.intro-button{border-color:#24d9ff;color:#75eaff;background:rgba(36,217,255,.045);box-shadow:inset 0 0 18px rgba(36,217,255,.035)}
-.btn.primary{background:#24d9ff;color:#04101b;box-shadow:0 0 22px rgba(36,217,255,.25)}
-.btn:hover,.intro-button:hover{background:#24d9ff;color:#04101b;box-shadow:0 0 28px rgba(36,217,255,.35)}
-section{position:relative}
-.about,.skills,.projects,.contact{background:linear-gradient(180deg,rgba(8,20,38,.94),rgba(5,12,24,.96))}
-.journey,.experience{background:rgba(5,9,20,.82)}
-.section-heading small{letter-spacing:5px;text-shadow:0 0 12px rgba(36,217,255,.3)}
-.card,.skill-item,.timeline-item,.project-box,.documentation-category,.documentation-gallery{
- background:linear-gradient(145deg,rgba(11,31,52,.92),rgba(6,17,32,.96));
- border:1px solid rgba(36,217,255,.2);
- box-shadow:0 12px 34px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025);
- backdrop-filter:blur(12px);
-}
-.card:hover,.card.active,.skill-item:hover,.documentation-category:hover,.documentation-category.active{
- border-color:#24d9ff;box-shadow:0 0 0 1px rgba(36,217,255,.12),0 18px 42px rgba(0,0,0,.35),0 0 28px rgba(36,217,255,.1);
-}
-.card h3,.about-content h3{color:#eaf8ff}
-.card-detail{border-top-color:rgba(36,217,255,.24)}
-.card-hint,.category-subtitle{color:#54e5ff}
-.skill-item{transition:transform .35s,border-color .35s,box-shadow .35s}
-.skill-icon{filter:drop-shadow(0 0 9px rgba(36,217,255,.28))}
-.timeline{border-left-color:#24d9ff}
-.timeline-item:before{background:#24d9ff;box-shadow:0 0 18px rgba(36,217,255,.75)}
-.project-box{border-style:solid}
-.network-image-grid img,.documentation-gallery .network-image-grid img{
- background:#071426;border-color:rgba(36,217,255,.25);box-shadow:0 8px 25px rgba(0,0,0,.25)
-}
-.quote,.closing-section{background:radial-gradient(ellipse at center,rgba(0,130,180,.18),#050914 75%)}
-.quote h2,.closing-content h3{color:#54e5ff}
-.back-top{border-color:#24d9ff;color:#54e5ff;background:#081426;box-shadow:0 0 18px rgba(36,217,255,.16)}
-footer{background:#030711;border-top-color:rgba(36,217,255,.2)}
-#intro-screen{background:radial-gradient(ellipse at center, #0b2a42 0%, #050914 72%)}
-.intro-network{background:linear-gradient(90deg,transparent,#24d9ff,transparent);box-shadow:0 0 18px #24d9ff}
-.intro-network:before,.intro-network:after{border-color:#24d9ff}
-.intro-orbit{border-color:rgba(36,217,255,.18)}
-.intro-orbit:before{border-color:rgba(36,217,255,.2)}
-#intro-network-canvas{opacity:.8}
-#portfolio-outro{background:radial-gradient(ellipse at center,rgba(0,128,180,.24),rgba(3,8,18,.98) 75%)}
-#portfolio-outro .outro-kicker,#portfolio-outro .outro-role{color:#54e5ff}
-.reveal{filter:blur(5px);transform:translateY(34px) scale(.985);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.75,.2,1),filter .8s ease}
-.reveal.visible{filter:blur(0);transform:translateY(0) scale(1)}
-.card,.skill-item,.timeline-item,.documentation-category,.project-box{position:relative;overflow:hidden}
-.card:before,.skill-item:before,.timeline-item:before,.documentation-category:before,.project-box:before{
- content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
- background:linear-gradient(115deg,transparent 20%,rgba(67,224,255,.09) 48%,transparent 72%);
- transform:translateX(-100%);transition:transform .8s ease,opacity .3s ease;
-}
-.card:hover:before,.skill-item:hover:before,.timeline-item:hover:before,.documentation-category:hover:before,.project-box:hover:before{opacity:1;transform:translateX(100%)}
+/* Original premium black & gold theme restored. */
 #leo-cursor-layer{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
 .leo-trail-pointer{position:absolute;left:0;top:0;width:22px;height:30px;will-change:transform;filter:drop-shadow(0 0 7px var(--cursor-glow,rgba(36,217,255,.65)));pointer-events:none}
 .leo-trail-pointer svg{width:100%;height:100%}
@@ -2854,9 +2768,9 @@ footer{background:#030711;border-top-color:rgba(36,217,255,.2)}
 
 
 #leo-cursor-layer{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
-.leo-trail-pointer{position:absolute;left:0;top:0;width:22px;height:30px;will-change:transform;filter:drop-shadow(0 0 7px rgba(36,217,255,.7));pointer-events:none}
+.leo-trail-pointer{position:absolute;left:0;top:0;width:22px;height:30px;will-change:transform;filter:drop-shadow(0 0 7px rgba(214,181,109,.7));pointer-events:none}
 .leo-trail-pointer svg{width:100%;height:100%}
-#leo-cursor-core{position:absolute;left:0;top:0;width:24px;height:32px;will-change:transform;filter:drop-shadow(0 0 10px rgba(36,217,255,.9))}
+#leo-cursor-core{position:absolute;left:0;top:0;width:24px;height:32px;will-change:transform;filter:drop-shadow(0 0 10px rgba(214,181,109,.9))}
 #leo-cursor-core svg{width:100%;height:100%}
 
 </style>
@@ -3691,7 +3605,7 @@ footer{background:#030711;border-top-color:rgba(36,217,255,.2)}
 </div>
 
 
-<script src="swarm-engine.js?v=visible-swarm-20261213-08"></script>
+<script src="swarm-engine.js?v=gold-black-20261213-09"></script>
 <script>
 /* =========================================
    LEONARDO GURUH KENCANA
