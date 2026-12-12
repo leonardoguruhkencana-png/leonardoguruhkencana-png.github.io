@@ -784,20 +784,31 @@
     st.agents[leaderIndex].el.style.opacity = "0";
   }
 
+  function isSwarmTextTarget(el) {
+    return !!(el && el.matches &&
+      el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker"));
+  }
+
   async function replicateLayoutFromPrevious(st, target, agentIndex) {
     if (!target || !st.agents[agentIndex]) return;
     let source = null;
     let label = "COMPONENT";
     const isAboutParagraph = target.matches(".about-content p");
 
-    if (isAboutParagraph) {
-      const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
-      const index = paragraphs.indexOf(target);
-      if (index <= 0) return;
-      // Strict hand-off chain: paragraph 2 copies paragraph 1,
-      // paragraph 3 copies paragraph 2, using the same alignment anchors.
-      source = paragraphs[index - 1];
-      label = "PARAGRAPH " + (index + 1);
+    if (isSwarmTextTarget(target)) {
+      // Every text item after the first one inherits a real translucent copy
+      // from the nearest previously completed text item in visual task order.
+      // The hero name is intentionally the first text task and starts clean.
+      const targetIndex = st.tasks.findIndex(task => task.el === target);
+      for (let i = targetIndex - 1; i >= 0; i--) {
+        const candidate = st.tasks[i].el;
+        if (isSwarmTextTarget(candidate) && candidate.classList.contains("swarm-built")) {
+          source = candidate;
+          break;
+        }
+      }
+      if (!source) return;
+      label = isAboutParagraph ? "PARAGRAPH" : "TEXT";
     } else {
       const parent = target.parentElement;
       if (!parent) return;
@@ -900,13 +911,11 @@
       else st.aboutCursorIndex = agentIndex;
     }
     const a = st.agents[agentIndex];
-    if (isAboutParagraph) {
-      const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
-      if (paragraphs.indexOf(el) > 0) {
-        // The secondary cursor carries the translucent clone while this
-        // component's assigned cursor continues its own build sequence.
-        void replicateLayoutFromPrevious(st, el, agentIndex);
-      }
+    const isTextTarget = isSwarmTextTarget(el);
+    if (isTextTarget) {
+      // The dedicated secondary cursor transfers the previous text object;
+      // the assigned cursor remains free to build/type the destination.
+      void replicateLayoutFromPrevious(st, el, agentIndex);
     } else if (el.matches && el.matches(".card, .documentation-gallery")) {
       void replicateLayoutFromPrevious(st, el, agentIndex);
     }
@@ -939,8 +948,7 @@
       ancestor = ancestor.parentElement;
     }
     const skipNestedOutline = insideDirectedColumn;
-    const isTextTarget = el.matches &&
-      el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
+
     // Border tracing is reserved for actual text/sentences only. Structural
     // cards, columns, images and other visual components are never framed.
     const shouldDrawOutline = isTextTarget && !skipAboutOutline && !skipNestedOutline;
