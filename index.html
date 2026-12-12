@@ -2559,6 +2559,69 @@ html[data-theme="light"] .intro-button { color:#8a6828!important;border-color:#8
   .theme-water-ripple { animation-duration:.01ms!important; }
 }
 
+
+/* NETWORK ENGINEER CAPABILITY PANEL + HEARTBEAT SIGNAL */
+.network-engineer-overview{background:rgba(10,10,10,.94)}
+.network-engineer-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:22px;align-items:stretch}
+.network-engineer-profile,.network-pulse-panel{min-width:0;border:1px solid rgba(214,181,109,.28);border-radius:14px;background:linear-gradient(145deg,rgba(24,24,24,.98),rgba(12,12,12,.98));padding:clamp(20px,3vw,32px);box-shadow:0 18px 55px rgba(0,0,0,.18)}
+.ne-profile-top,.pulse-panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.ne-kicker{font-size:9px;letter-spacing:2.4px;color:var(--gold);font-weight:700}
+.ne-live,.pulse-status{display:inline-flex;align-items:center;gap:8px;font-size:9px;letter-spacing:1.4px;color:#9bd9bd}
+.ne-live i,.pulse-status i,.pulse-metrics strong i{width:7px;height:7px;border-radius:50%;background:#69d7a7;box-shadow:0 0 12px #69d7a7;display:inline-block;animation:ne-status-blink 1.7s ease-in-out infinite}
+.network-engineer-profile h3{font-size:clamp(22px,3vw,31px);letter-spacing:-.5px;margin:22px 0 12px;color:var(--white)}
+.ne-lead{font-size:13px;line-height:1.9;color:#c4c0b8;max-width:760px}
+.ne-capability-list{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin-top:24px}
+.ne-capability{display:flex;gap:13px;padding:15px 0;border-top:1px solid rgba(214,181,109,.15)}
+.ne-capability>b{flex:0 0 28px;font-size:10px;color:var(--gold);letter-spacing:1px;padding-top:2px}
+.ne-capability strong{display:block;font-size:12px;color:var(--white);margin-bottom:5px}
+.ne-capability span{display:block;font-size:11px;line-height:1.7;color:#aaa49a}
+.network-pulse-panel{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.pulse-panel-head h3{font-size:21px;margin-top:7px;color:var(--white)}
+.pulse-status{padding:7px 10px;border:1px solid rgba(105,215,167,.25);border-radius:30px;background:rgba(105,215,167,.06)}
+.pulse-visual{position:relative;height:190px;margin:27px 0 20px;border:1px solid rgba(214,181,109,.17);border-radius:9px;overflow:hidden;background:linear-gradient(180deg,rgba(214,181,109,.045),rgba(0,0,0,.1))}
+.pulse-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(214,181,109,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(214,181,109,.10) 1px,transparent 1px);background-size:24px 24px}
+.pulse-scan{position:absolute;top:0;bottom:0;left:-20%;width:20%;background:linear-gradient(90deg,transparent,rgba(125,224,189,.12),transparent);animation:pulse-scan-move 3.8s linear infinite}
+.pulse-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pulse-trace{fill:none;stroke:url(#pulseLineGradient);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:900;stroke-dashoffset:900;filter:url(#pulseGlow);animation:pulse-draw 3.8s linear infinite}
+.pulse-trace-shadow{stroke:#d6b56d;stroke-width:7;opacity:.12;filter:blur(5px)}
+.pulse-axis{position:absolute;bottom:9px;font-size:8px;letter-spacing:1.5px;color:rgba(214,181,109,.7)}
+.pulse-axis-left{left:10px}.pulse-axis-right{right:10px}
+.pulse-metrics{display:grid;grid-template-columns:1fr;gap:0}
+.pulse-metrics>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid rgba(214,181,109,.14)}
+.pulse-metrics span{font-size:9px;letter-spacing:1.3px;color:#888}
+.pulse-metrics strong{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:1px;color:#c6e9d9}
+.pulse-footer{display:flex;align-items:center;gap:8px;margin-top:17px;font-size:8px;letter-spacing:1.4px;color:#888}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:#69d7a7;box-shadow:0 0 10px #69d7a7}
+.pulse-footer-line{height:1px;flex:1;background:linear-gradient(90deg,rgba(214,181,109,.4),transparent)}
+.ne-workflow-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding:18px 22px;border:1px solid rgba(214,181,109,.2);border-radius:10px;background:rgba(20,20,20,.72)}
+.ne-workflow-strip>div{display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:center;min-width:0}
+.ne-workflow-strip>div>span{grid-row:span 2;color:var(--gold);font-size:10px}
+.ne-workflow-strip strong{font-size:10px;letter-spacing:1.2px;color:var(--white)}
+.ne-workflow-strip small{font-size:9px;color:#888;white-space:nowrap}
+.ne-flow-arrow{font-size:17px;font-weight:400;color:var(--gold);opacity:.7}
+@keyframes pulse-draw{0%{stroke-dashoffset:900;opacity:.35}12%{opacity:1}78%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-900;opacity:.25}}
+@keyframes pulse-scan-move{from{left:-20%}to{left:110%}}
+@keyframes ne-status-blink{0%,100%{opacity:1}50%{opacity:.38}}
+html[data-theme="light"] .network-engineer-overview{background:#f0f0ec!important}
+html[data-theme="light"] .network-engineer-profile,
+html[data-theme="light"] .network-pulse-panel,
+html[data-theme="light"] .ne-workflow-strip{background:linear-gradient(145deg,#fff,#e9e9e4)!important;border-color:rgba(80,65,35,.24)!important}
+html[data-theme="light"] .network-engineer-profile h3,
+html[data-theme="light"] .pulse-panel-head h3,
+html[data-theme="light"] .ne-capability strong,
+html[data-theme="light"] .ne-workflow-strip strong{color:#171717!important}
+html[data-theme="light"] .ne-lead,
+html[data-theme="light"] .ne-capability span{color:#4b4b4b!important}
+html[data-theme="light"] .ne-capability{border-color:rgba(80,65,35,.16)}
+html[data-theme="light"] .pulse-visual{background:linear-gradient(180deg,#f4f4ef,#e8e8e1)!important;border-color:rgba(80,65,35,.2)}
+html[data-theme="light"] .pulse-grid{background-image:linear-gradient(rgba(80,65,35,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(80,65,35,.10) 1px,transparent 1px)}
+html[data-theme="light"] .pulse-metrics span,
+html[data-theme="light"] .pulse-footer,
+html[data-theme="light"] .ne-workflow-strip small{color:#666}
+@media(max-width:900px){.network-engineer-layout{grid-template-columns:1fr}.network-pulse-panel{min-height:420px}}
+@media(max-width:650px){.ne-capability-list{grid-template-columns:1fr}.ne-workflow-strip{align-items:flex-start;flex-direction:column}.ne-flow-arrow{transform:rotate(90deg);margin-left:4px}.network-pulse-panel{min-height:0}.pulse-visual{height:165px}.pulse-metrics>div{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.pulse-trace,.pulse-scan,.ne-live i,.pulse-status i,.pulse-metrics strong i{animation:none!important}.pulse-trace{stroke-dashoffset:0!important}}
+
 </style>
   
 <script type="application/ld+json">
@@ -2978,6 +3041,80 @@ html[data-theme="light"] .intro-button { color:#8a6828!important;border-color:#8
   </div>
 </section>
 
+
+<!-- NETWORK ENGINEER / PROFESSIONAL CAPABILITIES -->
+<section data-swarm-root class="network-engineer-overview" id="network-engineer-overview">
+  <div class="container">
+    <div class="section-heading" data-swarm-item="NETWORK ENGINEER OVERVIEW HEADING">
+      <small>ROLE / CAPABILITIES / OPERATIONS</small>
+      <h2>Network Engineer — End-to-End Expertise</h2>
+      <p data-swarm-item="CONTENT DETAIL">Menghubungkan kebutuhan pengguna, infrastruktur fisik, perangkat aktif, dan layanan jaringan menjadi sistem yang terencana, stabil, aman, serta mudah dikelola.</p>
+    </div>
+
+    <div class="network-engineer-layout">
+      <article class="network-engineer-profile" data-swarm-item="NETWORK ENGINEER PROFILE PANEL">
+        <div class="ne-profile-top">
+          <span class="ne-kicker">WHAT A NETWORK ENGINEER DOES</span>
+          <span class="ne-live"><i></i> SYSTEMS THINKING</span>
+        </div>
+        <h3>Design. Deploy. Connect. Maintain.</h3>
+        <p class="ne-lead">Network Engineer bertanggung jawab memastikan seluruh perangkat dan jalur komunikasi dapat saling terhubung. Pekerjaan dimulai dari memahami kebutuhan lokasi, merancang topologi, membangun infrastruktur, mengaktifkan perangkat, hingga menjaga performa jaringan melalui monitoring dan troubleshooting.</p>
+        <div class="ne-capability-list">
+          <div class="ne-capability" data-swarm-item="CAPABILITY PLANNING"><b>01</b><div><strong>Planning & Network Design</strong><span>Site survey, kebutuhan bandwidth, IP plan, topologi fisik/logis, jalur backbone, dan pemetaan titik perangkat.</span></div></div>
+          <div class="ne-capability" data-swarm-item="CAPABILITY INFRASTRUCTURE"><b>02</b><div><strong>Infrastructure Deployment</strong><span>Instalasi rack, UTP Cat6, fiber optic, OTB/ODF, ODP/FAT, patch panel, jalur kabel, dan manajemen kabel.</span></div></div>
+          <div class="ne-capability" data-swarm-item="CAPABILITY CONFIGURATION"><b>03</b><div><strong>Configuration & Activation</strong><span>Konfigurasi router, switch, VLAN, IP addressing, routing, trunk/access port, wireless AP, PoE, dan uplink.</span></div></div>
+          <div class="ne-capability" data-swarm-item="CAPABILITY OPERATIONS"><b>04</b><div><strong>Monitoring & Troubleshooting</strong><span>Analisis latency, packet loss, link down, konflik IP, gangguan kabel, koneksi antarperangkat, dan kualitas layanan.</span></div></div>
+          <div class="ne-capability" data-swarm-item="CAPABILITY SECURITY"><b>05</b><div><strong>Security & CCTV Systems</strong><span>IP camera, NVR/XVR, segmentasi jaringan, akses perangkat, monitoring video, dan pemeriksaan jalur komunikasi.</span></div></div>
+          <div class="ne-capability" data-swarm-item="CAPABILITY DOCUMENTATION"><b>06</b><div><strong>Documentation & Coordination</strong><span>Port mapping, labeling, as-built drawing, laporan pekerjaan, material planning, koordinasi teknisi, dan handover.</span></div></div>
+        </div>
+      </article>
+
+      <aside class="network-pulse-panel" data-swarm-item="NETWORK HEARTBEAT MONITOR">
+        <div class="pulse-panel-head">
+          <div><span class="ne-kicker">NETWORK LINK MONITOR</span><h3>Connection Pulse</h3></div>
+          <span class="pulse-status"><i></i> LINK ACTIVE</span>
+        </div>
+        <div class="pulse-visual" role="img" aria-label="Animasi garis sinyal jaringan berbentuk gelombang detak jantung">
+          <div class="pulse-grid"></div>
+          <div class="pulse-scan"></div>
+          <svg class="pulse-svg" viewBox="0 0 640 190" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="pulseLineGradient" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0%" stop-color="#d6b56d" stop-opacity=".15"/>
+                <stop offset="45%" stop-color="#d6b56d"/>
+                <stop offset="100%" stop-color="#7de0bd"/>
+              </linearGradient>
+              <filter id="pulseGlow"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <path class="pulse-trace pulse-trace-shadow" d="M0 96 L70 96 L92 96 L108 83 L124 111 L145 96 L205 96 L224 96 L241 30 L263 157 L284 72 L302 96 L366 96 L388 96 L405 85 L420 108 L440 96 L500 96 L522 96 L540 42 L560 145 L580 78 L596 96 L640 96"/>
+            <path class="pulse-trace" d="M0 96 L70 96 L92 96 L108 83 L124 111 L145 96 L205 96 L224 96 L241 30 L263 157 L284 72 L302 96 L366 96 L388 96 L405 85 L420 108 L440 96 L500 96 L522 96 L540 42 L560 145 L580 78 L596 96 L640 96"/>
+          </svg>
+          <span class="pulse-axis pulse-axis-left">RX / INPUT</span>
+          <span class="pulse-axis pulse-axis-right">TX / OUTPUT</span>
+        </div>
+        <div class="pulse-metrics">
+          <div><span>LINK STATUS</span><strong><i></i> CONNECTED</strong></div>
+          <div><span>DATA FLOW</span><strong>CONTINUOUS</strong></div>
+          <div><span>MONITORING</span><strong>REAL-TIME VISUAL</strong></div>
+        </div>
+        <div class="pulse-footer"><span class="pulse-dot"></span><span>VISUAL NETWORK SIGNAL</span><span class="pulse-footer-line"></span><span>ONLINE</span></div>
+      </aside>
+    </div>
+
+    <div class="ne-workflow-strip" data-swarm-item="NETWORK ENGINEER WORKFLOW">
+      <div><span>01</span><strong>ASSESS</strong><small>Understand the site</small></div>
+      <b class="ne-flow-arrow">→</b>
+      <div><span>02</span><strong>DESIGN</strong><small>Plan the topology</small></div>
+      <b class="ne-flow-arrow">→</b>
+      <div><span>03</span><strong>DEPLOY</strong><small>Build the infrastructure</small></div>
+      <b class="ne-flow-arrow">→</b>
+      <div><span>04</span><strong>CONFIGURE</strong><small>Activate the devices</small></div>
+      <b class="ne-flow-arrow">→</b>
+      <div><span>05</span><strong>MAINTAIN</strong><small>Monitor & improve</small></div>
+    </div>
+  </div>
+</section>
+
 <!-- FIELD OPERATIONS -->
 <section data-swarm-root class="field-operations" id="field-operations">
   <div class="container">
@@ -3115,7 +3252,7 @@ html[data-theme="light"] .intro-button { color:#8a6828!important;border-color:#8
 </div>
 
 
-<script src="swarm-engine.js?v=swarm-20261212-16"></script>
+<script src="swarm-engine.js?v=swarm-20261212-17"></script>
 <script>
 /* =========================================
    LEONARDO GURUH KENCANA
