@@ -3152,12 +3152,22 @@ async function startMultiCursorBuild() {
     if (!r || r.width < 1 || r.height < 1) return;
     const p = await arrive(agent, el);
     if (!p) return;
-    el.classList.add("swarm-reveal");
-    el.classList.add("visible");
-    // Once the cursor drops a component, reveal its real DOM contents, not the temporary drag ghost.
+    // Reveal the complete ancestor chain as well as the dropped component.
+    // A hidden .container.reveal parent otherwise keeps every child invisible.
+    let ancestor = el;
+    const canvas = el.closest("header, section, footer");
+    while (ancestor && ancestor !== canvas) {
+      ancestor.classList.add("swarm-reveal", "swarm-content-live", "visible");
+      ancestor.style.setProperty("visibility", "visible", "important");
+      ancestor.style.setProperty("opacity", "1", "important");
+      ancestor = ancestor.parentElement;
+    }
+    el.classList.add("swarm-reveal", "swarm-content-live", "visible");
     el.querySelectorAll("*").forEach(child => {
       child.classList.add("swarm-content-live");
       if (child.classList.contains("reveal")) child.classList.add("visible");
+      child.style.setProperty("visibility", "visible", "important");
+      child.style.setProperty("opacity", "1", "important");
     });
     el.style.opacity = "0";
     el.style.transition = "opacity .22s ease, clip-path .55s cubic-bezier(.2,.7,.2,1), transform .35s ease";
@@ -3321,7 +3331,11 @@ async function startMultiCursorBuild() {
     cursors.forEach(node => node.remove());
     frame.remove();
     hud.remove();
-    document.querySelectorAll(".swarm-content-live").forEach(el => el.classList.remove("swarm-content-live"));
+    document.querySelectorAll(".swarm-content-live").forEach(el => {
+      el.classList.remove("swarm-content-live");
+      el.style.removeProperty("opacity");
+      el.style.removeProperty("visibility");
+    });
     document.querySelectorAll(".swarm-reveal").forEach(el => {
       el.classList.remove("swarm-reveal");
       el.style.removeProperty("opacity");
