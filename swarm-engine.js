@@ -1344,7 +1344,7 @@
       el.className = "leo-swarm-cursor";
       el.style.setProperty("--cursor-color", color);
       el.dataset.agent = "AGENT-" + String(i + 1).padStart(2, "0");
-      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + color + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + color + '" stroke="#080808" stroke-width="1.5" stroke-linejoin="round"/></svg>';
       el.style.opacity = "1";
       st.agentLayer.appendChild(el);
       st.agents.push({el, x:innerWidth*(.1+Math.random()*.8), y:innerHeight*(.1+Math.random()*.8), tx:innerWidth*(.1+Math.random()*.8), ty:innerHeight*(.1+Math.random()*.8), color, pause:i*7, pace:.018+Math.random()*.012});
@@ -1435,7 +1435,7 @@
       }
       if (st.live) st.liveTimer = setTimeout(liveTeamCycle, 900);
     };
-    st.agents.forEach((a,i)=>{ a.el.style.opacity=".94"; a.el.dataset.agent="AGENT-"+String(i+1).padStart(2,"0"); pickTarget(a,i); });
+    st.agents.forEach((a,i)=>{ a.el.style.opacity=".94"; a.el.dataset.agent="AGENT-"+String(i+1).padStart(2,"0"); a.nextRetarget=performance.now()+300+Math.random()*900; pickTarget(a,i); });
     if(st.hud){ const controls=st.hud.querySelector(".swarm-controls"); if(controls) controls.innerHTML='<button data-live="1" class="on">AI AGENTS ONLINE</button><button data-speed="1.2">NORMAL</button><button data-speed="1.5" class="on">FAST</button><button data-speed="2">TURBO</button>'; status(st,minimum+" AI AGENTS ONLINE · tim melakukan copy, hand-off, typing, dan quality check."); }
     const frame=()=>{
       if(!st.live||!st.agentLayer||!st.agentLayer.isConnected)return;
@@ -1446,7 +1446,13 @@
           a.x+=(a.tx-a.x)*v; a.y+=(a.ty-a.y)*v;
         } else {
           if(a.pause>0)a.pause--;
-          else if(Math.hypot(a.tx-a.x,a.ty-a.y)<9)pickTarget(a,i);
+          const distance=Math.hypot(a.tx-a.x,a.ty-a.y);
+          // Every cursor continuously receives fresh visible work; never leave
+          // agents parked at the edge after a hand-off or a completed target.
+          if(distance<11 || (a.nextRetarget && now>a.nextRetarget && distance<34)){
+            pickTarget(a,i);
+            a.nextRetarget=now+650+Math.random()*1150;
+          }
           const v=(a.pace||.025)*st.speed;
           a.x+=(a.tx-a.x)*v; a.y+=(a.ty-a.y)*v;
         }
