@@ -2958,13 +2958,16 @@ async function enterWebsite() {
     });
   }
 
-  await wait(900);
+    await wait(900);
 
   if (introScreen) {
     introScreen.style.display = "none";
   }
 
-  startMultiCursorBuild();
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 /* 8. HELPER WAIT */
