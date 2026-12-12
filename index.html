@@ -3241,24 +3241,51 @@ async function startMultiCursorBuild() {
       {selector:".closing-section",parts:[".closing-content"],agent:2,name:"FINAL SIGNATURE"},
       {selector:"footer",parts:["p"],agent:0,name:"FOOTER"}
     ];
+    // Collaborative task queue: agents keep receiving fresh tasks after each delivery.
+    let taskIndex = 0;
+    const nextAgent = () => {
+      const agent = taskIndex % agents.length;
+      taskIndex++;
+      return agent;
+    };
+    const assignTask = async (agent, taskName, work) => {
+      status.textContent = agents[agent].name + " received a new task: " + taskName + ".";
+      await pause(180);
+      await work();
+      status.textContent = agents[agent].name + " completed " + taskName + ". Assigning the next task...";
+      await pause(220);
+    };
+
     for (const block of blocks) {
       const section = document.querySelector(block.selector);
       if (!section) continue;
-      status.textContent = agents[block.agent].name + " is constructing " + block.name + ".";
       section.scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});
       await pause(360);
-      await drawFrame(block.agent, section, block.name);
+
+      const architect = nextAgent();
+      await assignTask(architect, "map " + block.name, () => drawFrame(architect, section, block.name));
+
+      // Each component is handed to another agent, like teammates building on a shared canvas.
       for (const selector of block.parts) {
         const el = section.matches(selector) ? section : section.querySelector(selector);
-        if (el) await dragComponent(block.agent, el, block.name);
+        if (!el) continue;
+        const builder = nextAgent();
+        await assignTask(builder, "place " + block.name + " component", () => dragComponent(builder, el, block.name));
       }
+
       if (block.selector === ".journey") {
         const cards = section.querySelectorAll(".card");
-        for (let i=0;i<cards.length;i++) await reveal(4, cards[i], "CARD 0" + (i+1));
+        for (let i=0;i<cards.length;i++) {
+          const builder = nextAgent();
+          await assignTask(builder, "build profile card " + (i+1), () => reveal(builder, cards[i], "CARD 0" + (i+1)));
+        }
       }
       if (block.selector === ".skills") {
         const skills = section.querySelectorAll(".skill-item");
-        for (let i=0;i<skills.length;i++) await reveal(0, skills[i], "SKILL 0" + (i+1));
+        for (let i=0;i<skills.length;i++) {
+          const builder = nextAgent();
+          await assignTask(builder, "add technical skill " + (i+1), () => reveal(builder, skills[i], "SKILL 0" + (i+1)));
+        }
       }
     }
 
