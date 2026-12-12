@@ -652,8 +652,8 @@
       await copyWork;
       await typeWork;
     }
-    // Keep the lead cursor centered in the finished column before it fades.
-    await move(st, leaderIndex, centerX, centerY);
+    // Leave the lead cursor at its last real build point. Moving it to the
+    // geometric center of a tall gallery can send it below the visible column.
     st.agents[leaderIndex].el.style.opacity = "0";
   }
 
@@ -710,22 +710,25 @@
       await replicateAboutParagraph(st, el, agentIndex);
       if (!st.running) return;
     }
-    const x = clamp(rect.left, 2, Math.max(2, innerWidth - 2));
-    const y = clamp(rect.top, 2, Math.max(2, innerHeight - 2));
-    // Keep the real component dimensions instead of shrinking the outline
-    // to the viewport edge. This makes every cursor frame the actual box.
-    const w = Math.max(3, rect.width);
-    const h = Math.max(3, rect.height);
-    const right = rect.right;
-    const bottom = rect.bottom;
+    // Frame the visible portion of the real component. This prevents the
+    // lead cursor from being clamped to the bottom of the screen while the
+    // outline still represents a much taller off-screen element.
+    const x = clamp(rect.left, 8, Math.max(8, innerWidth - 8));
+    const y = clamp(rect.top, 8, Math.max(8, innerHeight - 8));
+    const right = clamp(rect.right, 8, Math.max(8, innerWidth - 8));
+    const bottom = clamp(rect.bottom, 8, Math.max(8, innerHeight - 8));
+    const frameLeft = Math.min(x, right);
+    const frameTop = Math.min(y, bottom);
+    const w = Math.max(3, Math.abs(right - x));
+    const h = Math.max(3, Math.abs(bottom - y));
 
     await move(st, agentIndex, x, y);
     if (!st.running) return;
-    const box = ghost(st, x, y, w, h, a.color);
+    const box = ghost(st, frameLeft, frameTop, w, h, a.color);
 
     // The cursor grabs the top-left corner and drags diagonally to
     // the bottom-right; the border expands automatically with that gesture.
-    await move(st, agentIndex, clamp(right, 2, innerWidth - 2), clamp(bottom, 2, innerHeight - 2));
+    await move(st, agentIndex, right, bottom);
     await wait(80 / st.speed);
     box.remove();
 
