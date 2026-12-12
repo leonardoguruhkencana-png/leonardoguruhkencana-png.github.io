@@ -547,12 +547,18 @@
     const w = right - left;
     const h = bottom - top;
     const a = st.agents[agentIndex % st.agents.length];
+    const profileTask = /ABOUT PROFILE|PROFILE CARD|NETWORK ENGINEER PROFILE/i.test(task.el.getAttribute("data-swarm-item") || "");
+    // For tall profile panels, keep the cursor's visible working path in the
+    // upper content area instead of sending it down to the panel's bottom edge.
+    const cursorEndY = profileTask
+      ? clamp(y + Math.min(h - 4, Math.max(42, Math.min(76, h * .28))), 5, innerHeight - 5)
+      : clamp(y + h, 5, innerHeight - 5);
 
     await move(st, agentIndex, x, y);
     if (!st.running) return;
     const box = ghost(st, x, y, w, h, a.color);
     await wait(75 / st.speed);
-    await move(st, agentIndex, clamp(x + w, 5, innerWidth - 5), clamp(y + h, 5, innerHeight - 5));
+    await move(st, agentIndex, clamp(x + w, 5, innerWidth - 5), cursorEndY);
     box.remove();
 
     const isText = task.el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
