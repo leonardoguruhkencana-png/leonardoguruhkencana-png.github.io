@@ -508,6 +508,50 @@
     return true;
   }
 
+  async function animateDocumentationTeam(st, panel, leaderIndex) {
+    if (!panel || !st.agents.length) return;
+    const count = st.agents.length;
+    const team = st.replicaPanels.get(panel) || {leader:leaderIndex, participants:new Set([leaderIndex])};
+    st.replicaPanels.set(panel, team);
+
+    const paragraphs = Array.from(panel.querySelectorAll("p, figcaption, .project-work-notes, .documentation-copy"))
+      .filter(el => (el.innerText || el.textContent || "").trim().length > 12);
+    const textTarget = paragraphs[0] || panel.querySelector("h3,h4");
+    const copyIndex = (leaderIndex + 1) % count;
+    const typeIndex = (leaderIndex + 2) % count;
+    const targetRect = panel.getBoundingClientRect();
+    const centerX = targetRect.left + targetRect.width * .5;
+    const centerY = targetRect.top + targetRect.height * .5;
+
+    // A second agent copies the neighboring column blueprint after the lead
+    // cursor finishes placing this column.
+    const copyWork = (async () => {
+      if (count < 2 || team.participants.has(copyIndex)) return;
+      await replicateDocumentationPanel(st, panel, copyIndex);
+    })();
+
+    // A third agent types a short explanation inside the newly built column.
+    const typeWork = (async () => {
+      if (!textTarget || (count > 2 && typeIndex === copyIndex)) return;
+      const rect = textTarget.getBoundingClientRect();
+      const x = clamp(rect.left + Math.min(18, rect.width * .12), 5, innerWidth - 55);
+      const y = clamp(rect.top + Math.min(18, rect.height * .22), 5, innerHeight - 30);
+      await move(st, typeIndex, x, y);
+      await typeLayer(st, {el:textTarget}, x, y, Math.max(55, Math.min(rect.width, innerWidth - x)), Math.max(24, rect.height), st.agents[typeIndex].color);
+      status(st, "AI Agent "+(typeIndex+1)+" sedang mengetik penjelasan di dalam kolom yang telah dibangun.");
+    })();
+
+    status(st, "Kolom selesai ditempatkan di tengah · agent lain mulai mengetik dan menyalin layout.");
+    if (count > 2) await Promise.all([copyWork, typeWork]);
+    else {
+      await copyWork;
+      await typeWork;
+    }
+    // Keep the lead cursor centered in the finished column before it fades.
+    await move(st, leaderIndex, centerX, centerY);
+    st.agents[leaderIndex].el.style.opacity = "0";
+  }
+
   async function build(st, task, agentIndex) {
     if (!st.running) return;
     const docPanel = task.el.closest && task.el.closest(".documentation-gallery");
@@ -542,29 +586,38 @@
     const top = clamp(rect.top, 3, Math.max(3, innerHeight - 5));
     const right = clamp(rect.right, left + 3, Math.max(left + 3, innerWidth - 3));
     const bottom = clamp(rect.bottom, top + 3, Math.max(top + 3, innerHeight - 3));
-    const x = left;
-    const y = top;
     const w = right - left;
     const h = bottom - top;
+    const isDocumentationColumn = task.el.matches && task.el.matches(".documentation-gallery, .documentation-category, .project-work-notes");
+    // Direct the main cursor to the visual center of a documentation column,
+    // rather than dragging it down to the bottom edge of a tall panel.
+    const x = isDocumentationColumn ? clamp(left + w * .5, 5, innerWidth - 5) : left;
+    const y = isDocumentationColumn ? clamp(top + Math.min(h * .5, innerHeight * .34), 5, innerHeight - 5) : top;
     const a = st.agents[agentIndex % st.agents.length];
     const profileTask = /ABOUT PROFILE|PROFILE CARD|NETWORK ENGINEER PROFILE/i.test(task.el.getAttribute("data-swarm-item") || "");
     // For tall profile panels, keep the cursor's visible working path in the
     // upper content area instead of sending it down to the panel's bottom edge.
-    const cursorEndY = profileTask
-      ? clamp(y + Math.min(h - 4, Math.max(42, Math.min(76, h * .28))), 5, innerHeight - 5)
-      : clamp(y + h, 5, innerHeight - 5);
+    const cursorEndY = isDocumentationColumn
+      ? clamp(top + Math.min(h * .62, innerHeight * .48), 5, innerHeight - 5)
+      : profileTask
+        ? clamp(y + Math.min(h - 4, Math.max(42, Math.min(76, h * .28))), 5, innerHeight - 5)
+        : clamp(y + h, 5, innerHeight - 5);
+    const cursorEndX = isDocumentationColumn ? x : clamp(x + w, 5, innerWidth - 5);
 
     await move(st, agentIndex, x, y);
     if (!st.running) return;
-    const box = ghost(st, x, y, w, h, a.color);
+    const box = ghost(st, left, top, w, h, a.color);
     await wait(75 / st.speed);
-    await move(st, agentIndex, clamp(x + w, 5, innerWidth - 5), cursorEndY);
+    await move(st, agentIndex, cursorEndX, cursorEndY);
     box.remove();
 
     const isText = task.el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
     if (isText) await typeLayer(st, task, x, y, w, h, a.color);
 
     task.el.classList.add("swarm-built");
+    if (task.el.matches && task.el.matches(".documentation-gallery")) {
+      await animateDocumentationTeam(st, task.el, agentIndex);
+    }
     st.done++;
     // A completed agent leaves the canvas until it receives another component.
     a.el.style.transition = "opacity .24s ease";
