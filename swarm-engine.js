@@ -1045,7 +1045,16 @@
     // Build a left-hand card completely before its horizontal peers are allowed
     // to receive a whole-card drag copy. A card on the next visual row starts fresh.
     if (isStructural && el.matches && gridCardScope(el) === el) {
-      await replicateLayoutFromPrevious(st, el, agentIndex);
+      // Lock the destination card for the entire drag-and-copy handoff.
+      // No heading/body cursor may start typing in this card until the
+      // previous card has finished moving into place.
+      st.copyingGridCards ||= new WeakSet();
+      st.copyingGridCards.add(el);
+      try {
+        await replicateLayoutFromPrevious(st, el, agentIndex);
+      } finally {
+        st.copyingGridCards.delete(el);
+      }
     } else if (isTextTarget || (isStructural && el.hasAttribute("data-swarm-item") && !el.matches("img"))) {
       void replicateLayoutFromPrevious(st, el, agentIndex);
     }
@@ -1181,6 +1190,13 @@
           }
         }
 
+        // Hold every descendant of a destination card until its full
+        // horizontal drag-copy has completed. This prevents premature typing.
+        const containingGridCard = gridCardScope(task.el);
+        if (containingGridCard && st.copyingGridCards && st.copyingGridCards.has(containingGridCard)) {
+          i++;
+          continue;
+        }
         // A boxed grid is constructed from left to right. The next card in
         // the same visual row waits until the complete previous card is finished.
         const gridCard = gridCardScope(task.el);
