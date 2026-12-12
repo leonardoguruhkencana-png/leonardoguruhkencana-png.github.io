@@ -252,6 +252,32 @@
     }
   }
 
+  function spawnFollowupCursor(st, sourceIndex, completedEl) {
+    if (!st.running || st.agents.length >= st.maxAgentCount) return;
+    const source = st.agents[sourceIndex];
+    const rect = completedEl && completedEl.getBoundingClientRect ? completedEl.getBoundingClientRect() : null;
+    const x = source ? source.x : (rect ? rect.left : innerWidth * .5);
+    const y = source ? source.y : (rect ? rect.top : innerHeight * .5);
+    const index = st.agents.length;
+    const color = colors[index % colors.length];
+    const el = document.createElement("div");
+    el.className = "leo-swarm-cursor";
+    el.style.setProperty("--cursor-color", color);
+    el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+    el.style.opacity = "0";
+    el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(.62)";
+    el.style.transition = "opacity 420ms cubic-bezier(.2,.8,.2,1), transform 520ms cubic-bezier(.16,1,.3,1)";
+    st.agentLayer.appendChild(el);
+    st.agents.push({el, x, y, color});
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!st.running || !el.isConnected) return;
+      el.style.opacity = "1";
+      el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(1)";
+    }));
+    const label = st.hud && st.hud.querySelector("#leo-swarm-status");
+    if (label) label.textContent = st.agents.length + " AI Agent aktif · cursor baru bergabung ke swarm";
+  }
+
   async function animateAboutNameAlongsideTheme(st, clickAgentIndex) {
     const name = st.stage.querySelector(".hero-text h1");
     if (!name || name.classList.contains("swarm-built") || st.agents.length < 2) return;
@@ -883,6 +909,7 @@
         const bar = st.hud.querySelector(".swarm-bar i");
         if (bar) bar.style.width = (st.done / st.total * 100) + "%";
         status(st, "AI Agent " + (agentIndex + 1) + " menempatkan foto asli sesuai ukuran komponennya.");
+        spawnFollowupCursor(st, agentIndex, el);
         // Start the B/W tutorial immediately after the FIRST hero portrait is placed.
         if (el.matches(".hero-photo") && !st.themeTutorialDone) {
           st.themeTutorialDone = true;
@@ -912,6 +939,7 @@
     const bar = st.hud.querySelector(".swarm-bar i");
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
     status(st, "AI Agent " + (agentIndex + 1) + " menyelesaikan komponen " + Math.round(st.done / st.total * 100) + "%");
+    spawnFollowupCursor(st, agentIndex, el);
     if (st.sound) beep(st);
     await wait(150);
   }
