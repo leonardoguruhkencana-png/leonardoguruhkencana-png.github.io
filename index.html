@@ -243,6 +243,16 @@ section {
   text-align: center;
 }
 
+.about-photo-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 0 auto 24px;
+  border-radius: 50%;
+  isolation: isolate;
+}
+
 .about-photo {
   width: 165px;
   height: 165px;
@@ -2852,10 +2862,12 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
       <p>Mengenal lebih dekat pribadi dan perjalanan saya.</p>
     </div>
 
-    <div class="about-content reveal">
-      <img src="leonardo-profile.jpg"
-           alt="Foto Leonardo Guruh Kencana"
-           class="about-photo" role="button" tabindex="0" aria-label="Klik untuk mengganti tema hitam dan putih">
+    <div class="about-content reveal" data-swarm-item="ABOUT PROFILE COLUMN">
+      <div class="about-photo-frame" data-swarm-item="PROFILE PHOTO FRAME">
+        <img src="leonardo-profile.jpg"
+             alt="Foto Leonardo Guruh Kencana"
+             class="about-photo" role="button" tabindex="0" aria-label="Klik untuk mengganti tema hitam dan putih">
+      </div>
 
       <h3>Leonardo Guruh Kencana</h3>
 
