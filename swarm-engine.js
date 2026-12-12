@@ -246,9 +246,32 @@
     }
   }
 
+  async function animateAboutNameAlongsideTheme(st, clickAgentIndex) {
+    const name = st.stage.querySelector(".about-content h3");
+    if (!name || name.classList.contains("swarm-built") || st.agents.length < 2) return;
+    const nameAgentIndex = (clickAgentIndex + 1) % st.agents.length;
+    const agent = st.agents[nameAgentIndex];
+    const rect = name.getBoundingClientRect();
+    const left = clamp(rect.left, 2, Math.max(2, innerWidth - 2));
+    const top = clamp(rect.top, 2, Math.max(2, innerHeight - 2));
+    status(st, "Cursor kedua bekerja khusus pada nama Leonardo Guruh Kencana, terpisah dari cursor klik tema.");
+    await move(st, nameAgentIndex, left, top);
+    if (!st.running) return;
+    const frame = ghost(st, left, top, Math.max(3,rect.width), Math.max(3,rect.height), agent.color);
+    await move(st, nameAgentIndex, clamp(rect.right,2,innerWidth-2), clamp(rect.bottom,2,innerHeight-2));
+    await wait(90/st.speed);
+    frame.remove();
+    await typeLayer(st, {el:name}, rect.left, rect.top, rect.width, rect.height, agent.color);
+    name.classList.add("swarm-built");
+    st.done++;
+    const bar = st.hud.querySelector(".swarm-bar i");
+    if (bar) bar.style.width = (st.done / st.total * 100) + "%";
+    status(st, "Nama Leonardo Guruh Kencana selesai dikerjakan oleh cursor tersendiri.");
+  }
+
   async function demonstrateThemeSwitch(st, agentIndex = 0) {
     // Uses the real portrait click handler from index.html.
-    const target = document.querySelector("[data-swarm-root] .hero-photo, [data-swarm-root] .about-photo, .hero-photo, .about-photo");
+    const target = st.stage.querySelector(".about-photo") || document.querySelector(".about-photo");
     if (!target || !st.agents.length) return;
 
     const root = document.documentElement;
@@ -278,6 +301,7 @@
       status(st, message);
       await wait(250);
     };
+    const nameWork = animateAboutNameAlongsideTheme(st, agentIndex);
     const clickPhoto = async () => {
       agent.el.style.transition = "transform .16s ease, opacity .18s ease";
       agent.el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(.82)";
@@ -379,6 +403,7 @@
     await wait(850);
     await say("KLIK 2 · MENGEMBALIKAN PORTOFOLIO KE TEMA HITAM");
     const secondTheme = await clickPhoto();
+    await nameWork;
     if (secondTheme !== "dark") {
       root.dataset.theme = "dark";
       if (themeColor) themeColor.setAttribute("content", "#080808");
@@ -714,7 +739,7 @@
         if (bar) bar.style.width = (st.done / st.total * 100) + "%";
         status(st, "AI Agent " + (agentIndex + 1) + " menempatkan foto asli sesuai ukuran komponennya.");
         // Start the B/W tutorial only after the real portrait has been placed.
-        if (el.matches(".hero-photo") && !st.themeTutorialDone) {
+        if (el.matches(".about-photo") && !st.themeTutorialDone) {
           st.themeTutorialDone = true;
           await demonstrateThemeSwitch(st, agentIndex);
         }
@@ -810,6 +835,7 @@
       const queueCapacity = st.maxAgentCount;
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
+        if (task.el.classList.contains("swarm-built")) { pending.splice(i, 1); continue; }
 
         // About paragraphs are a hand-off chain: paragraph 2 waits for 1,
         // and paragraph 3 waits for 2, so each next cursor copies a finished layout.
