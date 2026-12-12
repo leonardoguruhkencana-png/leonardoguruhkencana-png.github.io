@@ -1069,11 +1069,17 @@
         await build(st, task, 0);
         continue;
       }
-      // Scale the visible swarm to the number of independent components.
-      // More separate components in the viewport means more active cursors.
+      // Assign every visible cursor to a distinct component in this work round.
+      // Cursors without a task are parked out of sight instead of hovering idle.
       growSwarm(st, Math.min(st.maxAgentCount, batch.length));
       const workers = Math.min(st.agents.length, batch.length);
-      await Promise.all(batch.map((task, index) => build(st, task, index % workers)));
+      st.agents.forEach((agent, index) => {
+        agent.el.style.transition = "opacity .22s ease";
+        agent.el.style.opacity = index < workers ? "1" : "0";
+      });
+      // Each active cursor receives exactly one independent task. The next
+      // round reactivates the full pool against the next set of pending tasks.
+      await Promise.all(batch.map((task, index) => build(st, task, index)));
     }
 
     if (!st.running) return;
