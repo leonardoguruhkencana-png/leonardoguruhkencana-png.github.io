@@ -911,11 +911,7 @@
         st.themeTutorialDone = true;
         await demonstrateThemeSwitch(st, agentIndex);
       }
-      [agentIndex, moverIndex].forEach(cursorIndex => {
-        const cursor = st.agents[cursorIndex];
-        cursor.el.style.transition = "opacity .24s ease";
-        cursor.el.style.opacity = "0";
-      });
+      // Keep the worker pair visible after finishing; they remain part of the active swarm.
       if (st.sound) beep(st);
       await wait(150);
       return;
@@ -932,11 +928,7 @@
 
     el.classList.add("swarm-built");
     st.done++;
-    [agentIndex, (agentIndex + 1) % st.agents.length].forEach(cursorIndex => {
-      const cursor = st.agents[cursorIndex];
-      cursor.el.style.transition = "opacity .24s ease";
-      cursor.el.style.opacity = "0";
-    });
+    // Keep the worker pair visible between tasks so the swarm stays on screen.
     const bar = st.hud.querySelector(".swarm-bar i");
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
     status(st, "AI Agent " + (agentIndex + 1) + " menyelesaikan komponen " + Math.round(st.done / st.total * 100) + "%");
@@ -1080,7 +1072,7 @@
         await scrollToTask(st, task.el.getBoundingClientRect());
         if (!st.running) break;
         growSwarm(st, 2);
-        st.agents.forEach(agent => { agent.el.style.opacity = "0"; });
+        st.agents.slice(0,2).forEach(agent => { agent.el.style.opacity = "1"; });
         await build(st, task, 0);
         continue;
       }
