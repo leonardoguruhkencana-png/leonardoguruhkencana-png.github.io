@@ -2381,6 +2381,8 @@ html {
 /* SWARM INITIALIZATION LOADER */
 #swarm-init-loader{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#17140f 0%,#080808 68%);color:#f5f0e5;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s;overflow:hidden}
 #swarm-init-loader.active{opacity:1;visibility:visible}
+#swarm-init-loader.swarm-handoff{background:transparent;opacity:1;visibility:visible;pointer-events:none;transition:background .5s ease}
+#swarm-init-loader.swarm-handoff .swarm-init-grid,#swarm-init-loader.swarm-handoff .swarm-init-content{opacity:0;transform:scale(.97);transition:opacity .42s ease,transform .42s ease}
 #swarm-init-loader .swarm-init-grid{position:absolute;inset:0;background-image:linear-gradient(#d6b56d0b 1px,transparent 1px),linear-gradient(90deg,#d6b56d0b 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse,black,transparent 78%)}
 #swarm-init-loader .swarm-init-content{position:relative;z-index:2;width:min(420px,84vw);text-align:center}
 #swarm-init-loader .swarm-init-kicker{font:700 9px Arial;letter-spacing:4px;color:#d6b56d}
@@ -3177,9 +3179,10 @@ async function playSwarmInitialization() {
     }
     requestAnimationFrame(frame);
   });
-  overlay.classList.remove("active");
-  await new Promise(resolve => setTimeout(resolve,480));
-  overlay.remove();
+  // Keep these exact cursor nodes alive; the rebuild engine adopts them.
+  window.__leoSwarmCursorPool = {overlay, cursors};
+  overlay.querySelector(".swarm-init-content").style.opacity = "0";
+  await new Promise(resolve => setTimeout(resolve,180));
 }
 
 /* 8. ENTER WEBSITE */
