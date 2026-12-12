@@ -177,7 +177,7 @@
     const a = st.agents[index % st.agents.length];
     const sx = a.x, sy = a.y;
     const distance = Math.hypot(x - sx, y - sy);
-    const duration = clamp(distance / (st.speed * 4.0), 75, 420);
+    const duration = clamp(distance / (st.speed * 3.6), 75, 420);
     a.el.style.opacity = "1";
     const start = performance.now();
     return new Promise(resolve => {
@@ -231,7 +231,7 @@
     el.dataset.size = "0 × 0";
     st.agentLayer.appendChild(el);
     requestAnimationFrame(() => {
-      el.style.transition = "width " + (175 / st.speed) + "ms cubic-bezier(.2,.8,.2,1),height " + (250 / st.speed) + "ms cubic-bezier(.2,.8,.2,1)";
+      el.style.transition = "width " + (190 / st.speed) + "ms cubic-bezier(.2,.8,.2,1),height " + (270 / st.speed) + "ms cubic-bezier(.2,.8,.2,1)";
       el.style.width = w + "px";
       el.style.height = h + "px";
       el.dataset.size = Math.round(w) + " × " + Math.round(h);
@@ -279,7 +279,7 @@
     await move(st, agentIndex, x, y);
     if (!st.running) return;
     const box = ghost(st, x, y, w, h, a.color);
-    await wait(55 / st.speed);
+    await wait(65 / st.speed);
     await move(st, agentIndex, clamp(x + w, 5, innerWidth - 5), clamp(y + h, 5, innerHeight - 5));
     box.remove();
 
