@@ -11,7 +11,7 @@
     if (active && active.running) return active.promise;
     const st = active = {
       running:true, speed:1, auto:true, sound:false, agents:[], tasks:[], nextTaskAgent:0, replicaPanels:new Map(),
-      done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 2 : 4, maxAgentCount:window.matchMedia("(max-width: 700px)").matches ? 6 : 12, stage:null, agentLayer:null, hud:null, finish:null
+      done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 2 : 4, maxAgentCount:window.matchMedia("(max-width: 700px)").matches ? 12 : 24, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
       console.error("Leo Swarm:", err);
@@ -221,13 +221,11 @@
     }
   }
 
-  function growSwarm(st) {
+  function growSwarm(st, requestedCount = 0) {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     const progress = clamp(window.scrollY / maxScroll, 0, 1);
-    const desired = Math.min(
-      st.maxAgentCount,
-      st.agentCount + Math.floor(progress * (st.maxAgentCount - st.agentCount) * 1.35)
-    );
+    const scrollDriven = st.agentCount + Math.floor(progress * (st.maxAgentCount - st.agentCount) * 1.35);
+    const desired = Math.min(st.maxAgentCount, Math.max(scrollDriven, requestedCount));
     while (st.agents.length < desired) {
       const i = st.agents.length;
       const el = document.createElement("div");
@@ -566,9 +564,8 @@
   async function build(st, task, agentIndex) {
     if (!st.running || !st.agents.length) return;
 
-    // Every component is handled by an available cursor in turn. Parent
-    // containers are completed before their children by the shared queue.
-    agentIndex = st.nextTaskAgent++ % st.agents.length;
+    // Each worker keeps its own cursor identity for this component.
+    // A visible batch can assign one distinct cursor per component.
     const el = task.el;
     const rect = el.getBoundingClientRect();
     if (rect.width < 3 || rect.height < 3) {
@@ -706,7 +703,7 @@
       const batch = [];
       // Keep several rounds of work in the shared queue so fast agents can
       // claim another component immediately instead of stopping after one item.
-      const queueCapacity = st.agents.length * 6;
+      const queueCapacity = st.maxAgentCount;
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
 
@@ -746,18 +743,11 @@
         await build(st, task, 0);
         continue;
       }
-      // Shared work queue: every cursor competes for the next available
-      // component. A cursor that finishes immediately claims more work;
-      // no fixed component ownership or role assignment is used.
-      let nextIndex = 0;
-      const workers = st.agents.length;
-      await Promise.all(Array.from({length:workers}, async (_, agentIndex) => {
-        while (st.running) {
-          const task = batch[nextIndex++];
-          if (!task) break;
-          await build(st, task, agentIndex);
-        }
-      }));
+      // Scale the visible swarm to the number of independent components.
+      // More separate components in the viewport means more active cursors.
+      growSwarm(st, Math.min(st.maxAgentCount, batch.length));
+      const workers = Math.min(st.agents.length, batch.length);
+      await Promise.all(batch.map((task, index) => build(st, task, index % workers)));
     }
 
     if (!st.running) return;
