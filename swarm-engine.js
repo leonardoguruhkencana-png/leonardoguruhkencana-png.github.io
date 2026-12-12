@@ -232,7 +232,9 @@
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     const progress = clamp(window.scrollY / maxScroll, 0, 1);
     const scrollDriven = st.agentCount + Math.floor(progress * (st.maxAgentCount - st.agentCount) * 1.35);
-    const desired = Math.min(st.maxAgentCount, Math.max(scrollDriven, requestedCount));
+    let desired = Math.min(st.maxAgentCount, Math.max(scrollDriven, requestedCount));
+    // Work is dispatched in pairs: one builder and one transfer cursor.
+    if (desired % 2) desired = Math.min(st.maxAgentCount, desired + 1);
     while (st.agents.length < desired) {
       const i = st.agents.length;
       const el = document.createElement("div");
@@ -921,14 +923,17 @@
         const bar = st.hud.querySelector(".swarm-bar i");
         if (bar) bar.style.width = (st.done / st.total * 100) + "%";
         status(st, "AI Agent " + (agentIndex + 1) + " menempatkan foto asli sesuai ukuran komponennya.");
-        spawnFollowupCursor(st, agentIndex, el);
+        // Do not spawn an idle cursor after each task; existing pairs are reused.
         // Start the B/W tutorial immediately after the FIRST hero portrait is placed.
         if (el.matches(".hero-photo") && !st.themeTutorialDone) {
           st.themeTutorialDone = true;
           await demonstrateThemeSwitch(st, agentIndex);
         }
-        a.el.style.transition = "opacity .24s ease";
-        a.el.style.opacity = "0";
+        [agentIndex, (agentIndex + 1) % st.agents.length].forEach(cursorIndex => {
+          const cursor = st.agents[cursorIndex];
+          cursor.el.style.transition = "opacity .24s ease";
+          cursor.el.style.opacity = "0";
+        });
         if (st.sound) beep(st);
         await wait(150);
         return;
@@ -946,12 +951,15 @@
 
     el.classList.add("swarm-built");
     st.done++;
-    a.el.style.transition = "opacity .24s ease";
-    a.el.style.opacity = "0";
+    [agentIndex, (agentIndex + 1) % st.agents.length].forEach(cursorIndex => {
+      const cursor = st.agents[cursorIndex];
+      cursor.el.style.transition = "opacity .24s ease";
+      cursor.el.style.opacity = "0";
+    });
     const bar = st.hud.querySelector(".swarm-bar i");
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
     status(st, "AI Agent " + (agentIndex + 1) + " menyelesaikan komponen " + Math.round(st.done / st.total * 100) + "%");
-    spawnFollowupCursor(st, agentIndex, el);
+    // Reuse the current worker pair for the next round instead of adding idle cursors.
     if (st.sound) beep(st);
     await wait(150);
   }
@@ -1017,7 +1025,7 @@
       const batch = [];
       // Keep several rounds of work in the shared queue so fast agents can
       // claim another component immediately instead of stopping after one item.
-      const queueCapacity = st.maxAgentCount;
+      const queueCapacity = Math.max(1, Math.floor(st.agents.length / 2));
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
         if (task.el.classList.contains("swarm-built")) { pending.splice(i, 1); continue; }
@@ -1063,23 +1071,49 @@
       if (!batch.length) {
         // A tall gap or unusually large component: bring the next target
         // into the real viewport before assigning it to a cursor.
-        const task = pending.shift();
+        // Find the next task whose marked ancestors are already complete.
+        // If every child is waiting, prioritize its pending marked parent.
+        let readyIndex = pending.findIndex(task => {
+          let parent = task.el.parentElement;
+          while (parent && parent !== st.stage) {
+            if (parent.matches && parent.matches("[data-swarm-item]") &&
+                !parent.classList.contains("swarm-built")) return false;
+            parent = parent.parentElement;
+          }
+          return true;
+        });
+        if (readyIndex < 0) {
+          const firstTask = pending[0];
+          let parent = firstTask && firstTask.el.parentElement;
+          let parentTaskIndex = -1;
+          while (parent && parent !== st.stage && parentTaskIndex < 0) {
+            if (parent.matches && parent.matches("[data-swarm-item]") &&
+                !parent.classList.contains("swarm-built")) {
+              parentTaskIndex = pending.findIndex(candidate => candidate.el === parent);
+            }
+            parent = parent.parentElement;
+          }
+          readyIndex = parentTaskIndex >= 0 ? parentTaskIndex : 0;
+        }
+        const task = pending.splice(readyIndex, 1)[0];
         await scrollToTask(st, task.el.getBoundingClientRect());
         if (!st.running) break;
+        growSwarm(st, 2);
+        st.agents.forEach(agent => { agent.el.style.opacity = "0"; });
         await build(st, task, 0);
         continue;
       }
       // Assign every visible cursor to a distinct component in this work round.
       // Cursors without a task are parked out of sight instead of hovering idle.
-      growSwarm(st, Math.min(st.maxAgentCount, batch.length));
-      const workers = Math.min(st.agents.length, batch.length);
+      growSwarm(st, Math.min(st.maxAgentCount, batch.length * 2));
+      const workers = Math.min(batch.length, Math.floor(st.agents.length / 2));
       st.agents.forEach((agent, index) => {
-        agent.el.style.transition = "opacity .22s ease";
-        agent.el.style.opacity = index < workers ? "1" : "0";
+        agent.el.style.transition = "opacity .18s ease";
+        agent.el.style.opacity = index < workers * 2 ? "1" : "0";
       });
-      // Each active cursor receives exactly one independent task. The next
-      // round reactivates the full pool against the next set of pending tasks.
-      await Promise.all(batch.map((task, index) => build(st, task, index)));
+      // Each task owns a non-overlapping pair: builder at 2n, mover at 2n+1.
+      // Both cursors are hidden after that task and reused in the next round.
+      await Promise.all(batch.slice(0, workers).map((task, index) => build(st, task, index * 2)));
     }
 
     if (!st.running) return;
