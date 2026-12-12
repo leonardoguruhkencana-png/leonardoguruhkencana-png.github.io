@@ -2395,6 +2395,93 @@ html {
 #swarm-init-loader .swarm-init-cursor svg{width:100%;height:100%}
 @media(max-width:600px){#swarm-init-loader .swarm-init-title{letter-spacing:1px}}
 
+
+/* =========================================
+   INTERACTIVE BLACK / WHITE THEME
+   Click either portrait to switch the whole portfolio.
+========================================= */
+:root {
+  --page-bg:#080808;
+  --surface-bg:#111111;
+  --card-bg:#151515;
+  --main-text:#f5f0e5;
+  --body-text:#c6c2bb;
+  --muted-text:#aaa49a;
+  --accent:#d6b56d;
+  --line-color:rgba(214,181,109,.28);
+}
+html[data-theme="light"] {
+  --page-bg:#f4f4f1;
+  --surface-bg:#ffffff;
+  --card-bg:#e9e9e5;
+  --main-text:#171717;
+  --body-text:#333333;
+  --muted-text:#666666;
+  --accent:#8a6828;
+  --line-color:rgba(80,65,35,.25);
+  color-scheme:light;
+}
+html[data-theme="light"] body {background:var(--page-bg)!important;color:var(--main-text)!important}
+html[data-theme="light"] header {background:rgba(255,255,255,.9)!important;border-color:var(--line-color)!important}
+html[data-theme="light"] nav a {color:#333!important}
+html[data-theme="light"] .hero,
+html[data-theme="light"] .closing-section {background:radial-gradient(ellipse at 75% 45%,#e8dfcc 0%,transparent 48%),linear-gradient(120deg,#f7f7f4,#ecece8 68%,#e4e0d6)!important}
+html[data-theme="light"] .about,
+html[data-theme="light"] .skills,
+html[data-theme="light"] .projects,
+html[data-theme="light"] .contact {background:#eeeeea!important}
+html[data-theme="light"] .journey,
+html[data-theme="light"] .experience {background:#f8f8f5!important}
+html[data-theme="light"] .quote {background:radial-gradient(ellipse at center,#e8dfcc,#f5f5f1 75%)!important}
+html[data-theme="light"] .card,
+html[data-theme="light"] .skill-item,
+html[data-theme="light"] .timeline-item,
+html[data-theme="light"] .project-box,
+html[data-theme="light"] .documentation-category,
+html[data-theme="light"] .engineering-card,
+html[data-theme="light"] .workflow-step,
+html[data-theme="light"] .toolkit-item,
+html[data-theme="light"] .instagram-profile,
+html[data-theme="light"] .social-photo,
+html[data-theme="light"] .network-image-grid img {background:#fff!important;color:#202020!important;border-color:var(--line-color)!important}
+html[data-theme="light"] .card-detail,
+html[data-theme="light"] .timeline-item,
+html[data-theme="light"] .documentation-category {border-color:var(--line-color)!important}
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] h4,
+html[data-theme="light"] .hero h1,
+html[data-theme="light"] .closing-content h2 {color:#171717}
+html[data-theme="light"] p,
+html[data-theme="light"] .hero-description,
+html[data-theme="light"] .about-content p,
+html[data-theme="light"] .card > p,
+html[data-theme="light"] .card-detail p,
+html[data-theme="light"] .timeline-item p,
+html[data-theme="light"] .project-box p,
+html[data-theme="light"] .contact-description,
+html[data-theme="light"] .quote p,
+html[data-theme="light"] .closing-quote {color:#444!important}
+html[data-theme="light"] .gold,
+html[data-theme="light"] .logo,
+html[data-theme="light"] .section-heading small,
+html[data-theme="light"] .card-number,
+html[data-theme="light"] .skill-item h3,
+html[data-theme="light"] .timeline-item h3,
+html[data-theme="light"] .project-box h3,
+html[data-theme="light"] .quote h2,
+html[data-theme="light"] footer span {color:var(--accent)!important}
+html[data-theme="light"] .btn {color:var(--accent)!important;border-color:var(--accent)!important}
+html[data-theme="light"] .btn.primary,
+html[data-theme="light"] .btn:hover {background:var(--accent)!important;color:#fff!important}
+html[data-theme="light"] footer {background:#e5e5e0!important;color:#555!important;border-color:var(--line-color)!important}
+html[data-theme="light"] .back-top {background:#fff!important;color:var(--accent)!important}
+html[data-theme="light"] .hero-photo-frame {background:linear-gradient(145deg,#e8dfcc,#fff)!important}
+.hero-photo,.about-photo {cursor:pointer}
+.hero-photo:focus-visible,.about-photo:focus-visible {outline:3px solid var(--gold);outline-offset:5px}
+body,header,section,footer,.card,.skill-item,.timeline-item,.project-box,.documentation-category {transition:background-color .55s ease,color .45s ease,border-color .45s ease}
+
 </style>
   
 <script type="application/ld+json">
@@ -2518,7 +2605,7 @@ html {
       <div class="hero-photo-frame">
         <img src="leonardo-profile.jpg"
              alt="Leonardo Guruh Kencana"
-             class="hero-photo">
+             class="hero-photo" role="button" tabindex="0" aria-label="Klik untuk mengganti tema hitam dan putih">
       </div>
     </div>
   </div>
@@ -2536,7 +2623,7 @@ html {
     <div class="about-content reveal" data-swarm-item="ABOUT PROFILE">
       <img src="leonardo-profile.jpg"
            alt="Foto Leonardo Guruh Kencana"
-           class="about-photo">
+           class="about-photo" role="button" tabindex="0" aria-label="Klik untuk mengganti tema hitam dan putih">
 
       <h3>Leonardo Guruh Kencana</h3>
 
@@ -3278,6 +3365,26 @@ document.querySelectorAll(".network-image-grid img").forEach(img => {
 console.log("Leonardo Guruh Kencana Portfolio Ready.");
 </script>
 
+
+
+/* 11. PORTRAIT-TRIGGERED GLOBAL THEME SWITCH */
+(() => {
+  const portraits = document.querySelectorAll(".hero-photo, .about-photo");
+  const toggleTheme = () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#f4f4f1" : "#080808");
+  };
+  portraits.forEach(photo => {
+    photo.addEventListener("click", toggleTheme);
+    photo.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleTheme();
+      }
+    });
+  });
+})();
 
 </body>
 </html>
