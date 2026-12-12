@@ -16,6 +16,11 @@
     st.promise = execute(st).catch(err => {
       console.error("Leo Swarm:", err);
       restore(st);
+      // Never leave the visitor trapped behind the initialization layer.
+      document.body.classList.remove("leo-init-loading");
+      const loader = document.getElementById("swarm-init-loader");
+      if (loader) loader.remove();
+      window.scrollTo(0, 0);
     }).finally(() => { st.running = false; });
     return st.promise;
   }
