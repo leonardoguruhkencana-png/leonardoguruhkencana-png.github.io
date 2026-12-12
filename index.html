@@ -2911,7 +2911,7 @@ footer{background:#030711;border-top-color:rgba(36,217,255,.2)}
 <style id="leo-multi-cursor-trail">
 /* LEO MULTI-CURSOR TRAIL — inspired by the supplied reference */
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  body, body a, body button, body [role="button"] { cursor: none !important; }
+  /* Cursor asli laptop tetap ditampilkan; AI agents berjalan sebagai kursor tambahan. */
   #leo-cursor-layer {
     position: fixed; inset: 0; z-index: 2147483000;
     pointer-events: none; overflow: hidden;
