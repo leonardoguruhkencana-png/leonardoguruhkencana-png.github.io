@@ -4,7 +4,7 @@
 
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-  const colors = ["#d6b56d","#65b8ff","#b58aff","#66d6a3","#ff8290","#f2a65a","#8bd3dd","#e6a8d7","#a7d889","#f0d77a","#9da8ff","#ff9f9f"];
+  const colors = ["#24d9ff","#54e5ff","#168bff","#72f0ff","#3bb7ff","#9af1ff","#16c4d9","#4da8ff","#a0eaff","#20a8d8","#66eaff","#8bcfff"];
   let active = null;
 
   function run() {
@@ -25,6 +25,13 @@
     const style = document.createElement("style");
     style.id = "leo-swarm-styles";
     style.textContent = [
+      "#leo-swarm-hud{border-color:#24d9ff88;background:rgba(4,13,27,.96);box-shadow:0 10px 35px #000a,0 0 22px #24d9ff22}",
+      "#leo-swarm-hud strong{color:#54e5ff}",
+      "#leo-swarm-hud button,#leo-swarm-finish button{border-color:#24d9ff88;background:#07182a;color:#8ceeff}",
+      "#leo-swarm-hud button.on{background:#24d9ff;color:#04101b}",
+      "#leo-swarm-hud .swarm-bar i{background:#24d9ff;box-shadow:0 0 10px #24d9ff}",
+      "#leo-swarm-finish>div{border-color:#24d9ff88;background:#061326f2}",
+      "#leo-swarm-finish b{color:#54e5ff}",
       "#leo-swarm-stage{position:absolute;left:0;top:0;width:100%;z-index:2147482000;pointer-events:none;overflow:visible;color:#f5f0e5}",
       "#leo-swarm-stage .swarm-root{position:absolute;left:0;width:100%;pointer-events:none}",
       "#leo-swarm-stage .swarm-root>*{pointer-events:none!important}",
