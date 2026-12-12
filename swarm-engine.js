@@ -596,7 +596,7 @@
     await wait(160);
     copy.remove();
   }
-  async function animateColumnPaste(st, panel, agentIndex) {
+  async function animateComponentPaste(st, panel, agentIndex) {
     const rect = panel.getBoundingClientRect();
     if (rect.width < 4 || rect.height < 4) return;
     const agent = st.agents[agentIndex % st.agents.length];
@@ -608,6 +608,11 @@
     pasted.removeAttribute("id");
     pasted.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
     pasted.querySelectorAll("[data-swarm-item]").forEach(node => node.removeAttribute("data-swarm-item"));
+    pasted.querySelectorAll("video,audio,iframe").forEach(node => { node.pause?.(); node.remove(); });
+    pasted.querySelectorAll("button,a,[tabindex]").forEach(node => {
+      node.removeAttribute("tabindex");
+      node.setAttribute("aria-hidden", "true");
+    });
     Object.assign(pasted.style, {
       position:"fixed", left:startX+"px", top:startY+"px",
       width:startW+"px", height:startH+"px", maxHeight:"none",
@@ -618,7 +623,7 @@
       transition:"left 620ms cubic-bezier(.2,.8,.2,1),top 620ms cubic-bezier(.2,.8,.2,1),width 620ms cubic-bezier(.2,.8,.2,1),height 620ms cubic-bezier(.2,.8,.2,1),opacity 180ms ease,transform 620ms ease"
     });
     st.agentLayer.appendChild(pasted);
-    status(st, "Cursor menyalin satu kolom lengkap beserta isi dan gambar, lalu menyesuaikan salinan dengan ukuran kolom tujuan.");
+    status(st, "Cursor menyalin tampilan komponen beserta isi aslinya, memindahkan salinan, lalu menyesuaikannya dengan ukuran dan posisi target.");
     await move(st, agentIndex, startX, startY);
     pasted.style.opacity = "1";
     await wait(70);
@@ -811,12 +816,11 @@
 
     if (!st.running) return;
 
-    // Gallery panels are copied as a complete visual blueprint first. Their
-    // real child elements remain independently queued and are then adapted.
-    if (el.matches && el.matches(".documentation-gallery")) {
-      await animateColumnPaste(st, el, agentIndex);
-      if (!st.running) return;
-    }
+    // Every assigned component gets the same copy-paste treatment:
+    // the cursor duplicates its current/original appearance, carries it to
+    // the exact target bounds, then the real component is built below.
+    await animateComponentPaste(st, el, agentIndex);
+    if (!st.running) return;
 
     // Images are handled by the same assigned cursor, using the exact
     // original image source and target dimensions, anywhere in the page.
