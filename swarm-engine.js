@@ -11,7 +11,7 @@
   function run() {
     if (active && active.running) return active.promise;
     const st = active = {
-      running:true, speed:1.6, auto:true, sound:false, agents:[], tasks:[],
+      running:true, speed:1.35, auto:true, sound:false, agents:[], tasks:[],
       done:0, total:0, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
@@ -74,7 +74,7 @@
 
     const hud = document.createElement("div");
     hud.id = "leo-swarm-hud";
-    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="1.6" class="on">1.6×</button><button data-speed="2">2×</button><button data-speed="3">3×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
+    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="1.35" class="on">1.35×</button><button data-speed="1.6">1.6×</button><button data-speed="2.4">2.4×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
     document.body.appendChild(hud);
     st.hud = hud;
 
@@ -197,21 +197,24 @@
 
   function scrollToTask(st, rect) {
     if (!st.auto) return Promise.resolve();
-    const margin = Math.max(90, Math.min(130, innerHeight * 0.18));
+    const safeTop = Math.max(82, innerHeight * 0.16);
+    const safeBottom = innerHeight * 0.78;
     let target = window.scrollY;
-    if (rect.top < margin) target = Math.max(0, window.scrollY + rect.top - margin);
-    else if (rect.bottom > innerHeight - margin) target = window.scrollY + rect.top - margin;
-    if (Math.abs(target - window.scrollY) < 24) return Promise.resolve();
+    if (rect.top < safeTop || rect.bottom > safeBottom) {
+      const desiredTop = Math.max(0, innerHeight * 0.27);
+      target = Math.max(0, window.scrollY + rect.top - desiredTop);
+    }
+    if (Math.abs(target - window.scrollY) < 12) return Promise.resolve();
 
     const from = window.scrollY;
     const delta = target - from;
-    const duration = clamp(Math.abs(delta) * 0.34, 180, 480) / st.speed;
+    const duration = clamp(Math.abs(delta) * 0.42, 240, 620) / Math.max(.8, st.speed);
     const start = performance.now();
     return new Promise(resolve => {
       function frame(now) {
         if (!st.running) return resolve();
         const p = clamp((now - start) / duration, 0, 1);
-        const ease = 1 - Math.pow(1 - p, 3);
+        const ease = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p+2,3)/2;
         window.scrollTo(0, from + delta * ease);
         if (p < 1) requestAnimationFrame(frame);
         else resolve();
@@ -312,10 +315,11 @@
     const first = st.tasks[cursor];
     const firstTop = first.el.getBoundingClientRect().top;
     const batch = [];
-    while (cursor < st.tasks.length && batch.length < 7) {
+    // Keep a small working zone so every agent is operating on visible targets.
+    while (cursor < st.tasks.length && batch.length < 3) {
       const task = st.tasks[cursor];
       const top = task.el.getBoundingClientRect().top;
-      if (batch.length && top - firstTop > innerHeight * 0.72) break;
+      if (batch.length && top - firstTop > innerHeight * 0.28) break;
       batch.push(task);
       cursor++;
     }
@@ -343,7 +347,7 @@
       await scrollToTask(st, firstRect);
       if (!st.running) break;
       await Promise.all(group.batch.map((task, i) => build(st, task, (st.done + i) % st.agents.length)));
-      await wait(38 / st.speed);
+      await wait(85 / st.speed);
     }
 
     if (!st.running) return;
