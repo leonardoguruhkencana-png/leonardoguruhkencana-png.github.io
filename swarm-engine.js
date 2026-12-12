@@ -10,7 +10,7 @@
   function run() {
     if (active && active.running) return active.promise;
     const st = active = {
-      running:true, speed:1, auto:true, sound:false, agents:[], tasks:[], replicaPanels:new Map(),
+      running:true, speed:1, auto:true, sound:false, agents:[], tasks:[], nextTaskAgent:0, replicaPanels:new Map(),
       done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 2 : 4, maxAgentCount:window.matchMedia("(max-width: 700px)").matches ? 6 : 12, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
@@ -554,6 +554,10 @@
 
   async function build(st, task, agentIndex) {
     if (!st.running) return;
+    // Assign each successive component to the next available cursor. The
+    // lead cursor frames the outer module first; following cursors handle
+    // nested layout, text, and image tasks independently.
+    agentIndex = st.nextTaskAgent++ % st.agents.length;
     const docPanel = task.el.closest && task.el.closest(".documentation-gallery");
     if (docPanel && task.el !== docPanel) {
       await replicateDocumentationPanel(st, docPanel, agentIndex);
@@ -615,9 +619,9 @@
     if (isText) await typeLayer(st, task, x, y, w, h, a.color);
 
     task.el.classList.add("swarm-built");
-    if (task.el.matches && task.el.matches(".documentation-gallery")) {
-      await animateDocumentationTeam(st, task.el, agentIndex);
-    }
+    // Do not start nested text/copy animations here. Child tasks are queued
+    // separately and will be assigned to other cursors after this outer
+    // container has been placed and revealed.
     st.done++;
     // A completed agent leaves the canvas until it receives another component.
     a.el.style.transition = "opacity .24s ease";
