@@ -185,8 +185,6 @@ async function buildLayer(st,layer,index){
  await new Promise(resolve=>requestAnimationFrame(()=>{box.style.width=width+"px";box.style.height=height+"px";box.dataset.size=Math.round(r.width)+" × "+Math.round(r.height);setTimeout(resolve,280/st.speed);}));
  await cursorMove(st,agent,clamp(r.right,10,innerWidth-10),clamp(r.bottom,80,innerHeight-8),100);
  box.remove();
- mirror.classList.add("built");
- mirror.querySelectorAll("*").forEach(child=>{if(!child.classList.contains("layer"))child.style.setProperty("visibility","visible","important");});
  // Text is progressively typed on a transient editor-like layer before the exact clone appears.
  if(layer.kind==="text"){
   const txt=(el.innerText||el.textContent||"").trim();
@@ -199,6 +197,8 @@ async function buildLayer(st,layer,index){
    type.textContent=txt;await wait(70/st.speed);type.remove();
   }
  }
+ mirror.classList.add("built");
+ mirror.querySelectorAll("*").forEach(child=>{if(!child.classList.contains("layer"))child.style.setProperty("visibility","visible","important");});
  st.done++;const bar=st.hud.querySelector(".bar i");if(bar)bar.style.width=(st.done/st.total*100)+"%";
  status(st,"Building "+layer.label+" · "+st.done+" / "+st.total);
  if(st.sound)beep(st);
