@@ -126,7 +126,7 @@
       original.setAttribute("data-leo-swarm-hidden", "1");
 
       const clone = original.cloneNode(true);
-      clone.removeAttribute("data-leo-swarm-root");
+      clone.removeAttribute("data-swarm-root");
       clone.removeAttribute("data-leo-swarm-hidden");
       clone.classList.remove("reveal", "visible");
       clone.querySelectorAll(".reveal,.visible").forEach(el => el.classList.remove("reveal", "visible"));
@@ -352,7 +352,10 @@
       const bottomLimit = innerHeight * (st.mobile ? 0.82 : 0.88);
       const firstDocTop = first.el.getBoundingClientRect().top + window.scrollY;
       const batch = [];
-      for (let i = 0; i < pending.length && batch.length < st.agentCount;) {
+      // Keep several rounds of work in the shared queue so fast agents can
+      // claim another component immediately instead of stopping after one item.
+      const queueCapacity = st.agentCount * 3;
+      for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
         const rect = task.el.getBoundingClientRect();
         const docTop = rect.top + window.scrollY;
