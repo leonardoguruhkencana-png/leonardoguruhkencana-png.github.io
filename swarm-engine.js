@@ -257,7 +257,7 @@
       const color = colors[i % colors.length];
       el.className = "leo-swarm-cursor";
       el.style.setProperty("--cursor-color", color);
-      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + color + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + color + '" stroke="#080808" stroke-width="1.5" stroke-linejoin="round"/></svg>';
       el.dataset.agent = "AGENT-" + String(i+1).padStart(2,"0");
       el.style.opacity = "1";
       st.agentLayer.appendChild(el);
@@ -1347,7 +1347,7 @@
       el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + color + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
       el.style.opacity = "1";
       st.agentLayer.appendChild(el);
-      st.agents.push({el, x:innerWidth*(.1+Math.random()*.8), y:innerHeight*(.1+Math.random()*.8), tx:innerWidth*(.1+Math.random()*.8), ty:innerHeight*(.1+Math.random()*.8), color, pause:i*7, pace:.025+Math.random()*.018});
+      st.agents.push({el, x:innerWidth*(.1+Math.random()*.8), y:innerHeight*(.1+Math.random()*.8), tx:innerWidth*(.1+Math.random()*.8), ty:innerHeight*(.1+Math.random()*.8), color, pause:i*7, pace:.018+Math.random()*.012});
     }
     const visibleTargets = selector => Array.from(document.querySelectorAll(selector))
       .filter(el => !el.closest("#leo-swarm-hud,#leo-swarm-agents") && el.getClientRects().length &&
@@ -1363,7 +1363,7 @@
         a.tx=clamp(r.left+r.width*(.18+Math.random()*.64),14,innerWidth-20);
         a.ty=clamp(r.top+r.height*(.2+Math.random()*.6),14,innerHeight-24);
       } else { a.currentTarget=null; a.tx=innerWidth*(.08+Math.random()*.84); a.ty=innerHeight*(.12+Math.random()*.76); }
-      a.pause=35+Math.random()*65;
+      a.pause=6+Math.random()*14;
     };
     const travelCursor = (agent, x, y) => {
       agent.tx = clamp(x, 8, innerWidth - 12);
@@ -1379,7 +1379,10 @@
         const source = sources[Math.floor(Math.random()*sources.length)];
         let target = sources[(sources.indexOf(source)+1+Math.floor(Math.random()*(sources.length-1)))%sources.length];
         const from = source.getBoundingClientRect(), to = target.getBoundingClientRect();
-        const a = st.agents[0], b = st.agents[1], c = st.agents[2];
+        const count = st.agents.length;
+        const base = (st.liveCycleIndex || 0) % count;
+        const a = st.agents[base], b = st.agents[(base + 1) % count], c = st.agents[(base + 2) % count];
+        st.liveCycleIndex = (base + 3) % count;
         // Agent 01 selects and copies the source; Agent 02 receives the object;
         // Agent 03 types/checks the destination after the hand-off.
         travelCursor(a, from.left+Math.min(24,from.width*.2), from.top+Math.min(22,from.height*.25));
@@ -1454,7 +1457,7 @@
     };
     cancelAnimationFrame(st.liveRaf);
     st.liveRaf=requestAnimationFrame(frame);
-    st.liveTimer=setTimeout(liveTeamCycle,1200);
+    st.liveCycleIndex = 0; st.liveTimer=setTimeout(liveTeamCycle,450);
   }
 
   function restore(st) {
