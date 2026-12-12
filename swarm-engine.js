@@ -629,6 +629,41 @@
     st.agents[leaderIndex].el.style.opacity = "0";
   }
 
+  async function replicateAboutParagraph(st, target, agentIndex) {
+    const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
+    const index = paragraphs.indexOf(target);
+    if (index <= 0) return;
+    const source = paragraphs[index - 1];
+    if (!source.classList.contains("swarm-built")) return;
+
+    const from = source.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    const agent = st.agents[agentIndex];
+    const copy = document.createElement("div");
+    copy.className = "leo-swarm-ghost";
+    copy.style.setProperty("--cursor-color", agent.color);
+    Object.assign(copy.style, {
+      left:from.left+"px", top:from.top+"px",
+      width:from.width+"px", height:from.height+"px",
+      opacity:"0.88", borderStyle:"dashed",
+      transition:"left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms ease,height "+(560/st.speed)+"ms ease,opacity .24s ease"
+    });
+    copy.dataset.size = "PARAGRAPH "+(index+1)+" · COPY LAYOUT";
+    st.agentLayer.appendChild(copy);
+    status(st, "Cursor lain menyalin susunan paragraf "+index+" ke area paragraf "+(index+1)+", lalu menulis isi berikutnya.");
+    await move(st, agentIndex, from.left+Math.min(28,from.width*.15), from.top+Math.min(22,from.height*.3));
+    await wait(100/st.speed);
+    copy.style.left=to.left+"px";
+    copy.style.top=to.top+"px";
+    copy.style.width=to.width+"px";
+    copy.style.height=to.height+"px";
+    await move(st, agentIndex, to.left+Math.min(28,to.width*.15), to.top+Math.min(22,to.height*.3));
+    await wait(460/st.speed);
+    copy.style.opacity="0";
+    await wait(140);
+    copy.remove();
+  }
+
   async function build(st, task, agentIndex) {
     if (!st.running || !st.agents.length) return;
 
@@ -643,6 +678,10 @@
     }
 
     const a = st.agents[agentIndex];
+    if (el.matches && el.matches(".about-content p")) {
+      await replicateAboutParagraph(st, el, agentIndex);
+      if (!st.running) return;
+    }
     const x = clamp(rect.left, 2, Math.max(2, innerWidth - 2));
     const y = clamp(rect.top, 2, Math.max(2, innerHeight - 2));
     // Keep the real component dimensions instead of shrinking the outline
@@ -771,6 +810,17 @@
       const queueCapacity = st.maxAgentCount;
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
+
+        // About paragraphs are a hand-off chain: paragraph 2 waits for 1,
+        // and paragraph 3 waits for 2, so each next cursor copies a finished layout.
+        if (task.el.matches && task.el.matches(".about-content p")) {
+          const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
+          const paragraphIndex = paragraphs.indexOf(task.el);
+          if (paragraphIndex > 0 && !paragraphs[paragraphIndex - 1].classList.contains("swarm-built")) {
+            i++;
+            continue;
+          }
+        }
 
         // Never build a marked child while one of its marked parents is
         // still unfinished. This prevents cursors competing for the same card.
