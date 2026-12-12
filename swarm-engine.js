@@ -37,7 +37,7 @@
       ".leo-swarm-cursor svg{width:20px;height:28px;display:block}",
       ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.18);box-shadow:0 0 0 1px #fff1,0 8px 30px #0008;pointer-events:none}",
       ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;box-shadow:0 0 22px #d6b56d88,0 12px 32px #000b;border-radius:5px;background:#111;will-change:left,top,width,height,opacity}",
-      ".leo-swarm-drag-copy{display:block!important;visibility:visible!important;opacity:.5!important;filter:none!important;will-change:left,top,width,height,opacity;pointer-events:none!important;}",
+      ".leo-swarm-drag-copy{display:block!important;visibility:visible!important;opacity:1!important;filter:none!important;will-change:left,top,width,height,opacity;pointer-events:none!important;}",
       ".leo-swarm-drag-copy *{visibility:visible!important;opacity:1!important;}",
       ".leo-swarm-ghost:after{content:attr(data-size);position:absolute;right:0;top:-19px;padding:3px 5px;background:var(--cursor-color);color:#080808;font:700 9px Arial;white-space:nowrap}",
       ".leo-swarm-typing{position:fixed;z-index:2147482601;white-space:pre-wrap;overflow:hidden;pointer-events:none;padding:1px 3px;background:rgba(8,8,8,.94);border-left:1px solid var(--cursor-color)}",
@@ -927,7 +927,7 @@
       padding:computed.padding, color:computed.color,
       font:computed.font, lineHeight:computed.lineHeight,
       letterSpacing:computed.letterSpacing, textAlign:computed.textAlign,
-      zIndex:"2147482620", opacity:"0.5", pointerEvents:"none",
+      zIndex:"2147482620", opacity:"1", pointerEvents:"none",
       outline:"1px solid "+agent.color,
       outlineOffset:"2px", borderRadius:computed.borderRadius,
       boxShadow:"0 0 7px "+agent.color+"44",
@@ -1060,7 +1060,7 @@
         st.copyingGridCards.delete(el);
       }
     } else if (isTextTarget || (isStructural && el.hasAttribute("data-swarm-item") && !el.matches("img"))) {
-      void replicateLayoutFromPrevious(st, el, agentIndex);
+      await replicateLayoutFromPrevious(st, el, agentIndex);
     }
 
     if (isStructural) {
@@ -1255,7 +1255,33 @@
       // More separate components in the viewport means more active cursors.
       growSwarm(st, Math.min(st.maxAgentCount, batch.length));
       const workers = Math.min(st.agents.length, batch.length);
-      await Promise.all(batch.map((task, index) => build(st, task, index % workers)));
+      const isTextTask = task => isSwarmTextTarget(task.el);
+      const isGridCardTask = task => {
+        const card = gridCardScope(task.el);
+        return !!card && card === task.el;
+      };
+
+      // Phase 1: finish every whole-card drag-and-copy before any text cursor
+      // in this viewport batch is allowed to type.
+      const cardTasks = batch.filter(isGridCardTask);
+      await Promise.all(cardTasks.map((task, index) =>
+        build(st, task, index % workers)
+      ));
+
+      // Phase 2: assemble non-text components (images, frames, containers).
+      const remaining = batch.filter(task => !isGridCardTask(task));
+      const componentTasks = remaining.filter(task => !isTextTask(task));
+      await Promise.all(componentTasks.map((task, index) =>
+        build(st, task, (cardTasks.length + index) % workers)
+      ));
+
+      // Phase 3: text cursors run only after all card copies are placed.
+      // Run text jobs sequentially so a text-to-text copy also completes
+      // before another cursor begins typing.
+      const textTasks = remaining.filter(isTextTask);
+      for (let index = 0; index < textTasks.length && st.running; index++) {
+        await build(st, textTasks[index], (cardTasks.length + componentTasks.length + index) % workers);
+      }
     }
 
     if (!st.running) return;
