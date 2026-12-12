@@ -120,6 +120,7 @@
     const roots = Array.from(document.body.children).filter(el => el.hasAttribute("data-swarm-root"));
     if (!roots.length) throw new Error("Portfolio belum memiliki data-swarm-root.");
 
+    st.sourceFor = new WeakMap();
     roots.forEach((original, index) => {
       const r = original.getBoundingClientRect();
       original.setAttribute("data-leo-swarm-hidden", "1");
@@ -127,6 +128,11 @@
       const clone = original.cloneNode(true);
       clone.removeAttribute("data-swarm-root");
       clone.removeAttribute("data-leo-swarm-hidden");
+      const sourceNodes = [original, ...original.querySelectorAll("*")];
+      const clonedNodes = [clone, ...clone.querySelectorAll("*")];
+      sourceNodes.forEach((sourceNode, nodeIndex) => {
+        if (clonedNodes[nodeIndex]) st.sourceFor.set(clonedNodes[nodeIndex], sourceNode);
+      });
       clone.classList.remove("reveal", "visible");
       clone.querySelectorAll(".reveal,.visible").forEach(el => el.classList.remove("reveal", "visible"));
       clone.querySelectorAll("script,style").forEach(el => el.remove());
@@ -598,12 +604,16 @@
   }
   async function animateComponentPaste(st, panel, agentIndex) {
     const rect = panel.getBoundingClientRect();
-    if (rect.width < 4 || rect.height < 4) return;
+    const source = st.sourceFor && st.sourceFor.get(panel);
+    const sourceRect = source ? source.getBoundingClientRect() : rect;
+    if (rect.width < 4 || rect.height < 4 || sourceRect.width < 4 || sourceRect.height < 4) return;
     const agent = st.agents[agentIndex % st.agents.length];
-    const startW = Math.min(300, Math.max(190, rect.width * .58));
-    const startH = Math.min(190, Math.max(120, rect.height * .32));
-    const startX = clamp(agent.x + 14, 6, Math.max(6, innerWidth - startW - 6));
-    const startY = clamp(agent.y + 14, 6, Math.max(6, innerHeight - startH - 6));
+    // The copy visibly starts at the real source component's position and
+    // dimensions, then travels to the rebuilt component's latest position.
+    const startW = sourceRect.width;
+    const startH = sourceRect.height;
+    const startX = clamp(sourceRect.left, 2, Math.max(2, innerWidth - Math.min(startW, innerWidth - 4) - 2));
+    const startY = clamp(sourceRect.top, 2, Math.max(2, innerHeight - Math.min(startH, innerHeight - 4) - 2));
     const pasted = panel.cloneNode(true);
     pasted.removeAttribute("id");
     pasted.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
@@ -623,10 +633,10 @@
       transition:"left 620ms cubic-bezier(.2,.8,.2,1),top 620ms cubic-bezier(.2,.8,.2,1),width 620ms cubic-bezier(.2,.8,.2,1),height 620ms cubic-bezier(.2,.8,.2,1),opacity 180ms ease,transform 620ms ease"
     });
     st.agentLayer.appendChild(pasted);
-    status(st, "Cursor menyalin tampilan komponen beserta isi aslinya, memindahkan salinan, lalu menyesuaikannya dengan ukuran dan posisi target.");
+    status(st, "Cursor mengambil salinan dari posisi komponen sumber, lalu memindahkannya ke posisi komponen hasil rebuild.");
     await move(st, agentIndex, startX, startY);
     pasted.style.opacity = "1";
-    await wait(70);
+    await wait(100);
     pasted.style.left = rect.left+"px";
     pasted.style.top = rect.top+"px";
     pasted.style.width = rect.width+"px";
