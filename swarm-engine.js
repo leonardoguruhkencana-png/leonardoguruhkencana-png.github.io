@@ -258,7 +258,7 @@
       el.style.setProperty("--cursor-color", color);
       el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + color + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
       el.dataset.agent = "AGENT-" + String(i+1).padStart(2,"0");
-      el.style.opacity = "0";
+      el.style.opacity = "1";
       st.agentLayer.appendChild(el);
       const x = innerWidth * (0.12 + (i % 4) * 0.22);
       const y = innerHeight * (0.2 + Math.floor(i / 4) * 0.18);
@@ -1335,6 +1335,7 @@
       el.style.setProperty("--cursor-color", color);
       el.dataset.agent = "AGENT-" + String(i + 1).padStart(2, "0");
       el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + color + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      el.style.opacity = "1";
       st.agentLayer.appendChild(el);
       st.agents.push({el, x:innerWidth*(.1+Math.random()*.8), y:innerHeight*(.1+Math.random()*.8), tx:innerWidth*(.1+Math.random()*.8), ty:innerHeight*(.1+Math.random()*.8), color, pause:i*7, pace:.025+Math.random()*.018});
     }
