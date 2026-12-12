@@ -2423,6 +2423,9 @@ html {
 @media(max-width:600px){.engineering-grid,.toolkit-grid,.field-photo-row,.social-layout{grid-template-columns:1fr}.workflow-grid{grid-template-columns:1fr 1fr}.engineering-card img{height:170px}.field-photo-row img{height:210px}.social-photo{height:220px}.social-layout{gap:18px}}
 
 
+/* Keep the portfolio profile hidden from the Initialize click until Swarm takes ownership. */
+body.leo-init-loading>[data-swarm-root]{visibility:hidden!important;}
+
 /* SWARM INITIALIZATION LOADER */
 #swarm-init-loader{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#211b10 0%,#100e0b 38%,#050505 78%);color:#f5f0e5;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s;overflow:hidden;isolation:isolate}
 #swarm-init-loader::before{content:"";position:absolute;inset:-35%;z-index:0;background:conic-gradient(from 0deg at 50% 50%,transparent 0 18%,#d6b56d12 24%,transparent 32% 55%,#65b8ff0b 62%,transparent 72%);filter:blur(38px);animation:swarmInitAura 13s linear infinite}
@@ -3513,7 +3516,7 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
 </div>
 
 
-<script src="swarm-engine.js?v=swarm-20261212-24"></script>
+<script src="swarm-engine.js?v=swarm-20261212-25"></script>
 <script>
 /* =========================================
    LEONARDO GURUH KENCANA
@@ -3699,6 +3702,8 @@ async function playSwarmInitialization() {
   const overlay = document.createElement("div");
   overlay.id = "swarm-init-loader";
   overlay.innerHTML = '<div class="swarm-init-grid"></div><svg class="swarm-init-circuit" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true"><path d="M-40 305 H180 L220 265 H350 L390 345 H610 L650 285 H820 L860 325 H1040"/><path d="M-30 385 H120 L165 420 H300 L345 360 H535 L585 405 H760 L805 350 H1030"/><circle cx="220" cy="265" r="3"/><circle cx="390" cy="345" r="3"/><circle cx="650" cy="285" r="3"/><circle cx="805" cy="350" r="3"/><circle class="swarm-pulse" r="5"><animateMotion dur="2.8s" repeatCount="indefinite" path="M-40 305 H180 L220 265 H350 L390 345 H610 L650 285 H820 L860 325 H1040"/></circle><circle class="swarm-pulse" r="4"><animateMotion dur="3.4s" begin=".7s" repeatCount="indefinite" path="M-30 385 H120 L165 420 H300 L345 360 H535 L585 405 H760 L805 350 H1030"/></circle><circle class="swarm-pulse" r="3.5"><animateMotion dur="2.3s" begin="1.1s" repeatCount="indefinite" path="M1040 325 H860 L820 285 H650 L610 345 H390 L350 265 H220 L180 305 H-40"/></circle></svg><div class="swarm-init-content"><div class="swarm-init-name">LEONARDO</div><div class="swarm-init-kicker">LEO / SWARM REBUILD</div><div class="swarm-init-title">INITIALIZING DESIGN SYSTEM</div><div class="swarm-init-sub">COORDINATING AGENTS · PREPARING WORKSPACE · BUILDING BLUEPRINT</div><div class="swarm-init-track"><i></i></div><div class="swarm-init-percent">00%</div></div>';
+  // Activate before insertion so the profile cannot flash for a frame.
+  overlay.classList.add("active");
   document.body.appendChild(overlay);
   const cursors = colors.map((color, i) => {
     const el = document.createElement("div");
@@ -3708,7 +3713,6 @@ async function playSwarmInitialization() {
     overlay.appendChild(el);
     return {el, phase:i*0.73, color};
   });
-  requestAnimationFrame(() => overlay.classList.add("active"));
   const start = performance.now();
   const duration = 2400;
   await new Promise(resolve => {
@@ -3742,8 +3746,8 @@ async function enterWebsite() {
 
   websiteStarted = true;
 
-  // Mount the initialization overlay immediately on the same click,
-  // before the intro exits, so the profile page is never exposed in between.
+  // Hide the profile immediately; the loader is the only visible screen.
+  document.body.classList.add("leo-init-loading");
   const initialization = playSwarmInitialization();
 
   if (introScreen) {
@@ -3773,7 +3777,10 @@ async function enterWebsite() {
     behavior: "instant"
   });
 
-  await startMultiCursorBuild();
+  const rebuilding = startMultiCursorBuild();
+  // Swarm run() synchronously hides the original profile roots.
+  document.body.classList.remove("leo-init-loading");
+  await rebuilding;
 }
 
 /* 9. SWARM REBUILD — responsive independent engine */
