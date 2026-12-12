@@ -34,10 +34,7 @@
       "#leo-swarm-agents{position:fixed;inset:0;z-index:2147482500;pointer-events:none;overflow:hidden}",
       ".leo-swarm-cursor{position:absolute;left:0;top:0;width:20px;height:28px;will-change:transform;filter:none;opacity:0}",
       ".leo-swarm-cursor svg{width:20px;height:28px;display:block}",
-      ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.10);box-shadow:none;filter:none;pointer-events:none}",
       ".leo-swarm-copy-in-motion,.leo-swarm-copy-in-motion *,.leo-swarm-copy-in-motion:before,.leo-swarm-copy-in-motion:after,.leo-swarm-copy-in-motion *:before,.leo-swarm-copy-in-motion *:after{filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important;animation:none!important}",
-      ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;box-shadow:none;filter:none;border-radius:0;background:transparent;will-change:left,top,width,height}",
-      ".leo-swarm-ghost:after{content:attr(data-size);position:absolute;right:0;top:-19px;padding:3px 5px;background:var(--cursor-color);color:#080808;font:700 9px Arial;white-space:nowrap}",
       ".leo-swarm-typing{position:fixed;z-index:2147482601;white-space:pre-wrap;overflow:hidden;pointer-events:none;padding:1px 3px;background:rgba(8,8,8,.94);border-left:1px solid var(--cursor-color)}",
       ".leo-swarm-typing:after{content:'';display:inline-block;height:1em;border-left:1px solid var(--cursor-color);animation:leo-swarm-blink .7s steps(2) infinite;vertical-align:-2px}",
       "@keyframes leo-swarm-blink{50%{opacity:0}}",
@@ -538,7 +535,6 @@
     });
   }
 
-  function ghost(st, x, y, w, h, color) {
     const el = document.createElement("div");
     el.className = "leo-swarm-ghost";
     el.style.setProperty("--cursor-color", color);
@@ -607,7 +603,6 @@
     target.style.visibility=targetVisibility;
   }
 
-  async function replicateDocumentationPanel(st, panel, agentIndex) {
     if (!panel) return;
     let team = st.replicaPanels.get(panel);
     if (!team) {
@@ -727,7 +722,6 @@
     copy.remove();
   }
 
-  async function copyDocumentationImage(st, task, agentIndex) {
     const img = task.el;
     const src = img.currentSrc || img.src || img.getAttribute("src");
     if (!src) return false;
@@ -778,7 +772,6 @@
     return true;
   }
 
-  async function animateDocumentationTeam(st, panel, leaderIndex) {
     if (!panel || !st.agents.length) return;
     const count = st.agents.length;
     const team = st.replicaPanels.get(panel) || {leader:leaderIndex, participants:new Set([leaderIndex])};
@@ -822,7 +815,6 @@
     st.agents[leaderIndex].el.style.opacity = "0";
   }
 
-  async function replicateAboutParagraph(st, target, agentIndex) {
     const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
     const index = paragraphs.indexOf(target);
     if (index <= 0) return;
