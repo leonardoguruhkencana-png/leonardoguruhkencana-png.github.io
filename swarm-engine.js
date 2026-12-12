@@ -10,8 +10,8 @@
   function run() {
     if (active && active.running) return active.promise;
     const st = active = {
-      running:true, speed:1, auto:true, sound:false, agents:[], tasks:[], nextTaskAgent:0, replicaPanels:new Map(),
-      done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 2 : 4, maxAgentCount:window.matchMedia("(max-width: 700px)").matches ? 12 : 24, stage:null, agentLayer:null, hud:null, finish:null
+      running:true, live:false, liveRaf:0, speed:1, auto:true, sound:false, agents:[], tasks:[], nextTaskAgent:0, replicaPanels:new Map(),
+      done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 3 : 7, maxAgentCount:window.matchMedia("(max-width: 700px)").matches ? 8 : 18, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
       console.error("Leo Swarm:", err);
@@ -40,8 +40,9 @@
       "#leo-swarm-stage [data-swarm-item].swarm-focus-outline{outline:1px solid var(--swarm-focus-color,#d6b56d)!important;outline-offset:3px!important;border-radius:2px;transition:outline-color .12s ease,outline-offset .12s ease!important;}",
       "body.leo-swarm-running>[data-swarm-root]{visibility:hidden!important}",
       "#leo-swarm-agents{position:fixed;inset:0;z-index:2147482500;pointer-events:none;overflow:hidden}",
-      ".leo-swarm-cursor{position:absolute;left:0;top:0;width:20px;height:28px;will-change:transform;filter:drop-shadow(0 2px 4px #000);opacity:0}",
-      ".leo-swarm-cursor svg{width:20px;height:28px;display:block}",
+      ".leo-swarm-cursor{position:absolute;left:0;top:0;width:20px;height:28px;will-change:transform;filter:drop-shadow(0 0 5px var(--cursor-color)) drop-shadow(0 2px 4px #000);opacity:0;z-index:2}",
+      ".leo-swarm-cursor svg{width:20px;height:28px;display:block;overflow:visible}",
+      ".leo-swarm-cursor:after{content:attr(data-agent);position:absolute;left:13px;top:19px;padding:3px 6px;border:1px solid var(--cursor-color);border-radius:4px;background:rgba(3,13,27,.94);color:var(--cursor-color);font:700 8px/1.2 Arial;letter-spacing:.8px;white-space:nowrap;box-shadow:0 0 12px #24d9ff55}",
       ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.18);box-shadow:0 0 0 1px #fff1,0 8px 30px #0008;pointer-events:none}",
       ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;box-shadow:0 0 22px #d6b56d88,0 12px 32px #000b;border-radius:5px;background:#111;will-change:left,top,width,height,opacity}",
       ".leo-swarm-drag-copy{display:block!important;visibility:visible!important;opacity:1!important;filter:none!important;will-change:left,top,width,height,opacity;pointer-events:none!important;}",
@@ -215,7 +216,8 @@
         el = document.createElement("div");
         el.className = "leo-swarm-cursor";
         el.style.setProperty("--cursor-color", colors[i]);
-        el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+        el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + color + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      el.dataset.agent = "AGENT-" + String(i+1).padStart(2,"0");
         st.agentLayer.appendChild(el);
         x = innerWidth * (0.08 + (i % 4) * 0.27);
         y = innerHeight * (0.18 + Math.floor(i / 4) * 0.25);
@@ -1304,16 +1306,55 @@
     }
 
     if (!st.running) return;
-    st.agents.forEach((a, i) => {
-      a.el.style.transition = "opacity .45s ease";
-      a.el.style.opacity = "0";
-    });
-    await wait(420);
-    st.finish.classList.add("show");
-    status(st, "Design selesai · seluruh swarm menyelesaikan komposisi bersama.");
+    status(st, "PORTFOLIO ONLINE · AI AGENTS MELANJUTKAN EKSPLORASI VISUAL.");
+    if (st.finish) st.finish.remove();
+    startLiveAgents(st);
+  }
+
+
+  function startLiveAgents(st) {
+    st.live = true;
+    const minimum = st.mobile ? 5 : 12;
+    while (st.agents.length < minimum) {
+      const i = st.agents.length, color = colors[i % colors.length];
+      const el = document.createElement("div");
+      el.className = "leo-swarm-cursor";
+      el.style.setProperty("--cursor-color", color);
+      el.dataset.agent = "AGENT-" + String(i + 1).padStart(2, "0");
+      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + color + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      st.agentLayer.appendChild(el);
+      st.agents.push({el, x:innerWidth*(.1+Math.random()*.8), y:innerHeight*(.1+Math.random()*.8), tx:innerWidth*(.1+Math.random()*.8), ty:innerHeight*(.1+Math.random()*.8), color, pause:i*7, pace:.012+Math.random()*.018});
+    }
+    const pickTarget = (a, i) => {
+      const targets = Array.from(document.querySelectorAll("a,button,.card,.skill-item,.timeline-item,.documentation-category,.project-box,.hero-photo,.about-photo,h1,h2,h3"))
+        .filter(el => !el.closest("#leo-swarm-hud,#leo-swarm-agents") && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+      if (targets.length) {
+        const el = targets[(i*7+Math.floor(Math.random()*targets.length))%targets.length], r=el.getBoundingClientRect();
+        a.tx=clamp(r.left+r.width*(.18+Math.random()*.64),12,innerWidth-16);
+        a.ty=clamp(r.top+r.height*(.2+Math.random()*.6),12,innerHeight-20);
+      } else { a.tx=innerWidth*(.08+Math.random()*.84); a.ty=innerHeight*(.12+Math.random()*.76); }
+      a.pause=90+Math.random()*180;
+    };
+    st.agents.forEach((a,i)=>{ a.el.style.opacity=".94"; a.el.dataset.agent="AGENT-"+String(i+1).padStart(2,"0"); pickTarget(a,i); });
+    if(st.hud){ const controls=st.hud.querySelector(".swarm-controls"); if(controls) controls.innerHTML='<button data-live="1" class="on">AI AGENTS ONLINE</button><button data-speed="0.8">SLOW</button><button data-speed="1" class="on">NORMAL</button><button data-speed="1.35">FAST</button>'; status(st,minimum+" AI AGENTS aktif · menjelajahi portfolio secara independen."); }
+    const frame=()=>{
+      if(!st.live||!st.agentLayer||!st.agentLayer.isConnected)return;
+      st.agents.forEach((a,i)=>{
+        if(a.pause>0)a.pause--;
+        else if(Math.hypot(a.tx-a.x,a.ty-a.y)<9)pickTarget(a,i);
+        const v=(a.pace||.018)*st.speed;
+        a.x+=(a.tx-a.x)*v; a.y+=(a.ty-a.y)*v;
+        a.el.style.transform="translate3d("+a.x+"px,"+a.y+"px,0)";
+        a.el.style.opacity=".94";
+      });
+      st.liveRaf=requestAnimationFrame(frame);
+    };
+    cancelAnimationFrame(st.liveRaf); st.liveRaf=requestAnimationFrame(frame);
   }
 
   function restore(st) {
+    st.live = false;
+    cancelAnimationFrame(st.liveRaf);
     document.body.classList.remove("leo-swarm-running");
     document.querySelectorAll("[data-leo-swarm-hidden]").forEach(el => el.removeAttribute("data-leo-swarm-hidden"));
     if (st.stage) st.stage.remove();
@@ -1325,8 +1366,8 @@
   }
 
   function goLive(st) {
-    restore(st);
-    window.scrollTo({top:0,behavior:"smooth"});
+    if (st.hud) { st.hud.style.opacity = "0"; st.hud.style.pointerEvents = "none"; }
+    if (st.finish) st.finish.remove();
   }
 
   window.LeoSwarmRebuild = {run};
