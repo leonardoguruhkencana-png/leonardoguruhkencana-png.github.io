@@ -2792,13 +2792,15 @@ html {
 <script>
 /* =========================================
    LEONARDO GURUH KENCANA
-   PORTFOLIO INTERACTION & ANIMATION
+   FINAL PORTFOLIO INTERACTION & BUILDER
 ========================================= */
 
 /* 1. GENERAL ELEMENTS */
 const introScreen = document.getElementById("intro-screen");
 const backgroundMusic = document.getElementById("background-music");
 const backTop = document.getElementById("backTop");
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 /* 2. ACCORDION PROFIL */
 document.querySelectorAll(".cards .card").forEach(card => {
@@ -2851,14 +2853,15 @@ function showDocumentation(galleryId, button) {
   }
 }
 
-/* 6. INTRO NETWORK ANIMATION */
+/* 6. NETWORK BACKGROUND ANIMATION */
 function createNetworkAnimation(canvasId, particleCount, color) {
   const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
+  if (!canvas) return null;
 
   const ctx = canvas.getContext("2d");
   let particles = [];
   let animationFrame;
+  let stopped = false;
 
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
@@ -2879,6 +2882,8 @@ function createNetworkAnimation(canvasId, particleCount, color) {
   }
 
   function animate() {
+    if (stopped) return;
+
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
 
@@ -2892,7 +2897,14 @@ function createNetworkAnimation(canvasId, particleCount, color) {
       if (particle.y < 0 || particle.y > height) particle.vy *= -1;
 
       ctx.beginPath();
-      ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+      ctx.arc(
+        particle.x,
+        particle.y,
+        particle.radius,
+        0,
+        Math.PI * 2
+      );
+
       ctx.fillStyle = color;
       ctx.fill();
 
@@ -2906,7 +2918,12 @@ function createNetworkAnimation(canvasId, particleCount, color) {
           ctx.beginPath();
           ctx.moveTo(particle.x, particle.y);
           ctx.lineTo(other.x, other.y);
-          ctx.strokeStyle = color.replace("ALPHA", String(1 - distance / 145));
+
+          ctx.strokeStyle = color.replace(
+            "ALPHA",
+            String(1 - distance / 145)
+          );
+
           ctx.lineWidth = 0.7;
           ctx.stroke();
         }
@@ -2921,7 +2938,10 @@ function createNetworkAnimation(canvasId, particleCount, color) {
 
   window.addEventListener("resize", resizeCanvas);
 
-  return () => cancelAnimationFrame(animationFrame);
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(animationFrame);
+  };
 }
 
 const stopIntroNetwork = createNetworkAnimation(
@@ -2936,14 +2956,39 @@ const stopPageNetwork = createNetworkAnimation(
   "rgba(214,181,109,ALPHA)"
 );
 
-/* 7. ENTER WEBSITE */
+/* 7. PORTFOLIO OUTRO */
+function showPortfolioOutro() {
+  const outro = document.getElementById("portfolio-outro");
+
+  if (!outro) return;
+
+  outro.classList.add("active");
+  outro.setAttribute("aria-hidden", "false");
+}
+
+function closePortfolioOutro() {
+  const outro = document.getElementById("portfolio-outro");
+
+  if (!outro) return;
+
+  outro.classList.remove("active");
+  outro.setAttribute("aria-hidden", "true");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+/* 8. ENTER WEBSITE */
 let websiteStarted = false;
 
 async function enterWebsite() {
   if (websiteStarted) return;
+
   websiteStarted = true;
 
-    if (introScreen) {
+  if (introScreen) {
     introScreen.classList.add("intro-exit");
   }
 
@@ -2953,12 +2998,13 @@ async function enterWebsite() {
 
   if (backgroundMusic) {
     backgroundMusic.volume = 0.35;
+
     backgroundMusic.play().catch(() => {
       console.log("Musik menunggu izin browser.");
     });
   }
 
-    await wait(900);
+  await wait(900);
 
   if (introScreen) {
     introScreen.style.display = "none";
@@ -2966,67 +3012,15 @@ async function enterWebsite() {
 
   window.scrollTo({
     top: 0,
-    behavior: "smooth"
+    behavior: "instant"
   });
+
+  await startMultiCursorBuild();
 }
 
-/* 8. HELPER WAIT */
-function wait(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-/* 8A. PORTFOLIO OUTRO CONTROL */
-
-function showPortfolioOutro() {
-  const outro = document.getElementById("portfolio-outro");
-
-  if (!outro) return;
-
-  outro.classList.add("active");
-  outro.setAttribute("aria-hidden", "false");
-}
-
-function closePortfolioOutro() {
-  const outro = document.getElementById("portfolio-outro");
-
-  if (!outro) return;
-
-  outro.classList.remove("active");
-  outro.setAttribute("aria-hidden", "true");
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-}
-
-
-/* PORTFOLIO OUTRO CONTROL */
-
-function showPortfolioOutro() {
-  const outro = document.getElementById("portfolio-outro");
-
-  if (!outro) return;
-
-  outro.classList.add("active");
-  outro.setAttribute("aria-hidden", "false");
-}
-
-function closePortfolioOutro() {
-  const outro = document.getElementById("portfolio-outro");
-
-  if (!outro) return;
-
-  outro.classList.remove("active");
-  outro.setAttribute("aria-hidden", "true");
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-}
-
-/* 9. FIVE CURSOR TEAM */
+/* 9. FIVE SPECIALIST CURSOR BUILDER */
 async function startMultiCursorBuild() {
+
   const team = [
     { name: "PROFILE BUILDER", color: "#d6b56d" },
     { name: "UI DESIGNER", color: "#73c7ff" },
@@ -3034,6 +3028,9 @@ async function startMultiCursorBuild() {
     { name: "NETWORK ENGINEER", color: "#d99cff" },
     { name: "VISUAL DESIGNER", color: "#ffad7a" }
   ];
+
+  /* ACTIVATE CONSTRUCTION MODE */
+  document.body.classList.add("portfolio-building");
 
   /* BUILD CONSOLE */
   const consolePanel = document.createElement("div");
@@ -3050,7 +3047,7 @@ async function startMultiCursorBuild() {
     border: "1px solid rgba(214,181,109,0.55)",
     borderRadius: "10px",
     color: "#f5f0e5",
-    zIndex: "9998",
+    zIndex: "999998",
     fontFamily: "monospace",
     fontSize: "11px",
     lineHeight: "1.7",
@@ -3061,12 +3058,14 @@ async function startMultiCursorBuild() {
     <div style="color:#d6b56d;letter-spacing:2px;margin-bottom:5px">
       LEONARDO // WEBSITE CONSTRUCTION
     </div>
+
     <div id="portfolio-build-status">
       Initializing five specialist agents...
     </div>
+
     <div style="height:4px;background:#292929;margin-top:10px;border-radius:5px;overflow:hidden">
       <div id="portfolio-build-progress"
-           style="height:100%;width:0%;background:#d6b56d;transition:width .4s">
+           style="height:100%;width:0%;background:#d6b56d;transition:width .5s">
       </div>
     </div>
   `;
@@ -3076,7 +3075,7 @@ async function startMultiCursorBuild() {
   const status = document.getElementById("portfolio-build-status");
   const progress = document.getElementById("portfolio-build-progress");
 
-  /* CREATE CURSORS */
+  /* CREATE FIVE CURSORS */
   const cursors = team.map(person => {
     const cursor = document.createElement("div");
 
@@ -3086,7 +3085,7 @@ async function startMultiCursorBuild() {
       position: "fixed",
       left: "20px",
       top: "20px",
-      zIndex: "9999",
+      zIndex: "999999",
       pointerEvents: "none",
       opacity: "0",
       transition: "left 1s ease, top 1s ease, opacity .4s",
@@ -3099,9 +3098,10 @@ async function startMultiCursorBuild() {
 
     cursor.innerHTML = `
       <span style="font-size:19px">➤</span>
+
       <span style="
         display:block;
-        background:rgba(10,10,10,.88);
+        background:rgba(10,10,10,.92);
         border:1px solid ${person.color};
         border-radius:4px;
         padding:4px 6px;
@@ -3112,10 +3112,11 @@ async function startMultiCursorBuild() {
     `;
 
     document.body.appendChild(cursor);
+
     return cursor;
   });
 
-  /* MOVE CURSOR TO ELEMENT */
+  /* MOVE CURSOR */
   function moveCursor(index, element) {
     if (!element) return;
 
@@ -3135,131 +3136,194 @@ async function startMultiCursorBuild() {
     cursor.style.opacity = "1";
   }
 
-  /* BUILD A SECTION WITH TEAM */
-  async function buildSection(selector, message, startPercent, endPercent) {
+  /* BUILD EACH SECTION */
+  async function buildSection(
+    selector,
+    message,
+    startPercent,
+    endPercent
+  ) {
     const element = document.querySelector(selector);
+
     if (!element) return;
 
     status.textContent = message;
 
+    /* SCROLL TO SECTION */
     element.scrollIntoView({
       behavior: "smooth",
       block: "center"
     });
 
-    await wait(850);
+    await wait(950);
+
+    /* REVEAL SECTION */
+    element.classList.add("build-visible");
 
     const targets = [
       element.querySelector("h1, h2, h3") || element,
       element.querySelector("p") || element,
-      element.querySelector("img, .card, .skill-item, .timeline-item") || element,
+      element.querySelector(
+        "img, .card, .skill-item, .timeline-item"
+      ) || element,
       element.querySelector(".container") || element,
       element
     ];
 
+    /* FIVE CURSORS WORK TOGETHER */
     cursors.forEach((cursor, index) => {
       moveCursor(index, targets[index]);
     });
 
     element.classList.add("builder-highlight");
 
-    await wait(1100);
+    await wait(1000);
 
+    /* UPDATE PROGRESS */
     progress.style.width = endPercent + "%";
+
     status.textContent = message + " — Completed";
 
-    await wait(500);
+    await wait(450);
 
     element.classList.remove("builder-highlight");
   }
 
-  /* START CONSTRUCTION */
+  /* START BUILDING */
   status.textContent = "Five specialist agents connected.";
-  cursors.forEach(cursor => cursor.style.opacity = "1");
+
+  cursors.forEach(cursor => {
+    cursor.style.opacity = "1";
+  });
 
   await wait(900);
 
+  /* 1. HERO */
   await buildSection(
     ".hero",
     "PROFILE BUILDER — Constructing professional identity...",
     0,
-    15
+    12
   );
 
+  /* 2. ABOUT */
   await buildSection(
     ".about",
     "CONTENT DESIGNER — Building personal profile...",
-    15,
-    30
+    12,
+    24
   );
 
+  /* 3. JOURNEY */
   await buildSection(
     ".journey",
     "UI DESIGNER — Assembling profile and journey cards...",
-    30,
-    45
+    24,
+    36
   );
 
+  /* 4. SKILLS */
   await buildSection(
     ".skills",
     "NETWORK ENGINEER — Mapping technical expertise...",
-    45,
-    60
+    36,
+    48
   );
 
+  /* 5. EXPERIENCE */
   await buildSection(
     ".experience",
     "CONTENT DESIGNER — Organizing professional experience...",
-    60,
-    75
+    48,
+    60
   );
 
+  /* 6. PROJECT DOCUMENTATION */
   await buildSection(
     ".projects",
     "VISUAL DESIGNER — Arranging project documentation...",
-    75,
-    90
+    60,
+    72
   );
 
+  /* 7. QUOTE */
+  await buildSection(
+    ".quote",
+    "CONTENT DESIGNER — Installing portfolio statement...",
+    72,
+    82
+  );
+
+  /* 8. CONTACT */
   await buildSection(
     ".contact",
     "PROFILE BUILDER — Establishing communication section...",
-    90,
+    82,
+    92
+  );
+
+  /* 9. FOOTER */
+  await buildSection(
+    "footer",
+    "UI DESIGNER — Completing website footer...",
+    92,
+    96
+  );
+
+  /* 10. CLOSING */
+  await buildSection(
+    ".closing-section",
+    "NETWORK ENGINEER — Finalizing portfolio...",
+    96,
     100
   );
 
-  /* FINISH */
-  status.textContent = "All systems operational. Portfolio completed.";
-  progress.style.width = "100%";
-
-  await wait(1200);
-
-  cursors.forEach(cursor => {
-    cursor.style.opacity = "0";
-  });
-
-  consolePanel.style.transition = "opacity .6s";
-  consolePanel.style.opacity = "0";
-
-  await wait(700);
-
-  cursors.forEach(cursor => cursor.remove());
-  consolePanel.remove();
-
-  
-  /* SHOW CLOSING SECTION */
   const closing = document.querySelector(".closing-section");
 
   if (closing) {
     closing.classList.add("closing-ready");
-
-    closing.scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-
-    await wait(1800);
   }
+
+  /* FINISH BUILD */
+  status.textContent = "All systems operational. Portfolio completed.";
+
+  progress.style.width = "100%";
+
+  await wait(1200);
+
+  /* REMOVE CURSORS */
+  cursors.forEach(cursor => {
+    cursor.style.opacity = "0";
+  });
+
+  consolePanel.style.transition = "opacity .7s ease";
+  consolePanel.style.opacity = "0";
+
+  await wait(750);
+
+  cursors.forEach(cursor => cursor.remove());
+  consolePanel.remove();
+
+  /* SHOW ALL CONTENT */
+  document.body.classList.remove("portfolio-building");
+
+  document.querySelectorAll(".reveal").forEach(element => {
+    element.classList.add("visible");
+  });
+
+  document.querySelectorAll("section, header, footer").forEach(element => {
+    element.classList.add("build-visible");
+  });
+
+  await wait(1100);
+
+  /* RETURN TO TOP BEFORE OUTRO */
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
+  await wait(700);
 
   /* SHOW FULLSCREEN OUTRO */
   showPortfolioOutro();
@@ -3275,7 +3339,7 @@ document.querySelectorAll(".network-image-grid img").forEach(img => {
     Object.assign(overlay.style, {
       position: "fixed",
       inset: "0",
-      zIndex: "10000",
+      zIndex: "1000002",
       background: "rgba(0,0,0,.94)",
       display: "flex",
       alignItems: "center",
@@ -3285,6 +3349,7 @@ document.querySelectorAll(".network-image-grid img").forEach(img => {
     });
 
     const enlarged = document.createElement("img");
+
     enlarged.src = img.src;
     enlarged.alt = img.alt;
 
@@ -3299,15 +3364,16 @@ document.querySelectorAll(".network-image-grid img").forEach(img => {
     overlay.appendChild(enlarged);
     document.body.appendChild(overlay);
 
-    overlay.addEventListener("click", () => overlay.remove());
+    overlay.addEventListener("click", () => {
+      overlay.remove();
+    });
   });
 });
 
 /* 11. PAGE READY */
-document.addEventListener("DOMContentLoaded", () => {
-  console.log("Leonardo Guruh Kencana Portfolio Ready.");
-});
-
+console.log("Leonardo Guruh Kencana Portfolio Ready.");
 </script>
+
+
 </body>
 </html>
