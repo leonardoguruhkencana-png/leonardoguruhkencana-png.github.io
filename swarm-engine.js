@@ -10,7 +10,7 @@
   function run() {
     if (active && active.running) return active.promise;
     const st = active = {
-      running:true, speed:1, auto:true, sound:false, agents:[], tasks:[], replicaPanels:new Set(),
+      running:true, speed:1, auto:true, sound:false, agents:[], tasks:[], replicaPanels:new Map(),
       done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 2 : 4, maxAgentCount:window.matchMedia("(max-width: 700px)").matches ? 6 : 12, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
@@ -337,12 +337,22 @@
   }
 
   async function replicateDocumentationPanel(st, panel, agentIndex) {
-    if (!panel || st.replicaPanels.has(panel)) return;
-    st.replicaPanels.add(panel);
-    const galleries = Array.from(st.stage.querySelectorAll("#project-gallery, #network-gallery"));
-    const source = galleries.find(el => el !== panel && el.classList.contains("swarm-built"));
-    if (!source) return;
+    if (!panel) return;
+    let team = st.replicaPanels.get(panel);
+    if (!team) {
+      // The first cursor assigned to each gallery becomes that column's
+      // temporary lead. Leadership is decided independently per column,
+      // so no single cursor is the permanent master of the whole section.
+      team = {leader:agentIndex, participants:new Set([agentIndex])};
+      st.replicaPanels.set(panel, team);
+      status(st, "AI Agent "+(agentIndex+1)+" memimpin pembangunan kolom ini · tim lain siap mereplikasi dan mengadaptasi.");
+      return;
+    }
+    if (team.participants.has(agentIndex)) return;
+    team.participants.add(agentIndex);
 
+    const galleries = Array.from(st.stage.querySelectorAll("#project-gallery, #network-gallery"));
+    const source = galleries.find(el => el !== panel && el.classList.contains("swarm-built")) || panel;
     const from = source.getBoundingClientRect();
     const to = panel.getBoundingClientRect();
     const color = st.agents[agentIndex % st.agents.length].color;
@@ -355,9 +365,9 @@
       opacity:"0.82", borderStyle:"dashed",
       transition:"left "+(520/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(520/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(520/st.speed)+"ms ease,height "+(520/st.speed)+"ms ease,opacity .3s ease"
     });
-    copy.dataset.size = "COPY · ADAPT LAYOUT";
+    copy.dataset.size = "AGENT "+(agentIndex+1)+" · REPLICATE";
     st.agentLayer.appendChild(copy);
-    status(st, "AI Agent "+(agentIndex+1)+" menyalin struktur kolom dan menyesuaikan isi dokumentasi…");
+    status(st, "AI Agent "+(agentIndex+1)+" menyalin blueprint Agent "+(team.leader+1)+" pada kolom ini, lalu mengadaptasi kontennya.");
     await move(st, agentIndex, from.left+from.width*.5, from.top+from.height*.5);
     await wait(90/st.speed);
     copy.style.left=to.left+"px";
@@ -365,12 +375,11 @@
     copy.style.width=to.width+"px";
     copy.style.height=to.height+"px";
     await move(st, agentIndex, to.left+to.width*.5, to.top+Math.min(45,to.height*.25));
-    await wait(560/st.speed);
+    await wait(420/st.speed);
     copy.style.opacity="0";
-    await wait(180);
+    await wait(160);
     copy.remove();
   }
-
   async function build(st, task, agentIndex) {
     if (!st.running) return;
     const docPanel = task.el.closest && task.el.closest(".documentation-gallery");
