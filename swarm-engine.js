@@ -629,91 +629,72 @@
     copy.remove();
   }
   async function animateComponentPaste(st, panel, agentIndex) {
-    const rect = panel.getBoundingClientRect();
+    const targetRect = panel.getBoundingClientRect();
     const source = st.sourceFor && st.sourceFor.get(panel);
-    const sourceRect = source ? source.getBoundingClientRect() : rect;
-    if (rect.width < 4 || rect.height < 4 || sourceRect.width < 4 || sourceRect.height < 4) return;
+    const sourceRect = source ? source.getBoundingClientRect() : targetRect;
+    if (targetRect.width < 4 || targetRect.height < 4 || sourceRect.width < 4 || sourceRect.height < 4) return;
 
-    // The lead worker plus two fresh swarm cursors copy from the original
-    // source location. Each cursor carries a real visual clone to the target.
-    const workerCount = Math.min(3, Math.max(1, st.agents.length));
-    const workers = [];
-    const makeCursor = (color, index) => {
-      const el = document.createElement("div");
-      el.className = "leo-swarm-cursor";
-      el.style.setProperty("--cursor-color", color);
-      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-      el.style.opacity = "0";
-      st.agentLayer.appendChild(el);
-      return {el,x:sourceRect.left + 10 + index*18,y:sourceRect.top + 10 + index*14,color};
-    };
-    const primary = st.agents[agentIndex % st.agents.length];
-    workers.push(primary);
-    for (let i=1;i<workerCount;i++) workers.push(makeCursor(colors[(agentIndex+i)%colors.length],i));
+    // The worker visibly picks up a sharp, real copy at its original source
+    // location and carries it to the already-existing target component.
+    const worker = st.agents[agentIndex % st.agents.length];
+    const copy = panel.cloneNode(true);
+    copy.removeAttribute("id");
+    copy.removeAttribute("data-swarm-item");
+    copy.classList.remove("swarm-built");
+    copy.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+    copy.querySelectorAll("[data-swarm-item]").forEach(node => {
+      node.removeAttribute("data-swarm-item");
+      node.classList.remove("swarm-built");
+    });
+    copy.querySelectorAll("video,audio,iframe").forEach(node => { node.pause?.(); node.remove(); });
+    copy.querySelectorAll("button,a,[tabindex]").forEach(node => {
+      node.removeAttribute("tabindex");
+      node.setAttribute("aria-hidden","true");
+    });
+    Object.assign(copy.style, {
+      position:"fixed",
+      left:sourceRect.left+"px",
+      top:sourceRect.top+"px",
+      width:sourceRect.width+"px",
+      height:sourceRect.height+"px",
+      maxWidth:"none",
+      maxHeight:"none",
+      margin:"0",
+      boxSizing:"border-box",
+      overflow:"hidden",
+      zIndex:"2147482620",
+      opacity:"1",
+      visibility:"visible",
+      filter:"none",
+      boxShadow:"none",
+      textShadow:"none",
+      transform:"none",
+      transformOrigin:"top left",
+      pointerEvents:"none",
+      transition:"left 760ms cubic-bezier(.22,.72,.18,1),top 760ms cubic-bezier(.22,.72,.18,1),width 760ms cubic-bezier(.22,.72,.18,1),height 760ms cubic-bezier(.22,.72,.18,1)"
+    });
+    copy.querySelectorAll("*").forEach(node => {
+      node.style.setProperty("visibility","visible","important");
+      node.style.setProperty("opacity","1","important");
+      node.style.setProperty("filter","none","important");
+      node.style.setProperty("box-shadow","none","important");
+      node.style.setProperty("text-shadow","none","important");
+    });
+    st.agentLayer.appendChild(copy);
 
-    const moveWorker = (worker,x,y) => {
-      const sx=worker.x, sy=worker.y;
-      const distance=Math.hypot(x-sx,y-sy);
-      const duration=clamp(distance/(st.speed*2.2),220,780);
-      worker.el.style.opacity="1";
-      const began=performance.now();
-      return new Promise(resolve=>{
-        const frame=now=>{
-          if(!st.running) return resolve();
-          const p=clamp((now-began)/duration,0,1);
-          const ease=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
-          worker.x=sx+(x-sx)*ease;
-          worker.y=sy+(y-sy)*ease;
-          worker.el.style.transform="translate3d("+worker.x+"px,"+worker.y+"px,0)";
-          if(p<1) requestAnimationFrame(frame); else resolve();
-        };
-        requestAnimationFrame(frame);
-      });
-    };
-
-    const makeCopy = (index) => {
-      const copy=panel.cloneNode(true);
-      copy.removeAttribute("id");
-      copy.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));
-      copy.querySelectorAll("[data-swarm-item]").forEach(node=>node.removeAttribute("data-swarm-item"));
-      copy.querySelectorAll("video,audio,iframe").forEach(node=>{node.pause?.();node.remove();});
-      copy.querySelectorAll("button,a,[tabindex]").forEach(node=>{
-        node.removeAttribute("tabindex"); node.setAttribute("aria-hidden","true");
-      });
-      const scale=1-index*.035;
-      Object.assign(copy.style,{
-        position:"fixed",left:(sourceRect.left+index*5)+"px",top:(sourceRect.top+index*5)+"px",
-        width:sourceRect.width+"px",height:sourceRect.height+"px",maxHeight:"none",
-        margin:"0",boxSizing:"border-box",overflow:"hidden",
-        zIndex:String(2147482620+index),opacity:"0",
-        transform:"scale("+scale+")",transformOrigin:"top left",
-        pointerEvents:"none",
-        transition:"left 620ms cubic-bezier(.2,.8,.2,1),top 620ms cubic-bezier(.2,.8,.2,1),width 620ms cubic-bezier(.2,.8,.2,1),height 620ms cubic-bezier(.2,.8,.2,1),opacity 180ms ease,transform 620ms ease"
-      });
-      st.agentLayer.appendChild(copy);
-      return copy;
-    };
-
-    status(st,"Swarm menyalin komponen dari sumber asli dengan beberapa cursor, lalu mengirim salinannya ke posisi rebuild.");
-    const copies=workers.map((worker,index)=>({worker,copy:makeCopy(index),index}));
-    await Promise.all(copies.map(async ({worker,copy,index})=>{
-      const sx=sourceRect.left+index*5, sy=sourceRect.top+index*5;
-      await moveWorker(worker,sx,sy);
-      if(!st.running) return;
-      copy.style.opacity="1";
-      await wait(index*55);
-      copy.style.left=(rect.left+index*3)+"px";
-      copy.style.top=(rect.top+index*3)+"px";
-      copy.style.width=rect.width+"px";
-      copy.style.height=rect.height+"px";
-      copy.style.transform="scale(1)";
-      await moveWorker(worker,clamp(rect.right,8,innerWidth-8),clamp(rect.bottom,8,innerHeight-8));
-      await wait(650/st.speed);
-      copy.style.opacity="0";
-      await wait(180);
-      copy.remove();
-      if(worker!==primary) worker.el.remove();
-    }));
+    status(st,"Cursor mengambil salinan komponen yang terlihat jelas dari posisi sumber, lalu memindahkannya ke posisi tujuan.");
+    await move(st,agentIndex,sourceRect.left+Math.min(24,sourceRect.width*.18),sourceRect.top+Math.min(20,sourceRect.height*.22));
+    if(!st.running) { copy.remove(); return; }
+    await wait(90/st.speed);
+    const duration=760/st.speed;
+    copy.style.transition="left "+duration+"ms cubic-bezier(.22,.72,.18,1),top "+duration+"ms cubic-bezier(.22,.72,.18,1),width "+duration+"ms cubic-bezier(.22,.72,.18,1),height "+duration+"ms cubic-bezier(.22,.72,.18,1)";
+    copy.style.left=targetRect.left+"px";
+    copy.style.top=targetRect.top+"px";
+    copy.style.width=targetRect.width+"px";
+    copy.style.height=targetRect.height+"px";
+    await move(st,agentIndex,targetRect.left+Math.min(24,targetRect.width*.18),targetRect.top+Math.min(20,targetRect.height*.22));
+    await wait(duration+35);
+    copy.remove();
   }
 
   async function copyDocumentationImage(st, task, agentIndex) {
