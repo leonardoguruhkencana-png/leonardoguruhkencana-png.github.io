@@ -2424,21 +2424,33 @@ html {
 
 
 /* SWARM INITIALIZATION LOADER */
-#swarm-init-loader{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#17140f 0%,#080808 68%);color:#f5f0e5;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s;overflow:hidden}
+#swarm-init-loader{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#211b10 0%,#100e0b 38%,#050505 78%);color:#f5f0e5;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s;overflow:hidden;isolation:isolate}
+#swarm-init-loader::before{content:"";position:absolute;inset:-35%;z-index:0;background:conic-gradient(from 0deg at 50% 50%,transparent 0 18%,#d6b56d12 24%,transparent 32% 55%,#65b8ff0b 62%,transparent 72%);filter:blur(38px);animation:swarmInitAura 13s linear infinite}
+#swarm-init-loader::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#ffffff05 4px,transparent 5px);opacity:.45;mix-blend-mode:screen}
 #swarm-init-loader.active{opacity:1;visibility:visible}
 #swarm-init-loader.swarm-handoff{background:transparent;opacity:1;visibility:visible;pointer-events:none;transition:background .5s ease}
-#swarm-init-loader.swarm-handoff .swarm-init-grid,#swarm-init-loader.swarm-handoff .swarm-init-content{opacity:0;transform:scale(.97);transition:opacity .42s ease,transform .42s ease}
-#swarm-init-loader .swarm-init-grid{position:absolute;inset:0;background-image:linear-gradient(#d6b56d0b 1px,transparent 1px),linear-gradient(90deg,#d6b56d0b 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse,black,transparent 78%)}
-#swarm-init-loader .swarm-init-content{position:relative;z-index:2;width:min(420px,84vw);text-align:center}
-#swarm-init-loader .swarm-init-kicker{font:700 9px Arial;letter-spacing:4px;color:#d6b56d}
-#swarm-init-loader .swarm-init-title{margin:16px 0 9px;font:700 clamp(22px,5vw,34px) Arial;letter-spacing:2px}
-#swarm-init-loader .swarm-init-sub{font:10px/1.7 Arial;letter-spacing:1.5px;color:#aaa}
-#swarm-init-loader .swarm-init-track{height:2px;background:#393124;margin:28px 0 10px;overflow:hidden}
-#swarm-init-loader .swarm-init-track i{display:block;width:0;height:100%;background:#d6b56d;box-shadow:0 0 12px #d6b56d;transition:width .12s linear}
-#swarm-init-loader .swarm-init-percent{font:10px Arial;letter-spacing:2px;color:#d6b56d}
-#swarm-init-loader .swarm-init-cursor{position:absolute;width:17px;height:24px;pointer-events:none;filter:drop-shadow(0 0 5px var(--c));will-change:transform}
+#swarm-init-loader.swarm-handoff .swarm-init-grid,#swarm-init-loader.swarm-handoff .swarm-init-circuit,#swarm-init-loader.swarm-handoff .swarm-init-content{opacity:0;transform:scale(.97);transition:opacity .42s ease,transform .42s ease}
+#swarm-init-loader .swarm-init-grid{position:absolute;inset:0;z-index:1;background-image:linear-gradient(#d6b56d12 1px,transparent 1px),linear-gradient(90deg,#d6b56d12 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse,black,transparent 78%);animation:swarmGridDrift 18s linear infinite}
+#swarm-init-loader .swarm-init-circuit{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 7px #d6b56d99)}
+#swarm-init-loader .swarm-init-circuit path{fill:none;stroke:#d6b56d;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 13;opacity:.58;animation:swarmCircuitFlow 3.8s linear infinite}
+#swarm-init-loader .swarm-init-circuit path:nth-child(2){stroke:#65b8ff;animation-duration:5.2s;animation-direction:reverse;opacity:.48}
+#swarm-init-loader .swarm-init-circuit circle{fill:#f5d995;filter:drop-shadow(0 0 6px #d6b56d);animation:swarmNodePulse 1.8s ease-in-out infinite alternate}
+#swarm-init-loader .swarm-init-content{position:relative;z-index:3;width:min(520px,88vw);text-align:center;padding:32px 24px;border:1px solid #d6b56d30;background:linear-gradient(135deg,#17140fc9,#090909d9);border-radius:3px;box-shadow:0 0 35px #d6b56d18,0 22px 80px #000b,inset 0 0 35px #d6b56d09;backdrop-filter:blur(8px)}
+#swarm-init-loader .swarm-init-kicker{font:700 9px Arial;letter-spacing:4px;color:#e3c47e;text-shadow:0 0 12px #d6b56d99}
+#swarm-init-loader .swarm-init-title{position:relative;margin:18px 0 12px;font:800 clamp(22px,5vw,36px)/1.2 Arial;letter-spacing:2px;color:#fff9e9;text-shadow:0 0 5px #fff6,0 0 14px #d6b56d99,0 4px 22px #d6b56d66,0 8px 35px #000;filter:drop-shadow(0 0 8px #d6b56d55)}
+#swarm-init-loader .swarm-init-title::after{content:"";position:absolute;left:-4%;right:-4%;top:52%;height:1px;background:linear-gradient(90deg,transparent,#65b8ff,#fff3c4,#d6b56d,transparent);box-shadow:0 0 8px #d6b56d,0 0 18px #65b8ff;transform:rotate(-5deg);transform-origin:center;animation:swarmTextScan 2.8s ease-in-out infinite;pointer-events:none}
+#swarm-init-loader .swarm-init-sub{font:10px/1.8 Arial;letter-spacing:1.5px;color:#c2bba9;text-shadow:0 2px 10px #000,0 0 12px #d6b56d44}
+#swarm-init-loader .swarm-init-track{height:2px;background:#393124;margin:28px 0 10px;overflow:hidden;box-shadow:0 0 12px #000,inset 0 0 5px #000}
+#swarm-init-loader .swarm-init-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#65b8ff,#d6b56d,#fff1bd);box-shadow:0 0 12px #d6b56d,0 0 22px #d6b56d;transition:width .12s linear}
+#swarm-init-loader .swarm-init-percent{font:10px Arial;letter-spacing:2px;color:#f0d38f;text-shadow:0 0 12px #d6b56d}
+#swarm-init-loader .swarm-init-cursor{position:absolute;z-index:4;width:17px;height:24px;pointer-events:none;filter:drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 12px var(--c));will-change:transform}
 #swarm-init-loader .swarm-init-cursor svg{width:100%;height:100%}
-@media(max-width:600px){#swarm-init-loader .swarm-init-title{letter-spacing:1px}}
+@keyframes swarmInitAura{to{transform:rotate(360deg)}}
+@keyframes swarmGridDrift{to{background-position:42px 42px}}
+@keyframes swarmCircuitFlow{to{stroke-dashoffset:-80}}
+@keyframes swarmNodePulse{to{opacity:.25;transform:scale(.55)}}
+@keyframes swarmTextScan{0%,100%{opacity:.18;transform:translateX(-5%) rotate(-5deg)}50%{opacity:1;transform:translateX(5%) rotate(-5deg)}}
+@media(max-width:600px){#swarm-init-loader .swarm-init-title{letter-spacing:1px}#swarm-init-loader .swarm-init-content{padding:27px 16px}#swarm-init-loader .swarm-init-circuit{opacity:.65}}
 
 
 /* =========================================
@@ -3684,7 +3696,7 @@ async function playSwarmInitialization() {
   const colors = ["#d6b56d","#65b8ff","#b58aff","#66d6a3","#ff8290","#f2a65a","#8bd3dd","#e6a8d7","#a7d889","#f0d77a","#9da8ff","#ff9f9f"];
   const overlay = document.createElement("div");
   overlay.id = "swarm-init-loader";
-  overlay.innerHTML = '<div class="swarm-init-grid"></div><div class="swarm-init-content"><div class="swarm-init-kicker">LEO / SWARM REBUILD</div><div class="swarm-init-title">INITIALIZING DESIGN SYSTEM</div><div class="swarm-init-sub">COORDINATING AGENTS · PREPARING WORKSPACE · BUILDING BLUEPRINT</div><div class="swarm-init-track"><i></i></div><div class="swarm-init-percent">00%</div></div>';
+  overlay.innerHTML = '<div class="swarm-init-grid"></div><svg class="swarm-init-circuit" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true"><path d="M-40 305 H180 L220 265 H350 L390 345 H610 L650 285 H820 L860 325 H1040"/><path d="M-30 385 H120 L165 420 H300 L345 360 H535 L585 405 H760 L805 350 H1030"/><circle cx="220" cy="265" r="3"/><circle cx="390" cy="345" r="3"/><circle cx="650" cy="285" r="3"/><circle cx="805" cy="350" r="3"/></svg><div class="swarm-init-content"><div class="swarm-init-kicker">LEO / SWARM REBUILD</div><div class="swarm-init-title">INITIALIZING DESIGN SYSTEM</div><div class="swarm-init-sub">COORDINATING AGENTS · PREPARING WORKSPACE · BUILDING BLUEPRINT</div><div class="swarm-init-track"><i></i></div><div class="swarm-init-percent">00%</div></div>';
   document.body.appendChild(overlay);
   const cursors = colors.map((color, i) => {
     const el = document.createElement("div");
