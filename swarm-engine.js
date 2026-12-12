@@ -828,13 +828,13 @@
     const isAboutParagraph = target.matches(".about-content p");
 
     if (isAboutParagraph) {
-      // About paragraph 1 is always typed from scratch. Paragraphs 2 and 3
-      // both copy only paragraph 1, never paragraph 2 or any other text.
+      // About paragraph 1 is typed from scratch. Paragraph 2 copies
+      // paragraph 1; paragraph 3 copies paragraph 2.
       const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
       const paragraphIndex = paragraphs.indexOf(target);
-      if (paragraphIndex <= 0 || !paragraphs[0].classList.contains("swarm-built")) return;
-      source = paragraphs[0];
-      label = "ABOUT PARAGRAPH 1";
+      if (paragraphIndex <= 0 || !paragraphs[paragraphIndex - 1]?.classList.contains("swarm-built")) return;
+      source = paragraphs[paragraphIndex - 1];
+      label = paragraphIndex === 1 ? "ABOUT PARAGRAPH 1" : "ABOUT PARAGRAPH 2";
     } else if (target.closest && target.closest(".about-content")) {
       // Other text in About (name, headings, etc.) gets its own typing cursor.
       // It must not trigger copy/paste from neighboring text.
