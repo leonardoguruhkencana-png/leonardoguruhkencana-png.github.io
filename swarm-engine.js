@@ -177,14 +177,14 @@
     const a = st.agents[index % st.agents.length];
     const sx = a.x, sy = a.y;
     const distance = Math.hypot(x - sx, y - sy);
-    const duration = clamp(distance / (st.speed * 3.6), 75, 420);
+    const duration = clamp(distance / (st.speed * 2.8), 140, 650);
     a.el.style.opacity = "1";
     const start = performance.now();
     return new Promise(resolve => {
       function frame(now) {
         if (!st.running) return resolve();
         const p = clamp((now - start) / duration, 0, 1);
-        const ease = p * p * (3 - 2 * p);
+        const ease = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         a.x = sx + (x - sx) * ease;
         a.y = sy + (y - sy) * ease;
         a.el.style.transform = "translate3d(" + a.x + "px," + a.y + "px,0)";
@@ -279,7 +279,7 @@
     await move(st, agentIndex, x, y);
     if (!st.running) return;
     const box = ghost(st, x, y, w, h, a.color);
-    await wait(65 / st.speed);
+    await wait(75 / st.speed);
     await move(st, agentIndex, clamp(x + w, 5, innerWidth - 5), clamp(y + h, 5, innerHeight - 5));
     box.remove();
 
@@ -373,7 +373,18 @@
         await build(st, task, 0);
         continue;
       }
-      await Promise.all(batch.map((task, i) => build(st, task, i)));
+      // Shared work queue: as soon as an agent finishes a component,
+      // it claims the next unfinished component instead of waiting for
+      // the other agents to finish their assigned items.
+      let nextIndex = 0;
+      const workers = Math.min(st.agentCount, batch.length);
+      await Promise.all(Array.from({length:workers}, async (_, agentIndex) => {
+        while (st.running) {
+          const task = batch[nextIndex++];
+          if (!task) break;
+          await build(st, task, agentIndex);
+        }
+      }));
     }
 
     if (!st.running) return;
