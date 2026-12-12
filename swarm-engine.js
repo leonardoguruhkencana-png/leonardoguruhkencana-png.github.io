@@ -1287,13 +1287,13 @@
         build(st, task, (cardTasks.length + index) % workers)
       ));
 
-      // Phase 3: text cursors run only after all card copies are placed.
-      // Run text jobs sequentially so a text-to-text copy also completes
-      // before another cursor begins typing.
+      // Phase 3: release every available cursor to its own text task.
+      // Independent text components are built concurrently, just like cards
+      // and other components; no global turn-taking between cursors.
       const textTasks = remaining.filter(isTextTask);
-      for (let index = 0; index < textTasks.length && st.running; index++) {
-        await build(st, textTasks[index], (cardTasks.length + componentTasks.length + index) % workers);
-      }
+      await Promise.all(textTasks.map((task, index) =>
+        build(st, task, (cardTasks.length + componentTasks.length + index) % workers)
+      ));
     }
 
     if (!st.running) return;
