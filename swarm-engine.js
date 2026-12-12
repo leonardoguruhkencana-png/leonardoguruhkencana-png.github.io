@@ -35,7 +35,7 @@
       ".leo-swarm-cursor{position:absolute;left:0;top:0;width:20px;height:28px;will-change:transform;filter:none;opacity:0}",
       ".leo-swarm-cursor svg{width:20px;height:28px;display:block}",
       ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.10);box-shadow:none;filter:none;pointer-events:none}",
-      ".leo-swarm-copy-in-motion,.leo-swarm-copy-in-motion *,.leo-swarm-copy-in-motion:before,.leo-swarm-copy-in-motion:after,.leo-swarm-copy-in-motion *:before,.leo-swarm-copy-in-motion *:after{filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important;animation:none!important}",
+      
       ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;box-shadow:none;filter:none;border-radius:0;background:transparent;will-change:left,top,width,height}",
       ".leo-swarm-ghost:after{content:attr(data-size);position:absolute;right:0;top:-19px;padding:3px 5px;background:var(--cursor-color);color:#080808;font:700 9px Arial;white-space:nowrap}",
       ".leo-swarm-typing{position:fixed;z-index:2147482601;white-space:pre-wrap;overflow:hidden;pointer-events:none;padding:1px 3px;background:rgba(8,8,8,.94);border-left:1px solid var(--cursor-color)}",
@@ -559,50 +559,33 @@
   }
 
   async function typeLayer(st, task, x, y, width, height, color, writerIndex) {
-    const text = (task.el.innerText || task.el.textContent || "").trim().replace(/\s+/g, " ");
+    const text = (task.el.innerText || task.el.textContent || "").trim().replace(/\\s+/g, " ");
     if (!text || text.length > 420) return;
     const cs = getComputedStyle(task.el);
     const target = task.el;
     const targetVisibility = target.style.visibility;
     target.style.setProperty("visibility","hidden","important");
 
-    // Cursor 1 writes the finished sentence on a nearby work surface.
+    // Satu cursor mengetik langsung pada posisi final komponen.
     const typing = document.createElement("div");
     typing.className = "leo-swarm-typing";
     typing.style.setProperty("--cursor-color", color);
-    const stageLeft = clamp(x, 8, Math.max(8, innerWidth - Math.min(width, innerWidth-16)-8));
-    const stageTop = clamp(y + Math.min(Math.max(height,28),46), 8, Math.max(8, innerHeight-32));
     Object.assign(typing.style, {
-      left:stageLeft+"px", top:stageTop+"px", width:Math.max(50, Math.min(width, innerWidth-stageLeft-8))+"px",
+      left:x+"px", top:y+"px", width:Math.max(50,width)+"px",
       maxHeight:Math.max(24,height)+"px", color:cs.color, font:cs.font,
       lineHeight:cs.lineHeight, letterSpacing:cs.letterSpacing,
       background:"transparent", borderLeft:"none", padding:"0",
       textShadow:"none", filter:"none", boxShadow:"none", opacity:"1"
     });
     st.agentLayer.appendChild(typing);
+    await move(st, writerIndex, x, y);
     const stride = Math.max(1, Math.ceil(text.length / 48));
     for (let i = stride; i <= text.length && st.running; i += stride) {
       typing.textContent = text.slice(0, i);
-      await wait(6 / st.speed);
+      await wait(8 / st.speed);
     }
     typing.textContent = text;
-    await wait(35 / st.speed);
-    if (!st.running) { typing.remove(); target.style.visibility=targetVisibility; return; }
-
-    // Cursor 2 takes the completed sentence and moves it into its final slot.
-    const moverIndex = (writerIndex + 1) % st.agents.length;
-    const mover = st.agents[moverIndex];
-    status(st,"Cursor "+(writerIndex+1)+" selesai menulis. Cursor "+(moverIndex+1)+" mengambil kalimat dan memindahkannya ke posisi akhir.");
-    await move(st,moverIndex,stageLeft+Math.min(20,width*.15),stageTop+8);
-    if (!st.running) { typing.remove(); target.style.visibility=targetVisibility; return; }
-    const duration=560/st.speed;
-    typing.style.transition="left "+duration+"ms cubic-bezier(.22,.72,.18,1),top "+duration+"ms cubic-bezier(.22,.72,.18,1)";
-    typing.style.left=x+"px";
-    typing.style.top=y+"px";
-    await Promise.all([
-      move(st,moverIndex,x+Math.min(20,width*.15),y+8),
-      wait(duration+25)
-    ]);
+    await wait(45 / st.speed);
     typing.remove();
     target.style.visibility=targetVisibility;
   }
@@ -651,131 +634,37 @@
     await wait(160);
     copy.remove();
   }
-  async function animateComponentPaste(st, panel, agentIndex) {
-    const source = st.sourceFor && st.sourceFor.get(panel);
-    if (!source) return;
-    const targetRect = panel.getBoundingClientRect();
-    const sourceRect = source.getBoundingClientRect();
-    if (targetRect.width < 4 || targetRect.height < 4 || sourceRect.width < 4 || sourceRect.height < 4) return;
-
-    // Copy only this exact source node. Nested swarm tasks are deliberately
-    // excluded so their own cursors can copy/build them later, one by one.
-    const copy = source.cloneNode(true);
-    copy.removeAttribute("id");
-    copy.removeAttribute("data-swarm-root");
-    copy.removeAttribute("data-swarm-item");
-    copy.removeAttribute("data-leo-swarm-hidden");
-    copy.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
-
-    // Preserve the source's real rendered appearance while removing every
-    // blur, filter, shadow and fade from the moving copy.
-    const sourceNodes = [source, ...source.querySelectorAll("*")];
-    const copyNodes = [copy, ...copy.querySelectorAll("*")];
-    sourceNodes.forEach((node, i) => {
-      const target = copyNodes[i];
-      if (!target) return;
-      const cs = getComputedStyle(node);
-      for (let k = 0; k < cs.length; k++) {
-        const prop = cs[k];
-        if (prop === "filter" || prop === "backdrop-filter" || prop === "box-shadow" ||
-            prop === "text-shadow" || prop === "opacity" || prop === "transition" ||
-            prop === "animation" || prop === "will-change") continue;
-        target.style.setProperty(prop, cs.getPropertyValue(prop));
-      }
-      target.style.setProperty("visibility", "visible", "important");
-      target.style.setProperty("filter", "none", "important");
-      target.style.setProperty("backdrop-filter", "none", "important");
-      target.style.setProperty("box-shadow", "none", "important");
-      target.style.setProperty("text-shadow", "none", "important");
-      target.style.setProperty("opacity", "1", "important");
-      target.style.setProperty("transition", "none", "important");
-      target.style.setProperty("animation", "none", "important");
-    });
-    // Remove non-visual/media nodes only after source/clone style pairing.
-    copy.querySelectorAll("video,audio,iframe,script,style,[data-swarm-item]").forEach(node => node.remove());
-    copy.classList.add("leo-swarm-copy-in-motion");
-    // Keep the parent shell only; nested items are queued for their own cursor passes.
-
-    Object.assign(copy.style, {
-      position:"fixed", left:sourceRect.left+"px", top:sourceRect.top+"px",
-      width:sourceRect.width+"px", height:sourceRect.height+"px",
-      minWidth:"0", maxWidth:"none", minHeight:"0", maxHeight:"none",
-      margin:"0", boxSizing:"border-box", overflow:"hidden",
-      zIndex:"2147482620", visibility:"visible", opacity:"1",
-      filter:"none", backdropFilter:"none", boxShadow:"none", textShadow:"none",
-      transform:"none", pointerEvents:"none", transition:"none"
-    });
-    st.agentLayer.appendChild(copy);
-
-    status(st,"Cursor "+(agentIndex+1)+" selesai menyusun komponen. Cursor "+(((agentIndex+1)%st.agents.length)+1)+" mengambil hasilnya dan memindahkannya ke posisi akhir.");
-    const grabX = sourceRect.left + Math.min(18, sourceRect.width * .15);
-    const grabY = sourceRect.top + Math.min(16, sourceRect.height * .2);
-    await move(st, (agentIndex + 1) % st.agents.length, grabX, grabY);
-    if (!st.running) { copy.remove(); return; }
-    await wait(100 / st.speed);
-
-    const duration = 680 / st.speed;
-    copy.style.transition = "left "+duration+"ms cubic-bezier(.22,.72,.18,1),top "+duration+"ms cubic-bezier(.22,.72,.18,1),width "+duration+"ms cubic-bezier(.22,.72,.18,1),height "+duration+"ms cubic-bezier(.22,.72,.18,1)";
-    copy.style.left = targetRect.left+"px";
-    copy.style.top = targetRect.top+"px";
-    copy.style.width = targetRect.width+"px";
-    copy.style.height = targetRect.height+"px";
-    await Promise.all([
-      move(st, (agentIndex + 1) % st.agents.length, targetRect.left + Math.min(18,targetRect.width*.15), targetRect.top + Math.min(16,targetRect.height*.2)),
-      wait(duration + 30)
-    ]);
-    copy.remove();
+  async function revealComponentDirectly(st, el, agentIndex, rect) {
+    const agent = st.agents[agentIndex];
+    if (!agent || !el) return;
+    // Komponen asli yang sudah ada di layout akan dibuka langsung,
+    // tanpa clone, ghost-copy, atau animasi pemindahan.
+    el.style.setProperty("visibility","visible","important");
+    el.style.setProperty("clip-path","inset(0 100% 0 0)","important");
+    el.style.setProperty("transition","clip-path "+(520/st.speed)+"ms cubic-bezier(.2,.8,.2,1)","important");
+    await move(st, agentIndex, rect.left, rect.top);
+    if (!st.running) return;
+    await wait(35/st.speed);
+    el.style.setProperty("clip-path","inset(0 0 0 0)","important");
+    await move(st, agentIndex, rect.right, rect.bottom);
+    await wait(540/st.speed);
+    el.style.removeProperty("clip-path");
+    el.style.removeProperty("transition");
   }
 
-  async function copyDocumentationImage(st, task, agentIndex) {
-    const img = task.el;
-    const src = img.currentSrc || img.src || img.getAttribute("src");
-    if (!src) return false;
-
-    const source = st.sourceFor && st.sourceFor.get(img);
-    const sourceRect = source ? source.getBoundingClientRect() : img.getBoundingClientRect();
-    const targetRect = img.getBoundingClientRect();
-    if (sourceRect.width < 3 || sourceRect.height < 3 || targetRect.width < 3 || targetRect.height < 3) return false;
-
-    const copy = document.createElement("img");
-    copy.className = "leo-swarm-image-copy";
-    copy.alt = img.alt || "Project documentation image";
-    copy.src = source ? (source.currentSrc || source.src || src) : src;
-    Object.assign(copy.style, {
-      left:sourceRect.left+"px", top:sourceRect.top+"px",
-      width:sourceRect.width+"px", height:sourceRect.height+"px",
-      opacity:"1", transition:"none", objectFit:getComputedStyle(img).objectFit,
-      border:"1px solid #d6b56d", boxShadow:"none", filter:"none"
-    });
-    st.agentLayer.appendChild(copy);
-
-    status(st,"Cursor "+(agentIndex+1)+" menyiapkan foto. Cursor "+(((agentIndex+1)%st.agents.length)+1)+" memindahkan foto ke kotak tujuan.");
-    await move(st, (agentIndex + 1) % st.agents.length,
-      sourceRect.left + Math.min(18,sourceRect.width*.15),
-      sourceRect.top + Math.min(16,sourceRect.height*.2));
-    try {
-      if (copy.decode) await copy.decode();
-      else if (!copy.complete) await new Promise(resolve => {
-        copy.onload = resolve; copy.onerror = resolve;
-      });
-    } catch (_) {}
-
-    if (!st.running) { copy.remove(); return false; }
-    const duration = 620 / st.speed;
-    copy.style.transition = "left "+duration+"ms cubic-bezier(.22,.72,.18,1),top "+duration+"ms cubic-bezier(.22,.72,.18,1),width "+duration+"ms cubic-bezier(.22,.72,.18,1),height "+duration+"ms cubic-bezier(.22,.72,.18,1)";
-    copy.style.left = targetRect.left+"px";
-    copy.style.top = targetRect.top+"px";
-    copy.style.width = targetRect.width+"px";
-    copy.style.height = targetRect.height+"px";
-    await Promise.all([
-      move(st, (agentIndex + 1) % st.agents.length,
-        targetRect.left + Math.min(18,targetRect.width*.15),
-        targetRect.top + Math.min(16,targetRect.height*.2)),
-      wait(duration + 30)
-    ]);
-    img.classList.add("swarm-built");
-    copy.remove();
-    return true;
+  async function revealImageDirectly(st, img, agentIndex, rect) {
+    const agent = st.agents[agentIndex];
+    if (!agent || !img) return;
+    img.style.setProperty("visibility","visible","important");
+    img.style.setProperty("clip-path","inset(0 100% 0 0)","important");
+    img.style.setProperty("transition","clip-path "+(620/st.speed)+"ms cubic-bezier(.2,.8,.2,1)","important");
+    await move(st, agentIndex, rect.left, rect.top);
+    if (!st.running) return;
+    img.style.setProperty("clip-path","inset(0 0 0 0)","important");
+    await move(st, agentIndex, rect.right, rect.bottom);
+    await wait(640/st.speed);
+    img.style.removeProperty("clip-path");
+    img.style.removeProperty("transition");
   }
 
   async function animateDocumentationTeam(st, panel, leaderIndex) {
@@ -859,7 +748,6 @@
 
   async function build(st, task, agentIndex) {
     if (!st.running || !st.agents.length) return;
-
     const el = task.el;
     const rect = el.getBoundingClientRect();
     if (rect.width < 3 || rect.height < 3) {
@@ -867,85 +755,47 @@
       st.done++;
       return;
     }
+    const agent = st.agents[agentIndex];
+    agent.el.style.transition = "none";
+    agent.el.style.opacity = "1";
 
-    const a = st.agents[agentIndex];
-    const moverIndex = (agentIndex + 1) % st.agents.length;
-    const mover = st.agents[moverIndex];
-
-    // Cursor pembuat mendirect komponen dengan membuka garis dari sudut
-    // kiri-atas ke kanan-bawah. Isi komponen belum digabung pada tahap ini.
+    // Cursor ini bekerja sendiri: buka garis komponen, lalu bangun
+    // elemen asli pada posisi akhirnya. Tidak ada proses copy/pindah.
     const x = clamp(rect.left, 8, Math.max(8, innerWidth - 8));
     const y = clamp(rect.top, 8, Math.max(8, innerHeight - 8));
     const right = clamp(rect.right, 8, Math.max(8, innerWidth - 8));
     const bottom = clamp(rect.bottom, 8, Math.max(8, innerHeight - 8));
-    const frameLeft = Math.min(x, right);
-    const frameTop = Math.min(y, bottom);
-    const w = Math.max(3, Math.abs(right - x));
-    const h = Math.max(3, Math.abs(bottom - y));
-
-    a.el.style.transition = "none";
-    a.el.style.opacity = "1";
+    const box = ghost(st, Math.min(x,right), Math.min(y,bottom),
+      Math.max(3,Math.abs(right-x)), Math.max(3,Math.abs(bottom-y)), agent.color);
     await move(st, agentIndex, x, y);
     if (!st.running) return;
-    const box = ghost(st, frameLeft, frameTop, w, h, a.color);
     await move(st, agentIndex, right, bottom);
-    await wait(80 / st.speed);
+    await wait(65/st.speed);
     box.remove();
     if (!st.running) return;
 
-    // Foto punya alur sendiri: cursor pasangan membawa file gambar asli
-    // ke slot foto, bukan menyalin seluruh kartu sebagai satu kesatuan.
     if (el.matches && el.matches("img")) {
-      const copied = await copyDocumentationImage(st, task, agentIndex);
-      if (copied) {
-        const target = el.getBoundingClientRect();
-        const px = clamp(target.left + target.width * .52, 4, innerWidth - 4);
-        const py = clamp(target.top + target.height * .52, 4, innerHeight - 4);
-        mover.el.style.opacity = "1";
-        status(st, "Cursor " + (moverIndex + 1) + " mengarahkan foto asli ke slot gambar.");
-        await move(st, moverIndex, px, py);
-        if (!st.running) return;
-        mover.el.style.transition = "transform 120ms ease";
-        mover.el.style.transform = "translate3d(" + mover.x + "px," + mover.y + "px,0) scale(.78)";
-        await wait(130 / st.speed);
-        mover.el.style.transform = "translate3d(" + mover.x + "px," + mover.y + "px,0) scale(1)";
-        el.classList.add("swarm-built");
-        st.done++;
-        const bar = st.hud.querySelector(".swarm-bar i");
-        if (bar) bar.style.width = (st.done / st.total * 100) + "%";
-        status(st, "Foto selesai ditempatkan pada slot gambarnya.");
-        if (el.matches(".hero-photo") && !st.themeTutorialDone) {
-          st.themeTutorialDone = true;
-          await demonstrateThemeSwitch(st, agentIndex);
-        }
-        if (st.sound) beep(st);
-        await wait(150);
-        return;
+      await revealImageDirectly(st, el, agentIndex, rect);
+      if (el.matches(".hero-photo") && !st.themeTutorialDone) {
+        st.themeTutorialDone = true;
+        await demonstrateThemeSwitch(st, agentIndex);
       }
     } else {
-      // Komponen non-foto disalin utuh oleh cursor pertama, lalu dipindahkan
-      // cursor kedua. Detail bertanda data-swarm-item tetap menjadi tugas
-      // terpisah sehingga teks, label, dan elemen dalam kartu tidak menyatu.
-      status(st, "Cursor " + (agentIndex + 1) + " menyalin komponen. Cursor " + (moverIndex + 1) + " memindahkan hasilnya.");
-      await animateComponentPaste(st, el, agentIndex);
-      if (!st.running) return;
-    }
-
-    // Setiap elemen teks dikerjakan lagi sebagai tugas mandiri: cursor
-    // mengetik isinya, lalu cursor pasangan memindahkan teks ke slot akhir.
-    const isText = el.matches &&
-      el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
-    if (isText) {
-      await typeLayer(st, task, rect.left, rect.top, rect.width, rect.height, a.color, agentIndex);
+      await revealComponentDirectly(st, el, agentIndex, rect);
+      const isText = el.matches &&
+        el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
+      if (isText) {
+        await typeLayer(st, task, rect.left, rect.top, rect.width, rect.height, agent.color, agentIndex);
+      }
     }
 
     el.classList.add("swarm-built");
     st.done++;
-    const bar = st.hud.querySelector(".swarm-bar i");
+    const bar = st.hud && st.hud.querySelector(".swarm-bar i");
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
-    status(st, "Cursor " + (agentIndex + 1) + " menyelesaikan komponen terpisah · " + Math.round(st.done / st.total * 100) + "%");
+    status(st, "Cursor " + (agentIndex+1) + " membangun komponen ini secara mandiri · " + Math.round(st.done/st.total*100) + "%");
     if (st.sound) beep(st);
-    await wait(150);
+    await wait(120/st.speed);
   }
 
   function beep(st) {
@@ -1009,7 +859,7 @@
       const batch = [];
       // Keep several rounds of work in the shared queue so fast agents can
       // claim another component immediately instead of stopping after one item.
-      const queueCapacity = Math.max(1, Math.floor(st.agents.length / 2));
+      const queueCapacity = Math.max(1, st.agents.length);
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
         if (task.el.classList.contains("swarm-built")) { pending.splice(i, 1); continue; }
@@ -1093,7 +943,7 @@
       const workers = Math.min(batch.length, Math.floor(st.agents.length / 2));
       st.agents.forEach((agent, index) => {
         agent.el.style.transition = "opacity .18s ease";
-        agent.el.style.opacity = index < workers * 2 ? "1" : "0";
+        agent.el.style.opacity = index < workers ? "1" : "0";
       });
       // Each task owns a non-overlapping pair: builder at 2n, mover at 2n+1.
       // Both cursors are hidden after that task and reused in the next round.
