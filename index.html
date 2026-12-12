@@ -3478,15 +3478,8 @@ console.log("Leonardo Guruh Kencana Portfolio Ready.");
     if (photo) switchTheme(photo);
   });
 
-  document.addEventListener("keydown", event => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    const photo = event.target.closest?.(".hero-photo, .about-photo");
-    if (!photo) return;
-    event.preventDefault();
-    switchTheme(photo);
-  });
 })();
 </script>
 
-</body
+</body>
 </html>
