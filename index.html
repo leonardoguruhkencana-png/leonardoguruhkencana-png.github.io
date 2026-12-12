@@ -3079,8 +3079,10 @@ async function startMultiCursorBuild() {
     Object.assign(cursor.style, {
       position: "fixed", left: "0", top: "0", zIndex: String(1000000 + index),
       pointerEvents: "none", opacity: "0",
-      transform: "translate(-2px,-2px)",
-      transition: "left .42s cubic-bezier(.2,.8,.2,1), top .42s cubic-bezier(.2,.8,.2,1), opacity .25s",
+      transform: "translate3d(-40px,-40px,0) scale(.72)",
+      transformOrigin: "top left",
+      willChange: "transform, opacity",
+      transition: "transform .78s cubic-bezier(.22,1,.36,1), opacity .48s ease",
       width: "25px", height: "33px", filter: "drop-shadow(0 1px 2px rgba(0,0,0,.9))"
     });
     cursor.innerHTML = pointerSvg;
@@ -3096,7 +3098,7 @@ async function startMultiCursorBuild() {
       border: "1px solid rgba(214,181,109,.82)",
       boxShadow: "0 0 16px rgba(214,181,109,.2)",
       borderRadius: "4px", opacity: "0",
-      transition: "left .35s ease, top .35s ease, width .35s ease, height .35s ease, opacity .2s"
+      transition: "left .68s cubic-bezier(.22,1,.36,1), top .68s cubic-bezier(.22,1,.36,1), width .68s ease, height .68s ease, opacity .38s ease"
     });
     document.body.appendChild(frame);
     return frame;
@@ -3116,8 +3118,7 @@ async function startMultiCursorBuild() {
     const offset = spread[(index + step) % spread.length];
     const x = Math.max(2, Math.min(window.innerWidth - 28, rect.left + rect.width * offset[0]));
     const y = Math.max(2, Math.min(window.innerHeight - 36, rect.top + rect.height * offset[1]));
-    cursor.style.left = x + "px";
-    cursor.style.top = y + "px";
+    cursor.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(1)";
     cursor.style.opacity = "1";
 
     frame.style.left = Math.max(0, rect.left - 3) + "px";
@@ -3140,9 +3141,14 @@ async function startMultiCursorBuild() {
 
     const targets = found.length ? found : [section];
     const selected = targets.slice(0, 3);
+
+    /* Stagger each agent slightly so the swarm enters as a coordinated wave. */
+    await pause((index % 10) * 42);
+
     for (let step = 0; step < selected.length; step++) {
       moveCursor(index, selected[step], step);
-      await pause(260 + (index % 5) * 35);
+      /* Let each eased movement finish before the next destination is assigned. */
+      await pause(790 + (index % 4) * 35);
     }
     cursors[index].style.opacity = "0";
     highlights[index].style.opacity = "0";
@@ -3176,7 +3182,7 @@ async function startMultiCursorBuild() {
 
     /* Keep the original automatic section-to-section presentation scroll. */
     section.scrollIntoView({ behavior: "smooth", block: "center" });
-    await pause(620);
+    await pause(900);
     section.classList.add("build-visible", "build-highlight");
 
     /* Many independent cursors work at once, each following its own task list. */
