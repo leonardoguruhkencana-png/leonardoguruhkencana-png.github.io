@@ -37,6 +37,8 @@
       ".leo-swarm-cursor svg{width:20px;height:28px;display:block}",
       ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.18);box-shadow:0 0 0 1px #fff1,0 8px 30px #0008;pointer-events:none}",
       ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;box-shadow:0 0 22px #d6b56d88,0 12px 32px #000b;border-radius:5px;background:#111;will-change:left,top,width,height,opacity}",
+      ".leo-swarm-drag-copy{display:block!important;visibility:visible!important;opacity:.5!important;filter:none!important;will-change:left,top,width,height,opacity;pointer-events:none!important;}",
+      ".leo-swarm-drag-copy *{visibility:visible!important;opacity:1!important;}",
       ".leo-swarm-ghost:after{content:attr(data-size);position:absolute;right:0;top:-19px;padding:3px 5px;background:var(--cursor-color);color:#080808;font:700 9px Arial;white-space:nowrap}",
       ".leo-swarm-typing{position:fixed;z-index:2147482601;white-space:pre-wrap;overflow:hidden;pointer-events:none;padding:1px 3px;background:rgba(8,8,8,.94);border-left:1px solid var(--cursor-color)}",
       ".leo-swarm-typing:after{content:'';display:inline-block;height:1em;border-left:1px solid var(--cursor-color);animation:leo-swarm-blink .7s steps(2) infinite;vertical-align:-2px}",
@@ -820,37 +822,40 @@
     const sourceY = from.top;
     const targetX = to.left;
     const targetY = to.top;
-    const copy = isAboutParagraph ? source.cloneNode(true) : document.createElement("div");
-    copy.className = isAboutParagraph ? "leo-swarm-about-copy" : "leo-swarm-ghost";
+    // A drag-and-drop copy is a translucent clone of the real source object.
+    // Keep its contents visible at ~50% opacity and give the whole object a
+    // fine outline, just like a file being dragged in a desktop interface.
+    const copy = source.cloneNode(true);
+    copy.className = "leo-swarm-drag-copy";
     copy.style.setProperty("--cursor-color", agent.color);
-
-    if (isAboutParagraph) {
-      // Carry the complete previous paragraph as a visible text layer.
-      // It travels from paragraph 1 to 2, then 2 to 3, before the
-      // destination paragraph is typed in its own original position.
-      const computed = getComputedStyle(source);
-      Object.assign(copy.style, {
-        position:"fixed", left:sourceX+"px", top:sourceY+"px",
-        width:from.width+"px", height:from.height+"px",
-        margin:"0", padding:computed.padding, boxSizing:"border-box",
-        color:computed.color, font:computed.font, lineHeight:computed.lineHeight,
-        letterSpacing:computed.letterSpacing, textAlign:computed.textAlign,
-        whiteSpace:"pre-wrap", overflow:"hidden", zIndex:"2147482620",
-        opacity:"0.96", pointerEvents:"none",
-        textShadow:"0 0 12px "+agent.color+"66",
-        transition:"left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms ease,height "+(560/st.speed)+"ms ease,opacity .2s ease"
-      });
-      copy.querySelectorAll("[data-swarm-item]").forEach(node => node.removeAttribute("data-swarm-item"));
-      copy.setAttribute("aria-hidden","true");
-    } else {
-      Object.assign(copy.style, {
-        left:sourceX+"px", top:sourceY+"px",
-        width:from.width+"px", height:from.height+"px",
-        opacity:"0.88", borderStyle:"dashed",
-        transition:"left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms ease,height "+(560/st.speed)+"ms ease,opacity .24s ease"
-      });
-      copy.dataset.size = label + " · COPY LAYOUT";
-    }
+    copy.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+    copy.removeAttribute("id");
+    copy.querySelectorAll("[data-swarm-item]").forEach(node => node.removeAttribute("data-swarm-item"));
+    copy.querySelectorAll("video,audio,iframe").forEach(node => {
+      if (node.pause) node.pause();
+      node.remove();
+    });
+    copy.querySelectorAll("button,a,[tabindex]").forEach(node => {
+      node.removeAttribute("tabindex");
+      node.setAttribute("aria-hidden","true");
+    });
+    const computed = getComputedStyle(source);
+    Object.assign(copy.style, {
+      position:"fixed", left:sourceX+"px", top:sourceY+"px",
+      width:from.width+"px", height:from.height+"px",
+      minWidth:"0", maxWidth:"none", minHeight:"0", maxHeight:"none",
+      margin:"0", boxSizing:"border-box", overflow:"hidden",
+      padding:computed.padding, color:computed.color,
+      font:computed.font, lineHeight:computed.lineHeight,
+      letterSpacing:computed.letterSpacing, textAlign:computed.textAlign,
+      zIndex:"2147482620", opacity:"0.5", pointerEvents:"none",
+      outline:"1px solid "+agent.color,
+      outlineOffset:"2px", borderRadius:computed.borderRadius,
+      boxShadow:"0 0 7px "+agent.color+"44",
+      transform:"none", transformOrigin:"top left",
+      transition:"left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms ease,height "+(560/st.speed)+"ms ease,opacity .2s ease"
+    });
+    copy.setAttribute("aria-hidden","true");
     st.agentLayer.appendChild(copy);
 
     status(st, isAboutParagraph
