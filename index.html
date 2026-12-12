@@ -3020,153 +3020,176 @@ async function enterWebsite() {
 
 /* 9. LEO AI SWARM — BUILD THE REAL PORTFOLIO PAGE */
 async function startMultiCursorBuild() {
-  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const delay = ms => pause(reducedMotion ? Math.min(35, ms) : ms);
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pause = ms => wait(reduced ? Math.min(ms, 60) : ms);
   document.body.classList.add("portfolio-building");
 
-  const loading = document.createElement("div");
-  loading.id = "leo-build-loading";
-  loading.innerHTML = '<div class="leo-load-orbit"></div><div class="leo-load-content"><div class="leo-load-kicker">LEO PORTFOLIO SYSTEM</div><div class="leo-load-title">INITIALIZING DESIGN SWARM</div><div class="leo-load-track"><span></span></div><div class="leo-load-status">Connecting creative agents...</div><div class="leo-load-percent">0%</div></div>';
-  document.body.appendChild(loading);
-  const bar = loading.querySelector(".leo-load-track span");
-  const percent = loading.querySelector(".leo-load-percent");
-  const status = loading.querySelector(".leo-load-status");
-  for (const step of [["Connecting to portfolio system...",22],["Preparing the live page structure...",48],["Assigning tasks to design agents...",76],["Launching collaborative cursors...",100]]) {
-    status.textContent = step[0];
-    bar.style.width = step[1] + "%";
-    percent.textContent = step[1] + "%";
-    await delay(480);
+  const loader = document.createElement("div");
+  loader.id = "leo-build-loading";
+  loader.innerHTML = '<div class="leo-load-orbit"></div><div class="leo-load-content"><div class="leo-load-kicker">LEO PORTFOLIO SYSTEM</div><div class="leo-load-title">INITIALIZING DESIGN SWARM</div><div class="leo-load-track"><span></span></div><div class="leo-load-status">Connecting creative agents...</div><div class="leo-load-percent">0%</div></div>';
+  document.body.appendChild(loader);
+  const loadBar = loader.querySelector(".leo-load-track span");
+  const loadStatus = loader.querySelector(".leo-load-status");
+  const loadPercent = loader.querySelector(".leo-load-percent");
+  for (const [label, value] of [
+    ["Scanning portfolio structure...", 18],
+    ["Mapping content and components...", 42],
+    ["Assigning tasks to five design agents...", 68],
+    ["Synchronizing collaborative cursors...", 100]
+  ]) {
+    loadStatus.textContent = label;
+    loadBar.style.width = value + "%";
+    loadPercent.textContent = value + "%";
+    await pause(430);
   }
-  loading.classList.add("leo-load-exit");
-  await delay(550);
-  loading.remove();
+  loader.classList.add("leo-load-exit");
+  await pause(520);
+  loader.remove();
 
   const style = document.createElement("style");
   style.id = "leo-swarm-live-style";
   style.textContent = `
     body.portfolio-building header,body.portfolio-building section,body.portfolio-building footer{visibility:hidden}
-    body.portfolio-building .swarm-reveal{visibility:visible!important;opacity:1!important;transform:none!important;filter:none!important;animation:leoSwarmReveal .58s cubic-bezier(.2,.75,.2,1) both}
-    @keyframes leoSwarmReveal{from{opacity:0;transform:translateY(13px) scale(.992);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-    #leo-swarm-hud{position:fixed;z-index:1000005;top:18px;left:18px;max-width:min(340px,calc(100vw - 36px));padding:11px 14px;border:1px solid rgba(214,181,109,.4);border-radius:7px;background:rgba(8,8,8,.88);color:#f5f0e5;font:10px/1.6 Arial,sans-serif;letter-spacing:1.2px;box-shadow:0 8px 28px #0008;pointer-events:none;backdrop-filter:blur(10px)}
+    body.portfolio-building header *,body.portfolio-building section *,body.portfolio-building footer *{visibility:hidden}
+    body.portfolio-building .swarm-reveal{visibility:visible!important;opacity:1!important;filter:none!important}
+    .swarm-reveal.swarm-sweep{clip-path:inset(0 0 0 0)!important}
+    #leo-swarm-hud{position:fixed;z-index:1000005;top:16px;left:16px;max-width:min(330px,calc(100vw - 32px));padding:11px 14px;border:1px solid #d6b56d70;border-radius:7px;background:rgba(8,8,8,.9);color:#f5f0e5;font:10px/1.6 Arial,sans-serif;letter-spacing:1px;box-shadow:0 8px 28px #0009;pointer-events:none;backdrop-filter:blur(12px)}
     #leo-swarm-hud strong{display:block;color:#d6b56d;font-size:9px;margin-bottom:3px}
-    .leo-swarm-cursor{position:fixed;z-index:1000004;left:0;top:0;width:20px;height:28px;pointer-events:none;opacity:0;transform:translate3d(-50px,-50px,0);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .25s;filter:drop-shadow(0 2px 4px #000)}
+    #leo-swarm-hud span{color:#c9c1b2}
+    .leo-swarm-cursor{position:fixed;z-index:1000004;left:0;top:0;width:20px;height:28px;pointer-events:none;opacity:0;transform:translate3d(-60px,-60px,0);transition:transform .62s cubic-bezier(.2,.8,.2,1),opacity .2s;filter:drop-shadow(0 2px 5px #000)}
     .leo-swarm-cursor svg{width:20px;height:28px;display:block}
-    .leo-swarm-cursor span{position:absolute;left:16px;top:17px;padding:4px 7px;border-radius:4px;color:#080808;background:var(--agent-color);font:700 8px Arial,sans-serif;white-space:nowrap;letter-spacing:.5px}
-    .leo-swarm-select{position:fixed;z-index:1000003;border:1px solid var(--agent-color);background:color-mix(in srgb,var(--agent-color) 9%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--agent-color) 28%,transparent);pointer-events:none;opacity:0;transition:opacity .2s}
+    .leo-swarm-cursor span{position:absolute;left:17px;top:17px;padding:4px 7px;border-radius:3px;color:#080808;background:var(--agent-color);font:700 8px Arial,sans-serif;white-space:nowrap;letter-spacing:.5px}
+    .leo-swarm-select{position:fixed;z-index:1000003;border:1px solid var(--agent-color);background:rgba(214,181,109,.07);box-shadow:0 0 18px rgba(214,181,109,.16);pointer-events:none;opacity:0;transition:opacity .18s}
     .leo-swarm-select.active{opacity:1}
-    .leo-swarm-ghost{position:fixed;z-index:1000006;min-width:112px;max-width:190px;padding:10px 12px;border:1px solid var(--agent-color);border-radius:6px;background:#17140f;color:#f0d99c;font:9px Arial,sans-serif;letter-spacing:1px;box-shadow:0 10px 28px #0009;pointer-events:none;transition:left .72s cubic-bezier(.2,.8,.2,1),top .72s cubic-bezier(.2,.8,.2,1)}
-    #leo-build-loading{position:fixed;inset:0;z-index:1000002;background:radial-gradient(ellipse at center,#211a10,#080808 72%);display:grid;place-items:center;color:#f5f0e5;opacity:1;transition:opacity .55s}
+    .leo-swarm-ghost{position:fixed;z-index:1000006;min-width:112px;max-width:190px;padding:10px 12px;border:1px solid var(--agent-color);border-radius:5px;background:#17140f;color:#f0d99c;font:9px Arial,sans-serif;letter-spacing:1px;box-shadow:0 10px 28px #0009;pointer-events:none;transition:left .7s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1)}
+    #leo-build-loading{position:fixed;inset:0;z-index:1000002;background:radial-gradient(ellipse at center,#211a10,#080808 72%);display:grid;place-items:center;color:#f5f0e5;opacity:1;transition:opacity .5s}
     #leo-build-loading.leo-load-exit{opacity:0}
     .leo-load-content{position:relative;z-index:2;width:min(520px,82vw);text-align:center}
     .leo-load-kicker{color:#d6b56d;font-size:10px;letter-spacing:4px;margin-bottom:24px}
     .leo-load-title{font-size:clamp(17px,3vw,26px);letter-spacing:2px;margin-bottom:25px}
     .leo-load-track{height:3px;background:#29251e;border-radius:8px;overflow:hidden}
-    .leo-load-track span{display:block;width:0;height:100%;background:#d6b56d;box-shadow:0 0 15px #d6b56d;transition:width .45s}
+    .leo-load-track span{display:block;width:0;height:100%;background:#d6b56d;box-shadow:0 0 15px #d6b56d;transition:width .4s}
     .leo-load-status{color:#aaa;font-size:11px;margin-top:17px}
     .leo-load-percent{color:#d6b56d;font-size:10px;margin-top:9px}
     .leo-load-orbit{position:absolute;width:min(65vw,480px);aspect-ratio:1;border:1px solid #d6b56d20;border-radius:50%;animation:leoOrbit 5s ease-in-out infinite}
     .leo-load-orbit:after{content:"";position:absolute;inset:13%;border:1px dashed #d6b56d26;border-radius:50%}
     @keyframes leoOrbit{50%{transform:scale(1.08) rotate(22deg);opacity:.45}}
-    @media(max-width:600px){#leo-swarm-hud{top:10px;left:10px;font-size:8px;padding:8px 10px}.leo-swarm-cursor span{font-size:7px;left:13px}}
+    @media(max-width:600px){#leo-swarm-hud{top:9px;left:9px;font-size:8px;padding:8px 10px}.leo-swarm-cursor span{font-size:7px;left:13px}}
     @media(prefers-reduced-motion:reduce){#leo-build-loading *,.leo-swarm-cursor,.leo-swarm-select,.leo-swarm-ghost{animation:none!important;transition-duration:.01ms!important}}
   `;
   document.head.appendChild(style);
 
   const hud = document.createElement("div");
   hud.id = "leo-swarm-hud";
-  hud.innerHTML = '<strong>LEO / COLLABORATIVE DESIGN SWARM</strong><span>Waiting for agents...</span>';
+  hud.innerHTML = '<strong>LEO / AI COLLABORATIVE SWARM</strong><span>Preparing the workspace...</span>';
   document.body.appendChild(hud);
-  const hudStatus = hud.querySelector("span");
+  const status = hud.querySelector("span");
   const agents = [
-    {name:"LAYOUT AGENT",color:"#d6b56d"},
-    {name:"NAV AGENT",color:"#65b8ff"},
-    {name:"TYPOGRAPHY AGENT",color:"#b58aff"},
-    {name:"IMAGE AGENT",color:"#66d6a3"},
-    {name:"COMPONENT AGENT",color:"#ff8290"}
+    {name:"LAYOUT BUILDER",color:"#d6b56d"},
+    {name:"NAV BUILDER",color:"#65b8ff"},
+    {name:"TYPOGRAPHY BUILDER",color:"#b58aff"},
+    {name:"PROFILE BUILDER",color:"#66d6a3"},
+    {name:"CONTENT BUILDER",color:"#ff8290"}
   ];
-  const pointer = '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="white" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  const pointerSvg = '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="white" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   const cursors = agents.map(agent => {
-    const el = document.createElement("div");
-    el.className = "leo-swarm-cursor";
-    el.style.setProperty("--agent-color",agent.color);
-    el.innerHTML = pointer + "<span>" + agent.name + "</span>";
-    document.body.appendChild(el);
-    return el;
+    const node = document.createElement("div");
+    node.className = "leo-swarm-cursor";
+    node.style.setProperty("--agent-color", agent.color);
+    node.innerHTML = pointerSvg + "<span>" + agent.name + "</span>";
+    document.body.appendChild(node);
+    return node;
   });
-  const selection = document.createElement("div");
-  selection.className = "leo-swarm-select";
-  document.body.appendChild(selection);
+  const frame = document.createElement("div");
+  frame.className = "leo-swarm-select";
+  document.body.appendChild(frame);
 
-  const center = el => {
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return {x:r.left+r.width/2,y:r.top+r.height/2};
+  const rectOf = el => el ? el.getBoundingClientRect() : null;
+  const pointOf = el => {
+    const r = rectOf(el);
+    return r ? {x:r.left + Math.min(Math.max(r.width * .5, 8), r.width - 8), y:r.top + Math.min(Math.max(r.height * .5, 8), r.height - 8)} : null;
   };
-  const show = async el => {
-    if (!el) return;
-    el.classList.add("swarm-reveal");
-    await delay(160);
+  const move = async (agent, x, y) => {
+    const cursor = cursors[agent];
+    cursor.style.opacity = "1";
+    cursor.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+    await pause(650);
   };
-  const move = async (index,el) => {
-    const p = center(el);
-    if (!p) return;
-    cursors[index].style.opacity = "1";
-    cursors[index].style.transform = "translate3d("+p.x+"px,"+p.y+"px,0)";
-    await delay(500);
+  const clickAt = async agent => {
+    const cursor = cursors[agent];
+    cursor.style.transform += " scale(.78)";
+    await pause(110);
+    cursor.style.transform = cursor.style.transform.replace(" scale(.78)", "");
+    await pause(90);
+  };
+  const arrive = async (agent, el) => {
+    const p = pointOf(el);
+    if (!p) return null;
+    await move(agent, p.x, p.y);
+    await clickAt(agent);
     return p;
   };
-  const click = async (index,el) => {
-    const p = await move(index,el);
-    if (!p) return;
-    cursors[index].style.transform = "translate3d("+p.x+"px,"+p.y+"px,0) scale(.82)";
-    await delay(130);
-    cursors[index].style.transform = "translate3d("+p.x+"px,"+p.y+"px,0)";
-  };
-  const drawSelection = async (index,el) => {
+  const select = async (agent, el) => {
     if (!el) return;
-    const r = el.getBoundingClientRect();
-    const x = Math.max(4,r.left-7), y = Math.max(4,r.top-7);
-    const w = Math.min(window.innerWidth-x-4,r.width+14);
-    const h = Math.min(window.innerHeight-y-4,r.height+14);
-    selection.style.setProperty("--agent-color",agents[index].color);
-    Object.assign(selection.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px"});
-    selection.classList.add("active");
-    await move(index,el);
-    await delay(350);
-    selection.classList.remove("active");
+    const r = rectOf(el);
+    frame.style.setProperty("--agent-color", agents[agent].color);
+    Object.assign(frame.style, {left:(r.left-6)+"px",top:(r.top-6)+"px",width:(r.width+12)+"px",height:(r.height+12)+"px"});
+    frame.classList.add("active");
+    await arrive(agent, el);
+    await pause(260);
+    frame.classList.remove("active");
   };
-  const dragTo = async (index,target,label) => {
+  const reveal = async (agent, el, label) => {
+    if (!el) return;
+    const r = rectOf(el);
+    if (!r || r.width < 1 || r.height < 1) return;
+    const p = await arrive(agent, el);
+    if (!p) return;
+    el.classList.add("swarm-reveal");
+    el.style.opacity = "0";
+    el.style.transition = "opacity .22s ease, clip-path .55s cubic-bezier(.2,.7,.2,1), transform .35s ease";
+    el.style.clipPath = "inset(0 100% 0 0)";
+    el.style.transform = "translateY(5px)";
+    await pause(60);
+    el.style.opacity = "1";
+    el.style.transform = "translateY(0)";
+    el.style.clipPath = "inset(0 0 0 0)";
+    const endX = Math.min(window.innerWidth - 12, Math.max(12, r.right));
+    await Promise.all([move(agent, endX, p.y), pause(570)]);
+    el.style.clipPath = "";
+    el.style.transition = "";
+    await pause(90);
+  };
+  const dragComponent = async (agent, target, label) => {
     if (!target) return;
-    const r = target.getBoundingClientRect();
-    const sx = Math.max(18,Math.min(window.innerWidth-24,r.left-85));
-    const sy = Math.max(75,Math.min(window.innerHeight-30,r.top+18));
-    const p = center(target);
+    const r = rectOf(target);
+    const sx = Math.max(24, Math.min(window.innerWidth - 24, r.left - 78));
+    const sy = Math.max(80, Math.min(window.innerHeight - 24, r.top + Math.min(22, r.height / 2)));
+    await move(agent, sx, sy);
+    await clickAt(agent);
     const ghost = document.createElement("div");
     ghost.className = "leo-swarm-ghost";
-    ghost.style.setProperty("--agent-color",agents[index].color);
+    ghost.style.setProperty("--agent-color", agents[agent].color);
     ghost.textContent = label;
-    Object.assign(ghost.style,{left:(sx-45)+"px",top:(sy-18)+"px"});
+    Object.assign(ghost.style,{left:(sx-48)+"px",top:(sy-18)+"px"});
     document.body.appendChild(ghost);
-    cursors[index].style.opacity = "1";
-    cursors[index].style.transform = "translate3d("+sx+"px,"+sy+"px,0)";
-    await delay(160);
-    ghost.style.left = (p.x-45)+"px";
+    const p = pointOf(target);
+    ghost.style.left = (p.x-48)+"px";
     ghost.style.top = (p.y-18)+"px";
-    cursors[index].style.transform = "translate3d("+p.x+"px,"+p.y+"px,0)";
-    await delay(620);
+    await move(agent, p.x, p.y);
+    await clickAt(agent);
     ghost.remove();
-    await show(target);
+    await reveal(agent, target, label);
   };
 
   try {
-    hudStatus.textContent = "Agent 02 is placing the navigation on the live page.";
     const header = document.querySelector("header");
     const logo = header && header.querySelector(".logo");
     const nav = header && header.querySelector("nav");
-    await show(header);
-    await Promise.all([show(logo),show(nav)]);
-    await Promise.all([drawSelection(1,nav),click(0,logo)]);
+    status.textContent = "NAV BUILDER is assembling the navigation bar.";
+    await reveal(1, header, "NAVIGATION");
+    await Promise.all([reveal(1, logo, "BRAND MARK"), reveal(0, nav, "NAVIGATION LINKS")]);
 
     window.scrollTo({top:0,behavior:"instant"});
     const hero = document.querySelector(".hero");
@@ -3177,64 +3200,77 @@ async function startMultiCursorBuild() {
     const description = hero && hero.querySelector(".hero-description");
     const buttons = hero && hero.querySelector(".buttons");
     const photo = hero && hero.querySelector(".hero-photo-frame");
+    status.textContent = "LAYOUT, TYPOGRAPHY and PROFILE agents are building the hero.";
+    await reveal(0, hero, "HERO CANVAS");
+    await Promise.all([reveal(0, heroText, "TEXT COLUMN"), reveal(3, photo, "PROFILE FRAME")]);
+    await reveal(2, tagline, "ROLE LABEL");
+    await reveal(2, title, "MAIN HEADLINE");
+    await reveal(0, line, "GOLD ACCENT");
+    await reveal(2, description, "INTRODUCTION");
+    await dragComponent(4, buttons, "CTA BUTTONS");
+    await select(3, photo);
 
-    hudStatus.textContent = "Agents 01–04 are constructing the hero layout.";
-    await show(hero);
-    await Promise.all([show(heroText),show(photo)]);
-    await Promise.all([
-      dragTo(0,tagline,"TEXT / LABEL"),
-      dragTo(2,title,"HEADLINE"),
-      dragTo(3,photo,"PROFILE IMAGE")
-    ]);
-    await Promise.all([show(line),show(description),show(buttons)]);
-    await Promise.all([drawSelection(1,title),click(4,buttons),click(3,photo)]);
-
-    const sections = [
-      {selector:".about",parts:[".section-heading",".about-content"],agent:2,label:"ABOUT / CONTENT"},
-      {selector:".journey",parts:[".section-heading",".cards"],agent:4,label:"PROFILE CARDS"},
-      {selector:".skills",parts:[".section-heading",".skill-grid"],agent:0,label:"SKILL COMPONENTS"},
-      {selector:".experience",parts:[".section-heading",".timeline"],agent:1,label:"EXPERIENCE / TIMELINE"},
-      {selector:".projects",parts:[".section-heading",".documentation-categories",".documentation-gallery"],agent:3,label:"PROJECT MODULE"},
-      {selector:".quote",parts:[".quote"],agent:2,label:"SIGNATURE STATEMENT"},
-      {selector:".contact",parts:[".section-heading",".contact-description",".contact-buttons"],agent:4,label:"CONTACT MODULE"},
-      {selector:"footer",parts:["p"],agent:0,label:"FOOTER"},
-      {selector:".closing-section",parts:[".closing-content"],agent:1,label:"FINAL SIGNATURE"}
+    const blocks = [
+      {selector:".about",parts:[".section-heading",".about-content"],agent:3,name:"ABOUT / PROFILE"},
+      {selector:".journey",parts:[".section-heading",".cards"],agent:4,name:"PROFILE CARDS"},
+      {selector:".skills",parts:[".section-heading",".skill-grid"],agent:0,name:"TECHNICAL SKILLS"},
+      {selector:".experience",parts:[".section-heading",".timeline"],agent:1,name:"EXPERIENCE TIMELINE"},
+      {selector:".projects",parts:[".section-heading",".documentation-categories",".documentation-gallery"],agent:4,name:"PROJECT GALLERY"},
+      {selector:".quote",parts:[".quote"],agent:2,name:"SIGNATURE STATEMENT"},
+      {selector:".contact",parts:[".section-heading",".contact-description",".contact-buttons"],agent:1,name:"CONTACT MODULE"},
+      {selector:".closing-section",parts:[".closing-content"],agent:2,name:"FINAL SIGNATURE"},
+      {selector:"footer",parts:["p"],agent:0,name:"FOOTER"}
     ];
-    for (const item of sections) {
-      const section = document.querySelector(item.selector);
+    for (const block of blocks) {
+      const section = document.querySelector(block.selector);
       if (!section) continue;
-      section.scrollIntoView({behavior:reducedMotion?"auto":"smooth",block:"center"});
-      await delay(340);
-      await show(section);
-      await Promise.all(item.parts.map(selector => {
-        const el = section.querySelector(selector);
-        return el ? dragTo(item.agent,el,item.label) : Promise.resolve();
-      }));
+      status.textContent = agents[block.agent].name + " is constructing " + block.name + ".";
+      section.scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});
+      await pause(360);
+      await reveal(block.agent, section, block.name);
+      for (const selector of block.parts) {
+        const el = section.matches(selector) ? section : section.querySelector(selector);
+        if (el) await dragComponent(block.agent, el, block.name);
+      }
+      if (block.selector === ".journey") {
+        const cards = section.querySelectorAll(".card");
+        for (let i=0;i<cards.length;i++) await reveal(4, cards[i], "CARD 0" + (i+1));
+      }
+      if (block.selector === ".skills") {
+        const skills = section.querySelectorAll(".skill-item");
+        for (let i=0;i<skills.length;i++) await reveal(0, skills[i], "SKILL 0" + (i+1));
+      }
     }
 
-    window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"});
-    await delay(420);
-    hudStatus.textContent = "All agents are aligning the finished portfolio.";
+    window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
+    await pause(450);
+    status.textContent = "All five agents are checking alignment and finishing details.";
     await Promise.all([
-      click(0,document.querySelector(".hero h1")),
-      click(1,document.querySelector("nav")),
-      click(2,document.querySelector(".hero-description")),
-      click(3,document.querySelector(".hero-photo-frame")),
-      click(4,document.querySelector(".buttons"))
+      select(0, document.querySelector(".hero h1")),
+      select(1, document.querySelector("nav")),
+      select(2, document.querySelector(".hero-description")),
+      select(3, document.querySelector(".hero-photo-frame")),
+      select(4, document.querySelector(".buttons"))
     ]);
-    await delay(420);
+    await pause(500);
   } finally {
-    cursors.forEach(el => el.remove());
-    selection.remove();
+    cursors.forEach(node => node.remove());
+    frame.remove();
     hud.remove();
-    document.querySelectorAll(".swarm-reveal").forEach(el => el.classList.remove("swarm-reveal"));
+    document.querySelectorAll(".swarm-reveal").forEach(el => {
+      el.classList.remove("swarm-reveal");
+      el.style.removeProperty("opacity");
+      el.style.removeProperty("transition");
+      el.style.removeProperty("clip-path");
+      el.style.removeProperty("transform");
+    });
     style.remove();
     document.body.classList.remove("portfolio-building");
   }
 
   document.querySelectorAll(".reveal").forEach(el => el.classList.add("visible"));
-  window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"});
-  await delay(450);
+  window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
+  await pause(450);
   showPortfolioOutro();
 }
 
