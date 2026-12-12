@@ -9,7 +9,7 @@ const names=["ART DIRECTOR","LAYOUT DESIGNER","UI BUILDER","TYPE DESIGNER","COMP
 let activeRun=null;
 function run(){
  if(activeRun && activeRun.running) return activeRun.promise;
- const state={running:true,speed:1,sound:false,host:null,shadow:null,agents:[],raf:0,scrolling:false,clones:[],originals:[],layers:[],tasks:[],done:0,total:0,started:false};
+ const state={running:true,speed:1,sound:false,host:null,shadow:null,agents:[],raf:0,scrolling:false,clones:[],originals:[],layers:[],tasks:[],done:0,total:0,started:false,tour:true};
  activeRun=state;
  state.promise=execute(state).catch(err=>{console.error("Leo Swarm:",err);cleanup(state,true);}).finally(()=>{state.running=false;});
  return state.promise;
