@@ -2482,6 +2482,83 @@ html[data-theme="light"] .hero-photo-frame {background:linear-gradient(145deg,#e
 .hero-photo:focus-visible,.about-photo:focus-visible {outline:3px solid var(--gold);outline-offset:5px}
 body,header,section,footer,.card,.skill-item,.timeline-item,.project-box,.documentation-category {transition:background-color .55s ease,color .45s ease,border-color .45s ease}
 
+
+/* FULL-PAGE BLACK / WHITE THEME FINISH */
+html { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+html, body, header, section, footer, .hero, .about, .journey, .skills,
+.experience, .projects, .quote, .contact, .closing-section,
+.card, .skill-item, .timeline-item, .project-box, .documentation-category,
+.engineering-card, .workflow-step, .toolkit-item, .instagram-profile,
+.social-photo, .network-image-grid img, .back-top {
+  transition: background-color .55s ease, background .55s ease,
+              color .45s ease, border-color .45s ease, box-shadow .55s ease;
+}
+html[data-theme="light"] .field-operations,
+html[data-theme="light"] .technical-toolkit,
+html[data-theme="light"] .social-profile { background:#f3f3ef!important; }
+html[data-theme="light"] .engineering-card,
+html[data-theme="light"] .workflow-step,
+html[data-theme="light"] .toolkit-item,
+html[data-theme="light"] .instagram-profile,
+html[data-theme="light"] .social-photo { color:#202020!important; }
+html[data-theme="light"] .engineering-card p,
+html[data-theme="light"] .workflow-step p,
+html[data-theme="light"] .toolkit-item p,
+html[data-theme="light"] .social-intro p,
+html[data-theme="light"] .instagram-details p,
+html[data-theme="light"] .social-photo span { color:#4b4b4b!important; }
+html[data-theme="light"] .engineering-card h3,
+html[data-theme="light"] .workflow-step h3,
+html[data-theme="light"] .toolkit-item h3,
+html[data-theme="light"] .social-intro h2,
+html[data-theme="light"] .instagram-details h3 { color:#171717!important; }
+html[data-theme="light"] .engineering-card span,
+html[data-theme="light"] .workflow-step b,
+html[data-theme="light"] .toolkit-item span,
+html[data-theme="light"] .instagram-mark { color:#8a6828!important; }
+html[data-theme="light"] .section-heading h2,
+html[data-theme="light"] .section-heading p { color:#202020!important; }
+html[data-theme="light"] .section-heading p { color:#555!important; }
+html[data-theme="light"] .intro-button { color:#8a6828!important;border-color:#8a6828!important; }
+.hero-photo, .about-photo { cursor:pointer; }
+.hero-photo:focus-visible, .about-photo:focus-visible {
+  outline:3px solid var(--accent); outline-offset:6px;
+}
+.theme-water-ripple {
+  position:fixed; z-index:1000005; width:44px; height:44px;
+  margin:-22px 0 0 -22px; pointer-events:none; border-radius:50%;
+  transform:scale(.08); animation:water-ripple-expand 1.05s cubic-bezier(.12,.62,.24,1) forwards;
+}
+.theme-water-ripple .water-ring {
+  position:absolute; inset:0; border:1.5px solid rgba(214,181,109,.8);
+  border-radius:50%; box-shadow:0 0 14px rgba(214,181,109,.18), inset 0 0 10px rgba(214,181,109,.08);
+}
+.theme-water-ripple .ring-two { animation:water-ring-fade 1.05s .08s ease-out forwards; }
+.theme-water-ripple .ring-three { animation:water-ring-fade 1.05s .18s ease-out forwards; }
+.theme-water-ripple .water-glow {
+  position:absolute; inset:-8px; border-radius:50%;
+  background:radial-gradient(circle,rgba(214,181,109,.18),rgba(214,181,109,.05) 42%,transparent 72%);
+  filter:blur(3px);
+}
+.theme-water-ripple.to-light .water-ring { border-color:rgba(80,80,80,.45); }
+.theme-water-ripple.to-light .water-glow {
+  background:radial-gradient(circle,rgba(255,255,255,.6),rgba(255,255,255,.12) 45%,transparent 74%);
+}
+.theme-water-ripple.to-dark .water-ring { border-color:rgba(214,181,109,.72); }
+@keyframes water-ripple-expand {
+  0% { transform:scale(.08); opacity:.95; }
+  65% { opacity:.55; }
+  100% { transform:scale(var(--ripple-scale)); opacity:0; }
+}
+@keyframes water-ring-fade {
+  0% { transform:scale(.2); opacity:.8; }
+  100% { transform:scale(1.8); opacity:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .theme-water-ripple { animation-duration:.01ms!important; }
+}
+
 </style>
   
 <script type="application/ld+json">
@@ -3366,25 +3443,50 @@ console.log("Leonardo Guruh Kencana Portfolio Ready.");
 </script>
 
 
-
-/* 11. PORTRAIT-TRIGGERED GLOBAL THEME SWITCH */
+<script>
+/* PORTRAIT THEME TOGGLE + EXPANDING WATER RIPPLE */
 (() => {
-  const portraits = document.querySelectorAll(".hero-photo, .about-photo");
-  const toggleTheme = () => {
-    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#f4f4f1" : "#080808");
-  };
-  portraits.forEach(photo => {
-    photo.addEventListener("click", toggleTheme);
-    photo.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        toggleTheme();
-      }
-    });
+  const root = document.documentElement;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+
+  function createWaterRipple(x, y, nextTheme) {
+    const ripple = document.createElement("div");
+    ripple.className = "theme-water-ripple " + (nextTheme === "light" ? "to-light" : "to-dark");
+    ripple.style.left = x + "px";
+    ripple.style.top = y + "px";
+    const reach = Math.ceil(Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    ));
+    ripple.style.setProperty("--ripple-scale", String(Math.max(1, reach / 22)));
+    ripple.innerHTML = '<span class="water-ring ring-one"></span><span class="water-ring ring-two"></span><span class="water-ring ring-three"></span><span class="water-glow"></span>';
+    document.body.appendChild(ripple);
+    window.setTimeout(() => ripple.remove(), 1250);
+  }
+
+  function switchTheme(photo) {
+    const next = root.dataset.theme === "light" ? "dark" : "light";
+    const rect = photo.getBoundingClientRect();
+    createWaterRipple(rect.left + rect.width / 2, rect.top + rect.height / 2, next);
+    root.dataset.theme = next;
+    if (themeColor) themeColor.setAttribute("content", next === "light" ? "#f4f4f1" : "#080808");
+    photo.setAttribute("aria-pressed", String(next === "light"));
+  }
+
+  document.addEventListener("click", event => {
+    const photo = event.target.closest(".hero-photo, .about-photo");
+    if (photo) switchTheme(photo);
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const photo = event.target.closest?.(".hero-photo, .about-photo");
+    if (!photo) return;
+    event.preventDefault();
+    switchTheme(photo);
   });
 })();
+</script>
 
-</body>
+</body
 </html>
