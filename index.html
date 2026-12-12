@@ -3030,13 +3030,14 @@ async function startMultiCursorBuild(){
  ".wb-main{display:grid;grid-template-columns:155px 1fr 155px;min-height:0;flex:1}.wb-side{background:#111214;border-right:1px solid #292a2d;padding:15px 10px;color:#aaa;overflow:hidden}.wb-right{border:0;border-left:1px solid #292a2d}.wb-label{font-size:9px;letter-spacing:1.5px;color:#d6b56d;margin:5px 0 14px}.wb-layer{padding:9px 7px;border-radius:5px;margin:4px 0;background:#191a1d;color:#c7c7c7;font-size:10px}.wb-layer.active{border:1px solid #806d46;color:#f5e3bb}",
  ".wb-stage{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;background-color:#0c0d0f;background-image:radial-gradient(#28292c 1px,transparent 1px);background-size:18px 18px;padding:20px}.wb-artboard{position:relative;width:min(760px,96%);height:min(620px,92%);min-height:340px;background:#111214;border:1px solid #414044;border-radius:8px;box-shadow:0 25px 80px #000;overflow:hidden;transform:scale(.96);transition:transform .6s}.wb-nav{height:42px;border-bottom:1px solid #28282a;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#d6b56d;font-size:10px;letter-spacing:1px}.wb-links{display:flex;gap:10px;color:#aaa;font-size:8px}.wb-hero{height:calc(100% - 42px);padding:7% 8%;display:flex;flex-direction:column;justify-content:center;position:relative}.wb-eyebrow{font-size:9px;letter-spacing:2px;color:#d6b56d;min-height:12px}.wb-heading{font-size:clamp(24px,4vw,48px);line-height:1.05;font-weight:bold;margin:13px 0;color:#f5f0e5;max-width:82%;min-height:1em}.wb-sub{color:#aaa;font-size:11px;max-width:420px;line-height:1.8;min-height:18px}.wb-grid{display:flex;gap:10px;margin-top:24px;max-width:520px}.wb-card{height:72px;flex:1;border:1px solid #3c3528;border-radius:6px;background:linear-gradient(140deg,#1b1b1b,#121212);opacity:0;transform:translateY(18px);display:flex;align-items:flex-end;padding:9px;color:#d6b56d;font-size:8px;letter-spacing:1px}.wb-photo{position:absolute;right:8%;top:20%;width:clamp(75px,14vw,140px);aspect-ratio:1;border-radius:50%;border:2px solid #d6b56d;background:linear-gradient(145deg,#302b22,#101010);opacity:0;transform:scale(.7)}.wb-photo:after{content:'PROFILE';position:absolute;inset:0;display:grid;place-items:center;color:#d6b56d;font-size:9px;letter-spacing:2px}.wb-footer{position:absolute;bottom:14px;left:18px;color:#777;font-size:8px;letter-spacing:1px}.wb-progress{height:3px;background:#252525;flex:none}.wb-progress span{display:block;height:100%;width:0;background:#d6b56d;transition:width .5s}",
  ".leo-work-cursor{position:fixed;z-index:1000000;width:25px;height:33px;pointer-events:none;left:0;top:0;opacity:0;transform:translate3d(-40px,-40px,0);transition:transform .8s cubic-bezier(.2,.85,.25,1),opacity .4s;filter:drop-shadow(0 2px 3px #000)}.leo-work-cursor svg{width:25px;height:33px}.cursor-tag{position:absolute;left:17px;top:18px;padding:4px 6px;border-radius:4px;background:#d6b56d;color:#17130b;font:8px Arial;white-space:nowrap}",
+ " .wb-asset{padding:8px 6px;margin:5px 0;border:1px dashed #514832;border-radius:4px;color:#d6b56d;font-size:9px;background:#171719}.wb-asset span{color:#777;display:block;font-size:8px;margin-top:3px}",
  "@media(max-width:600px){.wb-main{grid-template-columns:76px 1fr}.wb-right{display:none}.wb-side{padding:10px 5px}.wb-layer{font-size:8px;padding:7px 4px}.wb-stage{padding:7px}.wb-artboard{width:98%;height:82%;min-height:290px}.wb-hero{padding:8% 6%}.wb-heading{font-size:clamp(22px,7vw,34px);max-width:95%}.wb-photo{right:6%;top:14%;width:66px}.wb-grid{gap:5px;margin-top:17px}.wb-card{height:56px;padding:5px;font-size:7px}.wb-nav{padding:0 8px}.wb-links{gap:5px;font-size:7px}.wb-status{font-size:8px}}"
  ].join("");
  document.head.appendChild(css);
  const wb=document.createElement("div");wb.id="leo-workbench";
  wb.innerHTML=[
  '<div class="wb-top"><span class="wb-brand">LEO STUDIO / COLLABORATIVE BUILD</span><span class="wb-status" id="wb-status">Connecting design cursors...</span></div>',
- '<div class="wb-main"><aside class="wb-side"><div class="wb-label">LAYERS</div><div class="wb-layer active">▣ Artboard</div><div class="wb-layer">▱ Navigation</div><div class="wb-layer">▱ Hero section</div><div class="wb-layer">▱ Profile frame</div><div class="wb-layer">▱ Content cards</div><div class="wb-layer">▱ Typography</div></aside>',
+ '<div class="wb-main"><aside class="wb-side"><div class="wb-label">LAYERS</div><div class="wb-layer active">▣ Artboard</div><div class="wb-layer">▱ Navigation</div><div class="wb-layer">▱ Hero section</div><div class="wb-layer">▱ Profile frame</div><div class="wb-layer">▱ Content cards</div><div class="wb-layer">▱ Typography</div><div class="wb-label" style="margin-top:22px">COMPONENTS</div><div class="wb-asset" id="asset-card">▦ Card<span>Drag to canvas</span></div><div class="wb-asset" id="asset-text">T Text<span>Drag to canvas</span></div><div class="wb-asset" id="asset-image">▧ Image<span>Drag to canvas</span></div></aside>',
  '<main class="wb-stage"><div class="wb-artboard" id="wb-artboard"><div class="wb-nav"><b>LGK / PORTFOLIO</b><div class="wb-links"><span>HOME</span><span>ABOUT</span><span>SKILLS</span><span>CONTACT</span></div></div>',
  '<div class="wb-hero"><div class="wb-eyebrow" id="wb-eyebrow"></div><div class="wb-heading" id="wb-heading"></div><div class="wb-sub" id="wb-sub"></div><div class="wb-grid"><div class="wb-card">NETWORK INFRASTRUCTURE</div><div class="wb-card">FIBER OPTIC</div><div class="wb-card">CCTV SYSTEMS</div></div><div class="wb-photo" id="wb-photo"></div><div class="wb-footer">BUILDING CONNECTIONS. CREATING SOLUTIONS.</div></div></div></main>',
  '<aside class="wb-side wb-right"><div class="wb-label">DESIGN PROPERTIES</div><div class="wb-layer">Position · Auto</div><div class="wb-layer">Width · 100%</div><div class="wb-layer">Radius · 08</div><div class="wb-label" style="margin-top:24px">TEAM ACTIVITY</div><div id="wb-team" style="font-size:9px;line-height:2;color:#aaa"></div></aside></div><div class="wb-progress"><span id="wb-progress"></span></div>'
@@ -3052,6 +3053,21 @@ async function startMultiCursorBuild(){
  async function click(i,el){const p=await move(i,el);ring.style.left=p.x+"px";ring.style.top=p.y+"px";ring.style.opacity="1";ring.style.transform="translate(-50%,-50%) scale(1.4)";await wait(180);ring.style.opacity="0";ring.style.transform="translate(-50%,-50%) scale(.3)";await wait(130);}
  async function type(i,el,value){await click(i,el);for(let n=1;n<=value.length;n++){el.textContent=value.slice(0,n);await wait(32);}await wait(180);}
  const art=wb.querySelector("#wb-artboard"),nav=wb.querySelector(".wb-nav"),eyebrow=wb.querySelector("#wb-eyebrow"),heading=wb.querySelector("#wb-heading"),sub=wb.querySelector("#wb-sub"),photo=wb.querySelector("#wb-photo"),cards=[...wb.querySelectorAll(".wb-card")];
+ async function dragFromTo(i,source,target){
+  const a=await move(i,source),b=point(target);
+  const ghost=document.createElement("div");
+  ghost.textContent=source.textContent.replace("Drag to canvas","");
+  Object.assign(ghost.style,{position:"fixed",left:a.x+"px",top:a.y+"px",width:"100px",height:"48px",zIndex:"1000002",pointerEvents:"none",display:"grid",placeItems:"center",background:"#24211a",border:"1px solid #d6b56d",borderRadius:"5px",color:"#e8d8b4",font:"9px Arial",boxShadow:"0 8px 24px #0009",transition:"left .85s cubic-bezier(.2,.8,.2,1),top .85s cubic-bezier(.2,.8,.2,1),transform .85s"});
+  document.body.appendChild(ghost);
+  cursors[i].style.transform="translate3d("+a.x+"px,"+a.y+"px,0) scale(.88)";
+  await wait(160);
+  ghost.style.left=(b.x-50)+"px";ghost.style.top=(b.y-24)+"px";
+  cursors[i].style.transform="translate3d("+b.x+"px,"+b.y+"px,0)";
+  await wait(900);ghost.remove();
+  target.style.opacity="1";target.style.transform="translateY(0) scale(1)";
+  target.style.borderColor="#d6b56d";
+  await wait(180);
+ }
  status.textContent="Cursor 01 is drawing and opening a blank artboard...";
  await click(0,art);art.style.transform="scale(1)";bar.style.width="12%";
  status.textContent="Cursor 02 creates a navigation box and snaps it into the layout...";
@@ -3063,7 +3079,8 @@ async function startMultiCursorBuild(){
  status.textContent="Cursor 04 draws a profile frame and places it on the artboard...";
  await click(3,photo);photo.style.opacity="1";photo.style.transform="scale(1)";bar.style.width="57%";
  status.textContent="Other cursors are dragging separate content columns into position...";
- await Promise.all(cards.map(async(card,i)=>{const idx=(4+i) % count;await move(idx,card);card.style.opacity="1";card.style.transform="translateY(0) scale(1)";await wait(500);card.style.borderColor="#d6b56d";}));
+ const assets=[wb.querySelector("#asset-card"),wb.querySelector("#asset-text"),wb.querySelector("#asset-image")];
+ await Promise.all(cards.map(async(card,i)=>{const idx=(4+i) % count;await dragFromTo(idx,assets[i%assets.length],card);}));
  bar.style.width="76%";
  status.textContent="Design team aligns components, spacing and responsive layout...";
  await Promise.all(cursors.map(async(c,i)=>{const target=[nav,eyebrow,heading,sub,photo,cards[i%3]][i%6];await click(i,target);}));
