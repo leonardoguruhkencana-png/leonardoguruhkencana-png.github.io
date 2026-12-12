@@ -292,11 +292,7 @@
     status(st, "Cursor kedua sedang mengetik nama lengkap Leonardo Guruh Kencana pada judul utama, terpisah dari cursor klik tema.");
     await move(st, nameAgentIndex, left, top);
     if (!st.running) return;
-    const frame = ghost(st, left, top, Math.max(3,rect.width), Math.max(3,rect.height), agent.color);
-    await move(st, nameAgentIndex, clamp(rect.right,2,innerWidth-2), clamp(rect.bottom,2,innerHeight-2));
-    await wait(90/st.speed);
-    frame.remove();
-    await typeLayer(st, {el:name}, rect.left, rect.top, rect.width, rect.height, agent.color);
+    await typeLayer(st, {el:name}, rect.left, rect.top, rect.width, rect.height, agent.color, nameAgentIndex);
     name.classList.add("swarm-built");
     name.querySelectorAll("[data-swarm-item]").forEach(child => child.classList.add("swarm-built"));
     st.done++;
@@ -326,10 +322,8 @@
       worker.el.style.opacity = "1";
       await move(st, agentIndex, left, top);
       if (!st.running) return;
-      const frame = ghost(st, left, top, Math.max(3,Math.abs(right-left)), Math.max(3,Math.abs(bottom-top)), worker.color);
       await move(st, agentIndex, right, bottom);
       await wait(65/st.speed);
-      frame.remove();
       if (el.matches(".tagline,.hero-description")) {
         await typeLayer(st, {el}, rect.left, rect.top, rect.width, rect.height, worker.color);
       }
@@ -877,67 +871,42 @@
     }
 
     const a = st.agents[agentIndex];
-    if (el.matches && el.matches(".about-content p")) {
-      await replicateAboutParagraph(st, el, agentIndex);
-      if (!st.running) return;
-    }
-    // Frame the visible portion of the real component. This prevents the
-    // lead cursor from being clamped to the bottom of the screen while the
-    // outline still represents a much taller off-screen element.
-    const x = clamp(rect.left, 8, Math.max(8, innerWidth - 8));
-    const y = clamp(rect.top, 8, Math.max(8, innerHeight - 8));
-    const right = clamp(rect.right, 8, Math.max(8, innerWidth - 8));
-    const bottom = clamp(rect.bottom, 8, Math.max(8, innerHeight - 8));
-    const frameLeft = Math.min(x, right);
-    const frameTop = Math.min(y, bottom);
-    const w = Math.max(3, Math.abs(right - x));
-    const h = Math.max(3, Math.abs(bottom - y));
-
-    await move(st, agentIndex, x, y);
-    if (!st.running) return;
-    const box = ghost(st, frameLeft, frameTop, w, h, a.color);
-
-    // The cursor grabs the top-left corner and drags diagonally to
-    // the bottom-right; the border expands automatically with that gesture.
-    await move(st, agentIndex, right, bottom);
-    await wait(80 / st.speed);
-    box.remove();
-
+    // Salin komponen utuh dari sumber aslinya, lalu cursor pasangan
+    // memindahkan salinan itu ke slot tujuan. Tidak ada outline/kotak kerja.
+    await animateComponentPaste(st, el, agentIndex);
     if (!st.running) return;
 
-    // Every assigned component gets the same copy-paste treatment:
-    // the cursor duplicates its current/original appearance, carries it to
-    // the exact target bounds, then the real component is built below.
-    if (!(el.matches && el.matches("img"))) {
-      await animateComponentPaste(st, el, agentIndex);
-    }
-    if (!st.running) return;
-
-    // Images are handled by the same assigned cursor, using the exact
-    // original image source and target dimensions, anywhere in the page.
+    // Untuk foto, cursor pasangan mengarahkan foto yang sudah terpasang.
     if (el.matches && el.matches("img")) {
-      const copied = await copyDocumentationImage(st, task, agentIndex);
-      if (copied) {
-        el.classList.add("swarm-built");
-        st.done++;
-        const bar = st.hud.querySelector(".swarm-bar i");
-        if (bar) bar.style.width = (st.done / st.total * 100) + "%";
-        status(st, "AI Agent " + (agentIndex + 1) + " menempatkan foto asli sesuai ukuran komponennya.");
-        // Do not spawn an idle cursor after each task; existing pairs are reused.
-        // Start the B/W tutorial immediately after the FIRST hero portrait is placed.
-        if (el.matches(".hero-photo") && !st.themeTutorialDone) {
-          st.themeTutorialDone = true;
-          await demonstrateThemeSwitch(st, agentIndex);
-        }
-        [agentIndex, (agentIndex + 1) % st.agents.length].forEach(cursorIndex => {
-          const cursor = st.agents[cursorIndex];
-          cursor.el.style.transition = "opacity .24s ease";
-          cursor.el.style.opacity = "0";
-        });
-        if (st.sound) beep(st);
-        await wait(150);
-        return;
+      const target = el.getBoundingClientRect();
+      const moverIndex = (agentIndex + 1) % st.agents.length;
+      const mover = st.agents[moverIndex];
+      const px = clamp(target.left + target.width * .52, 4, innerWidth - 4);
+      const py = clamp(target.top + target.height * .52, 4, innerHeight - 4);
+      status(st, "Cursor " + (moverIndex + 1) + " mengarahkan foto asli ke slot gambar yang tersedia.");
+      await move(st, moverIndex, px, py);
+      if (!st.running) return;
+      mover.el.style.transition = "transform 120ms ease";
+      mover.el.style.transform = "translate3d(" + mover.x + "px," + mover.y + "px,0) scale(.78)";
+      await wait(130 / st.speed);
+      mover.el.style.transform = "translate3d(" + mover.x + "px," + mover.y + "px,0) scale(1)";
+      el.classList.add("swarm-built");
+      st.done++;
+      const bar = st.hud.querySelector(".swarm-bar i");
+      if (bar) bar.style.width = (st.done / st.total * 100) + "%";
+      status(st, "Foto selesai ditempatkan dan diarahkan pada komponen gambar.");
+      if (el.matches(".hero-photo") && !st.themeTutorialDone) {
+        st.themeTutorialDone = true;
+        await demonstrateThemeSwitch(st, agentIndex);
       }
+      [agentIndex, moverIndex].forEach(cursorIndex => {
+        const cursor = st.agents[cursorIndex];
+        cursor.el.style.transition = "opacity .24s ease";
+        cursor.el.style.opacity = "0";
+      });
+      if (st.sound) beep(st);
+      await wait(150);
+      return;
     }
 
     // Type only on actual text-bearing elements. Their own bounding box
