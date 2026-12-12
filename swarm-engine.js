@@ -248,19 +248,17 @@
     }
   }
 
-  async function demonstrateThemeSwitch(st) {
+  async function demonstrateThemeSwitch(st, agentIndex = 0) {
     // Uses the real portrait click handler from index.html.
     const target = (st.stage && st.stage.querySelector(".hero-photo, .about-photo")) || document.querySelector(".hero-photo, .about-photo");
     if (!target || !st.agents.length) return;
 
     const root = document.documentElement;
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    root.dataset.theme = "dark";
-    if (themeColor) themeColor.setAttribute("content", "#080808");
     const rect = target.getBoundingClientRect();
     const x = rect.left + rect.width * 0.52;
     const y = rect.top + rect.height * 0.52;
-    const agent = st.agents[0];
+    const agent = st.agents[agentIndex % st.agents.length];
 
     const note = document.createElement("div");
     note.className = "leo-theme-tutorial-note";
@@ -285,8 +283,21 @@
     const clickPhoto = async () => {
       agent.el.style.transition = "transform .16s ease, opacity .18s ease";
       agent.el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(.82)";
+      const ripple = document.createElement("span");
+      Object.assign(ripple.style, {
+        position:"fixed", left:x+"px", top:y+"px", width:"12px", height:"12px",
+        marginLeft:"-6px", marginTop:"-6px", border:"2px solid rgba(214,181,109,.95)",
+        borderRadius:"50%", pointerEvents:"none", zIndex:"1000003",
+        boxShadow:"0 0 12px rgba(214,181,109,.55)",
+        transition:"transform 650ms ease-out, opacity 650ms ease-out"
+      });
+      document.body.appendChild(ripple);
+      await wait(35);
+      ripple.style.transform = "scale(8)";
+      ripple.style.opacity = "0";
       await wait(170);
       target.click();
+      setTimeout(() => ripple.remove(), 700);
       agent.el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(1)";
       await wait(250);
       return root.dataset.theme;
@@ -601,6 +612,11 @@
         const bar = st.hud.querySelector(".swarm-bar i");
         if (bar) bar.style.width = (st.done / st.total * 100) + "%";
         status(st, "AI Agent " + (agentIndex + 1) + " menempatkan foto asli sesuai ukuran komponennya.");
+        // Start the B/W tutorial only after the real portrait has been placed.
+        if (el.matches(".hero-photo") && !st.themeTutorialDone) {
+          st.themeTutorialDone = true;
+          await demonstrateThemeSwitch(st, agentIndex);
+        }
         a.el.style.transition = "opacity .24s ease";
         a.el.style.opacity = "0";
         if (st.sound) beep(st);
@@ -666,7 +682,6 @@
     status(st, "Membuat blueprint layout portfolio…");
     snapshot(st);
     createAgents(st);
-    await demonstrateThemeSwitch(st);
     st.total = st.tasks.length;
     if (!st.total) {
       status(st, "Komponen belum ditandai untuk rebuild.");
