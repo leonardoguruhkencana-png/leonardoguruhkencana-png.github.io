@@ -279,7 +279,7 @@
     await move(st, agentIndex, x, y);
     if (!st.running) return;
     const box = ghost(st, x, y, w, h, a.color);
-    await wait(110 / st.speed);
+    await wait(55 / st.speed);
     await move(st, agentIndex, clamp(x + w, 5, innerWidth - 5), clamp(y + h, 5, innerHeight - 5));
     box.remove();
 
@@ -339,23 +339,23 @@
     status(st, "12 cursor aktif · " + st.total + " modul siap dirakit.");
     await wait(220);
 
-    let cursor = 0;
-    while (cursor < st.tasks.length && st.running) {
-      const group = makeBatch(st, cursor);
-      cursor = group.next;
-      const firstRect = group.batch[0].el.getBoundingClientRect();
-      await scrollToTask(st, firstRect);
-      if (!st.running) break;
-      // Keep all 12 agents occupied: each agent receives a small queue and
-      // immediately continues to its next component instead of waiting idle.
-      const queues = st.agents.map((_, i) => group.batch.filter((_, taskIndex) => taskIndex % st.agents.length === i));
-      await Promise.all(queues.map(async (queue, agentIndex) => {
-        for (const task of queue) {
-          if (!st.running) break;
-          await build(st, task, agentIndex);
+    // Give every cursor a continuous private queue for the entire rebuild.
+    // No batch barrier: an agent starts its next component as soon as the
+    // current one is revealed, without waiting for the other agents.
+    const queues = st.agents.map((_, i) =>
+      st.tasks.filter((_, taskIndex) => taskIndex % st.agents.length === i)
+    );
+    await Promise.all(queues.map(async (queue, agentIndex) => {
+      for (const task of queue) {
+        if (!st.running) break;
+        if (agentIndex === 0) {
+          const rect = task.el.getBoundingClientRect();
+          await scrollToTask(st, rect);
         }
-      }));
-    }
+        if (!st.running) break;
+        await build(st, task, agentIndex);
+      }
+    }));
 
     if (!st.running) return;
     st.agents.forEach((a, i) => {
