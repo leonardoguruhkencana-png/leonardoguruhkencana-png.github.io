@@ -1398,7 +1398,7 @@
         if (textTarget) {
           const r=textTarget.getBoundingClientRect(), worker=c;
           travelCursor(worker,r.left+Math.min(10,r.width*.12),r.top+r.height*.55);
-          const text=(textTarget.innerText||textTarget.textContent||"").trim().replace(/\\s+/g," ").slice(0,150);
+          const text=(textTarget.innerText||textTarget.textContent||"").trim().replace(/\s+/g," ").slice(0,150);
           if(text){
             const typing=document.createElement("div");
             typing.className="leo-swarm-live-typing";
@@ -1444,6 +1444,7 @@
   function restore(st) {
     st.live = false;
     cancelAnimationFrame(st.liveRaf);
+    clearTimeout(st.liveTimer);
     document.body.classList.remove("leo-swarm-running");
     document.querySelectorAll("[data-leo-swarm-hidden]").forEach(el => el.removeAttribute("data-leo-swarm-hidden"));
     if (st.stage) st.stage.remove();
