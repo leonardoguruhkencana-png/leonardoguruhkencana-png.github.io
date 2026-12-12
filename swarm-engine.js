@@ -529,6 +529,48 @@
     return el;
   }
 
+  async function traceComponentOutline(st, agentIndex, left, top, width, height, color) {
+    const box = document.createElement("div");
+    box.className = "leo-swarm-ghost";
+    box.style.setProperty("--cursor-color", color);
+    Object.assign(box.style, {
+      left:left+"px", top:top+"px", width:width+"px", height:height+"px",
+      border:"1px solid transparent", background:"transparent",
+      boxShadow:"none", opacity:"1"
+    });
+    st.agentLayer.appendChild(box);
+
+    const edge = document.createElement("div");
+    Object.assign(edge.style, {
+      position:"absolute", left:"0", top:"0", width:"0", height:"0",
+      borderTop:"1px solid "+color, borderRight:"1px solid "+color,
+      borderBottom:"1px solid "+color, borderLeft:"1px solid "+color,
+      boxShadow:"0 0 8px "+color+"88", pointerEvents:"none"
+    });
+    box.appendChild(edge);
+
+    const inset = 2;
+    const points = [
+      [left-inset, top-inset],
+      [left+width-inset, top-inset],
+      [left+width-inset, top+height-inset],
+      [left-inset, top+height-inset],
+      [left-inset, top-inset]
+    ];
+    const duration = 190 / st.speed;
+    for (let i=0; i<points.length; i++) {
+      const [x,y] = points[i];
+      if (i === 1) edge.style.width = width+"px";
+      if (i === 2) edge.style.height = height+"px";
+      if (i === 3) edge.style.width = "0px";
+      if (i === 4) edge.style.height = "0px";
+      await move(st, agentIndex, x, y);
+      if (!st.running) break;
+      await wait(duration);
+    }
+    return box;
+  }
+
   async function typeLayer(st, task, x, y, width, height, color) {
     const text = (task.el.innerText || task.el.textContent || "").trim().replace(/\s+/g, " ");
     if (!text || text.length > 420) return;
@@ -893,8 +935,7 @@
     await move(st, agentIndex, x, y);
     if (!st.running) return;
     if (shouldDrawOutline) {
-      const box = ghost(st, frameLeft, frameTop, w, h, a.color);
-      await move(st, agentIndex, right, bottom);
+      const box = await traceComponentOutline(st, agentIndex, frameLeft, frameTop, w, h, a.color);
       await wait(80 / st.speed);
       box.remove();
       el.classList.add("swarm-directed");
