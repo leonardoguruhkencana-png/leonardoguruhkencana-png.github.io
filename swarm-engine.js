@@ -152,7 +152,7 @@
       // Break each major card/module into visible sub-jobs. The outer card is
       // assembled first; its own image, heading, labels and copy then become
       // separate tasks in the same shared swarm queue.
-      const moduleSelector = ".card,.skill-item,.timeline-item,.engineering-card,.workflow-step,.toolkit-item,.documentation-category,.project-box,.instagram-profile,.contact-buttons .btn";
+      const moduleSelector = ".card,.skill-item,.timeline-item,.engineering-card,.workflow-step,.toolkit-item,.documentation-category,.documentation-gallery,.project-work-notes,.project-box,.instagram-profile,.contact-buttons .btn";
       const detailSelector = "h3,h4,p,small,strong,span,img,button,figcaption,.card-number,.card-hint,.card-detail,.engineering-copy,.instagram-cover,.instagram-details";
       clone.querySelectorAll(moduleSelector).forEach(module => {
         module.querySelectorAll(detailSelector).forEach(part => {
@@ -363,7 +363,7 @@
     await move(st, agentIndex, clamp(x + w, 5, innerWidth - 5), clamp(y + h, 5, innerHeight - 5));
     box.remove();
 
-    const isText = task.el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,.tagline,.logo,.card-number,.closing-label,.closing-role");
+    const isText = task.el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
     if (isText) await typeLayer(st, task, x, y, w, h, a.color);
 
     task.el.classList.add("swarm-built");
