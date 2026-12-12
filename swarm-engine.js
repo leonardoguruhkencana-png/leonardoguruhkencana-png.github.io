@@ -817,7 +817,7 @@
     }
 
     const a = st.agents[agentIndex];
-    if (el.matches && el.matches(".about-content p")) {
+    if (el.matches && el.matches(".about-content p, .card, .documentation-gallery")) {
       await replicateLayoutFromPrevious(st, el, agentIndex);
       if (!st.running) return;
     }
