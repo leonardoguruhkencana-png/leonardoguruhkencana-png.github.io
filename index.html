@@ -3691,7 +3691,7 @@ footer{background:#030711;border-top-color:rgba(36,217,255,.2)}
 </div>
 
 
-<script src="swarm-engine.js?v=swarm-20261212-68"></script>
+<script src="swarm-engine.js?v=swarm-live-20261213-01"></script>
 <script>
 /* =========================================
    LEONARDO GURUH KENCANA
@@ -4052,54 +4052,6 @@ console.log("Leonardo Guruh Kencana Portfolio Ready.");
 </script>
 
 
-<script id="leo-multi-cursor-trail-script">
-(() => {
-  const finePointer = window.matchMedia('(hover:hover) and (pointer:fine)');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (!finePointer.matches || reduced.matches) return;
-  const colors = ['#24d9ff','#54e5ff','#168bff','#72f0ff','#3bb7ff','#9af1ff','#16c4d9','#4da8ff','#a0eaff','#20a8d8','#66eaff','#8bcfff'];
-  const layer = document.createElement('div');
-  layer.id = 'leo-cursor-layer';
-  layer.setAttribute('aria-hidden','true');
-  const pointerSvg = color => '<svg viewBox="0 0 24 32" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="'+color+'" stroke="#080808" stroke-width="1.45" stroke-linejoin="round"/></svg>';
-  const agents = colors.map((color, i) => {
-    const el = document.createElement('div');
-    el.className = 'leo-trail-pointer';
-    el.innerHTML = pointerSvg(color);
-    layer.appendChild(el);
-    return {el, x: innerWidth/2, y: innerHeight/2, color, delay: i};
-  });
-  const core = document.createElement('div');
-  core.id = 'leo-cursor-core';
-  core.innerHTML = pointerSvg('#f5f0e5');
-  layer.appendChild(core);
-  document.body.appendChild(layer);
-  let mouseX = innerWidth/2, mouseY = innerHeight/2, active = false, raf = 0;
-  const history = Array.from({length: 90}, () => ({x:mouseX,y:mouseY}));
-  function onMove(e) { mouseX=e.clientX; mouseY=e.clientY; active=true; }
-  function animate() {
-    history.unshift({x:mouseX,y:mouseY});
-    history.length = 90;
-    agents.forEach((agent,i) => {
-      const point = history[Math.min(history.length-1, (i+1)*5)];
-      agent.x += (point.x-agent.x)*.34;
-      agent.y += (point.y-agent.y)*.34;
-      agent.el.style.transform = 'translate3d('+agent.x+'px,'+agent.y+'px,0)';
-      agent.el.style.opacity = active ? String(Math.max(.12,.78-i*.047)) : '0';
-    });
-    core.style.transform = 'translate3d('+mouseX+'px,'+mouseY+'px,0)';
-    core.style.opacity = active ? '1' : '0';
-    raf = requestAnimationFrame(animate);
-  }
-  window.addEventListener('pointermove', onMove, {passive:true});
-  window.addEventListener('pointerleave', () => { active=false; }, {passive:true});
-  window.addEventListener('blur', () => { active=false; });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { cancelAnimationFrame(raf); }
-    else if (!reduced.matches) animate();
-  });
-  animate();
-})();
-</script>
+
 </body>
 </html>
