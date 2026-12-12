@@ -153,7 +153,12 @@
       const items = Array.from(clone.querySelectorAll("[data-swarm-item]"));
       items.forEach((el, itemIndex) => {
         const rect = el.getBoundingClientRect();
-        if (rect.width < 3 || rect.height < 3) return;
+        // Hidden zero-size markers cannot be animated; reveal them immediately
+        // so they never remain invisible after the rebuild.
+        if (rect.width < 3 || rect.height < 3) {
+          el.classList.add("swarm-built");
+          return;
+        }
         const label = (el.getAttribute("data-swarm-item") || el.tagName).trim();
         st.tasks.push({el, label, order:index * 1000 + itemIndex});
       });
