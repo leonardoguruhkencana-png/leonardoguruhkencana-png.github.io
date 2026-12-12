@@ -3052,7 +3052,7 @@ async function startMultiCursorBuild() {
   style.textContent = `
     body.portfolio-building header,body.portfolio-building section,body.portfolio-building footer{visibility:hidden}
     body.portfolio-building header *,body.portfolio-building section *,body.portfolio-building footer *{visibility:hidden}
-    body.portfolio-building .swarm-reveal,body.portfolio-building .swarm-reveal *{visibility:visible!important;opacity:1!important;filter:none!important}
+    body.portfolio-building .swarm-reveal,body.portfolio-building .swarm-reveal *{visibility:visible!important;filter:none!important}
     .swarm-reveal.swarm-sweep{clip-path:inset(0 0 0 0)!important}
     #leo-swarm-hud{position:fixed;z-index:1000005;top:16px;left:16px;max-width:min(330px,calc(100vw - 32px));padding:11px 14px;border:1px solid #d6b56d70;border-radius:7px;background:rgba(8,8,8,.9);color:#f5f0e5;font:10px/1.6 Arial,sans-serif;letter-spacing:1px;box-shadow:0 8px 28px #0009;pointer-events:none;backdrop-filter:blur(12px)}
     #leo-swarm-hud strong{display:block;color:#d6b56d;font-size:9px;margin-bottom:3px}
@@ -3062,7 +3062,7 @@ async function startMultiCursorBuild() {
     .leo-swarm-cursor span{position:absolute;left:17px;top:17px;padding:4px 7px;border-radius:3px;color:#080808;background:var(--agent-color);font:700 8px Arial,sans-serif;white-space:nowrap;letter-spacing:.5px}
     .leo-swarm-select{position:fixed;z-index:1000003;border:1px solid var(--agent-color);background:rgba(214,181,109,.07);box-shadow:0 0 18px rgba(214,181,109,.16);pointer-events:none;opacity:0;transition:opacity .18s}
     .leo-swarm-select.active{opacity:1}
-    .leo-swarm-ghost{position:fixed;z-index:1000006;min-width:112px;max-width:190px;padding:10px 12px;border:1px solid var(--agent-color);border-radius:5px;background:#17140f;color:#f0d99c;font:9px Arial,sans-serif;letter-spacing:1px;box-shadow:0 10px 28px #0009;pointer-events:none;transition:left .7s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1)}
+    .leo-swarm-ghost{position:fixed;z-index:1000006;min-width:112px;min-height:54px;max-width:190px;padding:10px 12px;border:1px solid var(--agent-color);border-radius:5px;background:linear-gradient(135deg,rgba(214,181,109,.18),rgba(23,20,15,.96));color:#f0d99c;font:9px Arial,sans-serif;letter-spacing:1px;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 10px 28px #0009,0 0 18px color-mix(in srgb,var(--agent-color) 35%,transparent);pointer-events:none;transition:left .7s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1),width .35s,height .35s}
     #leo-build-loading{position:fixed;inset:0;z-index:1000002;background:radial-gradient(ellipse at center,#211a10,#080808 72%);display:grid;place-items:center;color:#f5f0e5;opacity:1;transition:opacity .5s}
     #leo-build-loading.leo-load-exit{opacity:0}
     .leo-load-content{position:relative;z-index:2;width:min(520px,82vw);text-align:center}
@@ -3191,14 +3191,18 @@ async function startMultiCursorBuild() {
     const ghost = document.createElement("div");
     ghost.className = "leo-swarm-ghost";
     ghost.style.setProperty("--agent-color", agents[agent].color);
-    ghost.textContent = label;
-    Object.assign(ghost.style,{left:(sx-48)+"px",top:(sy-18)+"px"});
+    ghost.textContent = "＋ " + label;
+    Object.assign(ghost.style,{left:(sx-48)+"px",top:(sy-27)+"px",width:Math.max(112,Math.min(190,r.width))+"px",height:Math.max(54,Math.min(110,r.height))+"px"});
     document.body.appendChild(ghost);
     const p = pointOf(target);
-    ghost.style.left = (p.x-48)+"px";
-    ghost.style.top = (p.y-18)+"px";
+    await pause(90);
+    ghost.style.left = Math.max(8,Math.min(window.innerWidth-ghost.offsetWidth,p.x-ghost.offsetWidth/2))+"px";
+    ghost.style.top = Math.max(70,Math.min(window.innerHeight-ghost.offsetHeight,p.y-ghost.offsetHeight/2))+"px";
     await move(agent, p.x, p.y);
     await clickAt(agent);
+    ghost.textContent = "✓ " + label + " PLACED";
+    ghost.style.background = "rgba(214,181,109,.24)";
+    await pause(420);
     ghost.remove();
     await reveal(agent, target, label);
   };
