@@ -827,12 +827,24 @@
     let label = "COMPONENT";
     const isAboutParagraph = target.matches(".about-content p");
 
-    if (isSwarmTextTarget(target)) {
-      // Text is copied only from an already-built text node inside the same
+    if (isAboutParagraph) {
+      // About paragraph 1 is always typed from scratch. Paragraphs 2 and 3
+      // both copy only paragraph 1, never paragraph 2 or any other text.
+      const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
+      const paragraphIndex = paragraphs.indexOf(target);
+      if (paragraphIndex <= 0 || !paragraphs[0].classList.contains("swarm-built")) return;
+      source = paragraphs[0];
+      label = "ABOUT PARAGRAPH 1";
+    } else if (target.closest && target.closest(".about-content")) {
+      // Other text in About (name, headings, etc.) gets its own typing cursor.
+      // It must not trigger copy/paste from neighboring text.
+      return;
+    } else if (isSwarmTextTarget(target)) {
+      // Other sections copy only from an already-built text node in the
       // nearest component/column. No cross-section or global text hand-off.
       source = previousBuiltTextInScope(st, target);
       if (!source) return;
-      label = isAboutParagraph ? "LOCAL PARAGRAPH" : "LOCAL COMPONENT TEXT";
+      label = "LOCAL COMPONENT TEXT";
     } else {
       // Structural components copy from the preceding completed component
       // in their own column, so each column develops its own copy lineage.
@@ -922,8 +934,8 @@
     }
 
     const isAboutParagraph = el.matches && el.matches(".about-content p");
-    // Keep one cursor for the complete About paragraph sequence. It finishes
-    // paragraph 1, travels downward, then types paragraph 2 and paragraph 3.
+    // Keep one dedicated typing cursor for the About paragraph sequence.
+    // Paragraph 1 is typed from scratch; paragraphs 2 and 3 copy only it.
     if (isAboutParagraph) {
       if (Number.isInteger(st.aboutCursorIndex)) agentIndex = st.aboutCursorIndex;
       else st.aboutCursorIndex = agentIndex;
