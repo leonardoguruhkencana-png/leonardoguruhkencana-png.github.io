@@ -644,8 +644,9 @@ footer span {
     transition-duration: .01ms !important;
   }
 }
-  
+
 /* DOCUMENTATION CATEGORY */
+
 .documentation-categories {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -704,7 +705,6 @@ footer span {
   margin-bottom: 20px;
 }
 
-
 /* NETWORK DIAGRAM GALLERY */
 
 .network-image-grid {
@@ -730,7 +730,6 @@ footer span {
 /* MOBILE RESPONSIVE */
 
 @media (max-width: 600px) {
-
   .documentation-categories {
     gap: 10px;
   }
@@ -746,11 +745,12 @@ footer span {
   .network-image-grid {
     grid-template-columns: 1fr;
   }
-  
-  .network-image-grid img { height: 320px; }
+
+  .network-image-grid img {
+    height: 320px;
+  }
 }
 
-  
 /* =================================
    INTRO SCREEN - NETWORK ENGINEER
 ================================= */
@@ -825,8 +825,13 @@ footer span {
   background: #080808;
 }
 
-.intro-network::before { left: 0; }
-.intro-network::after { right: 0; }
+.intro-network::before {
+  left: 0;
+}
+
+.intro-network::after {
+  right: 0;
+}
 
 .intro-button {
   padding: 15px 32px;
@@ -870,13 +875,25 @@ footer span {
 }
 
 @keyframes introAppear {
-  from { opacity: 0; transform: translateY(25px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes orbitPulse {
-  0%, 100% { transform: scale(.95); opacity: .4; }
-  50% { transform: scale(1.05); opacity: 1; }
+  0%, 100% {
+    transform: scale(.95);
+    opacity: .4;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
 }
 
 /* =================================
@@ -939,7 +956,6 @@ footer span {
   }
 }
 
-
 /* GOLDEN NETWORK PARTICLE ANIMATION */
 
 #intro-network-canvas {
@@ -977,7 +993,6 @@ footer span {
     rgba(0,0,0,.25) 100%
   );
 }
-
 
 /* =========================================
    GLOBAL NETWORK BACKGROUND ANIMATION
@@ -1232,7 +1247,6 @@ footer > p {
   }
 }
 
-
 /* =========================================
    FIX REVEAL + HOVER ANIMATION
 ========================================= */
@@ -1302,7 +1316,6 @@ footer > p {
   transform: translate(-50%, -50%) scale(.65);
 }
 
-
 /* =====================================
    FUTURISTIC WEBSITE ASSEMBLY EFFECT
 ===================================== */
@@ -1344,10 +1357,20 @@ footer > p {
 }
 
 @keyframes scanScreen {
-  0% { top: -5%; opacity: 0; }
-  10% { opacity: .8; }
-  90% { opacity: .8; }
-  100% { top: 105%; opacity: 0; }
+  0% {
+    top: -5%;
+    opacity: 0;
+  }
+  10% {
+    opacity: .8;
+  }
+  90% {
+    opacity: .8;
+  }
+  100% {
+    top: 105%;
+    opacity: 0;
+  }
 }
 
 /* Cursor tambahan */
@@ -1409,8 +1432,14 @@ footer > p {
 }
 
 @keyframes cursorPulse {
-  0%, 100% { transform: scale(.8); opacity: .55; }
-  50% { transform: scale(1.2); opacity: 1; }
+  0%, 100% {
+    transform: scale(.8);
+    opacity: .55;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
 }
 
 /* Optimasi layar HP */
@@ -1427,7 +1456,6 @@ footer > p {
     animation: none !important;
   }
 }
-
 
 /* =========================================
    MULTI CURSOR WEBSITE BUILDER
@@ -1544,7 +1572,6 @@ footer > p {
   }
 }
 
-
 /* ===== PORTFOLIO BUILD PRESENTATION ===== */
 
 .build-cursor {
@@ -1654,7 +1681,9 @@ footer > p {
     font-size: 10px;
   }
 }
+
 /* DISABLE OLD CURSOR EFFECTS */
+
 .demo-cursor,
 .assembly-cursor,
 .builder-cursor,
@@ -1764,7 +1793,6 @@ footer > p {
   }
 }
 
-
 /* =================================
    MULTI CURSOR COMPONENTS
 ================================= */
@@ -1775,7 +1803,6 @@ footer > p {
   pointer-events: none;
 }
 
-/* WADAH SETIAP CURSOR */
 .build-agent {
   position: absolute;
   display: flex;
@@ -1792,7 +1819,6 @@ footer > p {
   opacity: 1;
 }
 
-/* GOLD OUTLINE POINTER */
 .build-pointer {
   display: block;
   width: 28px;
@@ -1805,7 +1831,6 @@ footer > p {
   filter: drop-shadow(0 0 5px rgba(214,181,109,.8));
 }
 
-/* LABEL CURSOR */
 .build-agent-label {
   background: rgba(214,181,109,.13);
   border: 1px solid rgba(214,181,109,.55);
@@ -1817,7 +1842,6 @@ footer > p {
   box-shadow: 0 5px 25px rgba(0,0,0,.4);
 }
 
-/* CURSOR MOVEMENT */
 @keyframes agentFloat {
   0%, 100% {
     transform: translate(0,0);
@@ -1826,7 +1850,6 @@ footer > p {
     transform: translate(9px,-7px);
   }
 }
-
 
 /* FIVE MULTI-CURSOR BUILD SCREEN */
 
@@ -1915,7 +1938,6 @@ footer > p {
   margin-top: 15px;
 }
 
-
 .build-agent {
   position: absolute;
   left: 50%;
@@ -1961,7 +1983,6 @@ footer > p {
   white-space: nowrap;
 }
 
-
 /* =====================================
    PORTFOLIO CONSTRUCTION ANIMATION
 ===================================== */
@@ -1994,9 +2015,10 @@ body.portfolio-building section.build-visible .reveal {
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, -50%);
-  transition: left .8s cubic-bezier(.2,.8,.2,1),
-              top .8s cubic-bezier(.2,.8,.2,1),
-              opacity .4s ease;
+  transition:
+    left .8s cubic-bezier(.2,.8,.2,1),
+    top .8s cubic-bezier(.2,.8,.2,1),
+    opacity .4s ease;
   display: block !important;
 }
 
@@ -2054,6 +2076,8 @@ body.portfolio-building section.build-visible .reveal {
   outline-offset: 5px;
   box-shadow: 0 0 25px rgba(214,181,109,.25) !important;
 }
+
+/* PORTFOLIO OUTRO */
 
 #portfolio-outro {
   position: fixed;
@@ -2122,45 +2146,37 @@ body.portfolio-building section.build-visible .reveal {
   }
 }
 
-
 /* =====================================
    FINAL PORTFOLIO BUILDER ENHANCEMENT
 ===================================== */
 
-/* Efek klik pada kursor */
 .build-cursor.working {
   transform: translate(-50%, -50%) scale(.8);
 }
 
-/* Animasi panel saat sedang disusun */
 .builder-panel {
   will-change: transform, opacity, filter;
 }
 
-/* Efek pemasangan foto */
 .builder-image {
   will-change: transform, opacity, filter;
 }
 
-/* Efek pengetikan identitas */
 .builder-typing {
   display: inline-block;
   border-right: 2px solid #d6b56d;
   animation: typingBlink .7s step-end infinite;
 }
 
-/* Efek garis seleksi */
 .build-selection {
   pointer-events: none;
   box-sizing: border-box;
 }
 
-/* Animasi akhir */
 #portfolio-outro {
   backdrop-filter: blur(5px);
 }
 
-/* Tampilan mobile */
 @media (max-width: 600px) {
   .build-cursor .cursor-name {
     max-width: 125px;
@@ -2170,6 +2186,152 @@ body.portfolio-building section.build-visible .reveal {
 
   .build-selection::before {
     font-size: 8px;
+  }
+}
+
+/* =========================================
+   GOLDEN STAR BACKGROUND - MULTI BUILD SCREEN
+========================================= */
+
+#multi-build-screen {
+  isolation: isolate;
+}
+
+#multi-build-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, rgba(240,217,156,.9) 50%, transparent 100%),
+    radial-gradient(2px 2px at 25% 75%, rgba(214,181,109,.8) 50%, transparent 100%),
+    radial-gradient(1px 1px at 40% 35%, rgba(255,255,255,.8) 50%, transparent 100%),
+    radial-gradient(2px 2px at 60% 15%, rgba(240,217,156,.8) 50%, transparent 100%),
+    radial-gradient(1px 1px at 75% 65%, rgba(255,255,255,.8) 50%, transparent 100%),
+    radial-gradient(2px 2px at 90% 40%, rgba(214,181,109,.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 15% 90%, rgba(240,217,156,.8) 50%, transparent 100%),
+    radial-gradient(2px 2px at 85% 90%, rgba(214,181,109,.7) 50%, transparent 100%);
+  background-size: 350px 350px;
+  animation: goldenStarsMove 18s linear infinite;
+  opacity: .75;
+}
+
+#multi-build-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 10%,
+    rgba(0,0,0,.45) 100%
+  );
+}
+
+#multi-build-screen .build-stage {
+  position: relative;
+  z-index: 2;
+}
+
+#multi-build-screen .build-team {
+  z-index: 3;
+}
+
+@keyframes goldenStarsMove {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 350px 350px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #multi-build-screen::before {
+    animation: none;
+  }
+}
+
+
+/* =========================================
+   PORTFOLIO BUILDING EFFECTS
+========================================= */
+
+/* INTRO EXIT */
+#intro-screen {
+  transition: opacity 0.9s ease, visibility 0.9s ease;
+}
+
+#intro-screen.intro-exit {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* SECTION BUILD HIGHLIGHT */
+.builder-highlight {
+  position: relative;
+  z-index: 2;
+  outline: 1px solid rgba(214, 181, 109, 0.75);
+  box-shadow:
+    0 0 15px rgba(214, 181, 109, 0.18),
+    0 0 35px rgba(214, 181, 109, 0.12);
+  transition: outline 0.5s ease, box-shadow 0.5s ease;
+}
+
+/* TEAM CURSOR */
+.portfolio-team-cursor {
+  will-change: left, top, opacity;
+  filter: drop-shadow(0 0 5px rgba(214, 181, 109, 0.3));
+}
+
+/* BUILD CONSOLE */
+#portfolio-build-console {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* CLOSING SECTION */
+.closing-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.closing-section.closing-ready {
+  animation: closingReveal 1.2s ease both;
+}
+
+@keyframes closingReveal {
+  from {
+    opacity: 0.45;
+    filter: brightness(0.5);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+/* SMOOTH SCROLL */
+html {
+  scroll-behavior: smooth;
+}
+
+/* MOBILE ADJUSTMENT */
+@media (max-width: 600px) {
+  #portfolio-build-console {
+    bottom: 12px;
+    font-size: 10px;
+  }
+
+  .portfolio-team-cursor {
+    font-size: 8px;
+  }
+
+  .builder-highlight {
+    outline-offset: 2px;
   }
 }
 
@@ -2223,48 +2385,36 @@ body.portfolio-building section.build-visible .reveal {
 
 </head>
 
+
 <body>
-  
+
 <!-- INTRO SCREEN -->
 <div id="intro-screen">
-
-  <!-- ANIMATED GOLDEN NETWORK -->
   <canvas id="intro-network-canvas"></canvas>
-
   <div class="intro-orbit"></div>
+
   <div class="intro-content">
     <p class="intro-label">PERSONAL PORTFOLIO</p>
-
-    <h1>
-      LEONARDO<br>
-      GURUH KENCANA
-    </h1>
-
-    <p class="intro-role">
-      NETWORK ENGINEER · INFRASTRUCTURE · CONNECTIVITY
-    </p>
-
+    <h1>LEONARDO<br>GURUH KENCANA</h1>
+    <p class="intro-role">NETWORK ENGINEER · INFRASTRUCTURE · CONNECTIVITY</p>
     <div class="intro-network"></div>
 
     <button class="intro-button" onclick="enterWebsite()">
       INITIALIZE CONNECTION
     </button>
 
-    <p class="intro-footer">
-      DESIGNING CONNECTIONS · BUILDING NETWORKS
-    </p>
+    <p class="intro-footer">DESIGNING CONNECTIONS · BUILDING NETWORKS</p>
   </div>
 </div>
 
-<!-- GLOBAL NETWORK BACKGROUND -->
+<!-- BACKGROUND -->
 <canvas id="page-network-canvas"></canvas>
 
-<!-- MP3 BACKGROUND MUSIC -->
 <audio id="background-music" loop preload="auto">
   <source src="backsound%20portofolio%20leo.mp3" type="audio/mpeg">
 </audio>
-  
 
+<!-- NAVBAR -->
 <header>
   <div class="navbar">
     <div class="logo">LEONARDO GURUH KENCANA.</div>
@@ -2280,18 +2430,11 @@ body.portfolio-building section.build-visible .reveal {
 </header>
 
 <!-- HERO -->
-
 <section class="hero" id="home">
   <div class="container hero-content">
-
     <div class="hero-text">
       <div class="tagline">NETWORK ENGINEER | TECHNOLOGY ENTHUSIAST</div>
-
-      <h1>
-        LEONARDO<br>
-        <span class="gold">GURUH KENCANA</span>
-      </h1>
-
+      <h1>LEONARDO<br><span class="gold">GURUH KENCANA</span></h1>
       <div class="gold-line"></div>
 
       <p class="hero-description">
@@ -2315,12 +2458,10 @@ body.portfolio-building section.build-visible .reveal {
              class="hero-photo">
       </div>
     </div>
-
   </div>
 </section>
 
 <!-- ABOUT -->
-
 <section class="about" id="about">
   <div class="container">
     <div class="section-heading reveal">
@@ -2336,36 +2477,31 @@ body.portfolio-building section.build-visible .reveal {
 
       <h3>Leonardo Guruh Kencana</h3>
 
-      
-<p>
-  Saya adalah Leonardo Guruh Kencana, seorang Network Engineer
-  yang memiliki pengalaman dalam pembangunan, instalasi,
-  konfigurasi, pemeliharaan, dan troubleshooting infrastruktur
-  jaringan internet serta sistem CCTV.
-</p>
+      <p>
+        Saya adalah Leonardo Guruh Kencana, seorang Network Engineer
+        yang memiliki pengalaman dalam pembangunan, instalasi,
+        konfigurasi, pemeliharaan, dan troubleshooting infrastruktur
+        jaringan internet serta sistem CCTV.
+      </p>
 
-<p>
-  Saya memiliki kompetensi dalam Network Infrastructure,
-  Fiber Optic, FTTH, LAN Structured Cabling, Routing & Switching,
-  Wireless Networking, CCTV Systems, konfigurasi perangkat,
-  serta analisis dan penyelesaian permasalahan jaringan.
-</p>
+      <p>
+        Saya memiliki kompetensi dalam Network Infrastructure,
+        Fiber Optic, FTTH, LAN Structured Cabling, Routing & Switching,
+        Wireless Networking, CCTV Systems, konfigurasi perangkat,
+        serta analisis dan penyelesaian permasalahan jaringan.
+      </p>
 
-<p>
-  Selain pekerjaan teknis di lapangan, saya juga memiliki
-  pengalaman dalam perancangan Network Topology, Network Layout,
-  Fiber Riser Diagram, Fiber Optic Backbone Diagram,
-  dan dokumentasi teknis infrastruktur jaringan.
-  Saya juga terbiasa melakukan koordinasi pekerjaan teknisi
-  dan pengelolaan aktivitas instalasi jaringan.
-</p>
-
+      <p>
+        Selain pekerjaan teknis di lapangan, saya juga memiliki
+        pengalaman dalam perancangan Network Topology, Network Layout,
+        Fiber Riser Diagram, Fiber Optic Backbone Diagram,
+        dan dokumentasi teknis infrastruktur jaringan.
+      </p>
     </div>
   </div>
 </section>
 
 <!-- JOURNEY -->
-
 <section class="journey" id="journey">
   <div class="container">
     <div class="section-heading reveal">
@@ -2375,7 +2511,6 @@ body.portfolio-building section.build-visible .reveal {
     </div>
 
     <div class="cards">
-
       <div class="card reveal">
         <div class="card-number">01 / PROFILE</div>
         <h3>Profil</h3>
@@ -2385,10 +2520,8 @@ body.portfolio-building section.build-visible .reveal {
         <div class="card-detail">
           <h4>Latar Belakang</h4>
           <p>Saya adalah Leonardo Guruh Kencana, seorang individu yang memiliki ketertarikan dalam bidang teknologi, khususnya jaringan komputer dan infrastruktur jaringan.</p>
-
           <h4>Minat dan Ketertarikan</h4>
           <p>Saya memiliki minat dalam Network Engineering, Fiber Optic, konfigurasi perangkat jaringan, serta pengembangan teknologi informasi.</p>
-
           <h4>Prinsip Pribadi</h4>
           <p>Terus belajar, mengembangkan kemampuan, dan membangun pengalaman untuk menjadi pribadi yang lebih baik.</p>
         </div>
@@ -2403,10 +2536,8 @@ body.portfolio-building section.build-visible .reveal {
         <div class="card-detail">
           <h4>Pengalaman Kerja</h4>
           <p>Saya mendapatkan pengalaman di beberapa perusahaan, khususnya dalam bidang Network Engineering.</p>
-
           <h4>Proyek</h4>
           <p>Area proyek yang sering saya kunjungi yaitu gedung properti di daerah Jakarta dan Tangerang.</p>
-
           <h4>Pencapaian</h4>
           <p>Bagian ini menjadi ruang untuk menampilkan pencapaian, pelatihan, sertifikasi, dan kemampuan yang telah saya kembangkan.</p>
         </div>
@@ -2421,24 +2552,19 @@ body.portfolio-building section.build-visible .reveal {
         <div class="card-detail">
           <h4>Visi Karier</h4>
           <p>Menjadi profesional yang kompeten dan berkembang di bidang Network Engineering.</p>
-
           <h4>Pengembangan Diri</h4>
           <p>Terus meningkatkan kemampuan teknis, memperluas wawasan, dan mengikuti perkembangan teknologi.</p>
-
           <h4>Tujuan Masa Depan</h4>
           <p>Membangun karier yang profesional dan memberikan kontribusi positif di bidang teknologi informasi.</p>
         </div>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- TECHNICAL FOCUS -->
-
+<!-- SKILLS -->
 <section class="skills" id="skills">
   <div class="container">
-
     <div class="section-heading reveal">
       <small>PROFESSIONAL TECHNICAL EXPERTISE</small>
       <h2>Network Engineering Expertise</h2>
@@ -2450,93 +2576,58 @@ body.portfolio-building section.build-visible .reveal {
     </div>
 
     <div class="skill-grid">
-
       <div class="skill-item reveal">
         <div class="skill-icon">⌘</div>
         <h3>Network Infrastructure</h3>
-        <p>
-          Network Installation, Routing & Switching,
-          Network Configuration, Maintenance,
-          Connectivity Analysis, dan Troubleshooting.
-        </p>
+        <p>Network Installation, Routing & Switching, Network Configuration, Maintenance, Connectivity Analysis, dan Troubleshooting.</p>
       </div>
 
       <div class="skill-item reveal">
         <div class="skill-icon">⌁</div>
         <h3>Fiber Optic & FTTH</h3>
-        <p>
-          Fiber Optic Infrastructure, Backbone,
-          Fiber Optic Jointing, FTTH Installation,
-          dan Optical Network Distribution.
-        </p>
+        <p>Fiber Optic Infrastructure, Backbone, Fiber Optic Jointing, FTTH Installation, dan Optical Network Distribution.</p>
       </div>
 
       <div class="skill-item reveal">
         <div class="skill-icon">◎</div>
         <h3>LAN & Wireless Networking</h3>
-        <p>
-          Structured Cabling UTP Cat5e/Cat6,
-          Wireless Access Point, LAN Installation,
-          dan Network Device Configuration.
-        </p>
+        <p>Structured Cabling UTP Cat5e/Cat6, Wireless Access Point, LAN Installation, dan Network Device Configuration.</p>
       </div>
 
       <div class="skill-item reveal">
         <div class="skill-icon">◇</div>
         <h3>CCTV Systems</h3>
-        <p>
-          CCTV Infrastructure, IP Camera Installation,
-          NVR & XVR Configuration, Monitoring,
-          dan CCTV Troubleshooting.
-        </p>
+        <p>CCTV Infrastructure, IP Camera Installation, NVR & XVR Configuration, Monitoring, dan CCTV Troubleshooting.</p>
       </div>
 
       <div class="skill-item reveal">
         <div class="skill-icon">▤</div>
         <h3>Network Design</h3>
-        <p>
-          Network Topology Diagram, Network Layout,
-          Fiber Riser Diagram, dan Fiber Optic
-          Backbone Diagram.
-        </p>
+        <p>Network Topology Diagram, Network Layout, Fiber Riser Diagram, dan Fiber Optic Backbone Diagram.</p>
       </div>
 
       <div class="skill-item reveal">
         <div class="skill-icon">⚙</div>
         <h3>Technical Documentation</h3>
-        <p>
-          Network Design Documentation, Installation
-          Reports, Infrastructure Mapping,
-          dan Technical Project Documentation.
-        </p>
+        <p>Network Design Documentation, Installation Reports, Infrastructure Mapping, dan Technical Project Documentation.</p>
       </div>
 
       <div class="skill-item reveal">
         <div class="skill-icon">⌖</div>
         <h3>Network Analysis</h3>
-        <p>
-          Network Performance Analysis, Connectivity
-          Testing, Fault Identification,
-          dan Technical Problem Solving.
-        </p>
+        <p>Network Performance Analysis, Connectivity Testing, Fault Identification, dan Technical Problem Solving.</p>
       </div>
 
       <div class="skill-item reveal">
         <div class="skill-icon">♧</div>
         <h3>Technical Coordination</h3>
-        <p>
-          Technical Team Coordination, Installation
-          Supervision, Field Work Management,
-          dan Project Implementation.
-        </p>
+        <p>Technical Team Coordination, Installation Supervision, Field Work Management, dan Project Implementation.</p>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- EXPERIENCE TIMELINE -->
-
+<!-- EXPERIENCE -->
 <section class="experience" id="experience">
   <div class="container">
     <div class="section-heading reveal">
@@ -2546,33 +2637,24 @@ body.portfolio-building section.build-visible .reveal {
     </div>
 
     <div class="timeline">
-
       <div class="timeline-item reveal">
         <h3>Pengalaman</h3>
-        <p>
-         - PT. Infra Solution - Teknisi Infrastruktur Jaringan Telekomunikasi - 1 Tahun
-        </p>
-        <p> 
-        - PT. Quantum Tera Network - Teknisi Infrastruktur Jaringan Internet - 3 Tahun
-        </p>
-        <p>
-         - PT. Quantum Asianet - Teknisi Jointer - Kurang dari 1 Tahun
-         </p>
-           <p>
-         - PT. Mitra Sinergi Telematika - Teknisi IKR - Kurang dari 1 tahun
-        </p>
+        <p>- PT. Infra Solution - Teknisi Infrastruktur Jaringan Telekomunikasi - 1 Tahun</p>
+        <p>- PT. Quantum Tera Network - Teknisi Infrastruktur Jaringan Internet - 3 Tahun</p>
+        <p>- PT. Quantum Asianet - Teknisi Jointer - Kurang dari 1 Tahun</p>
+        <p>- PT. Mitra Sinergi Telematika - Teknisi IKR - Kurang dari 1 Tahun</p>
       </div>
 
       <div class="timeline-item reveal">
         <h3>Pengembangan Kompetensi</h3>
-       <p>
-    Terus mengembangkan kemampuan dalam pembangunan,
-    instalasi, konfigurasi, dan pemeliharaan infrastruktur
-    jaringan internet. Memperdalam pemahaman Fiber Optic,
-    FTTH, LAN, Routing & Switching, sistem CCTV,
-    Network Design, serta troubleshooting untuk mendukung
-    kebutuhan konektivitas dan infrastruktur teknologi.
-       </p>
+        <p>
+          Terus mengembangkan kemampuan dalam pembangunan,
+          instalasi, konfigurasi, dan pemeliharaan infrastruktur
+          jaringan internet. Memperdalam pemahaman Fiber Optic,
+          FTTH, LAN, Routing & Switching, sistem CCTV,
+          Network Design, serta troubleshooting untuk mendukung
+          kebutuhan konektivitas dan infrastruktur teknologi.
+        </p>
       </div>
 
       <div class="timeline-item reveal">
@@ -2582,110 +2664,64 @@ body.portfolio-building section.build-visible .reveal {
           dan membangun perjalanan karier yang lebih baik.
         </p>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- PROJECTS -->
-
-
+<!-- PROJECT DOCUMENTATION -->
 <section class="projects" id="projects">
   <div class="container">
-
-    <!-- JUDUL PROJECT DOCUMENTATION -->
     <div class="section-heading reveal">
       <small>SELECTED WORKS</small>
       <h2>Project Documentation</h2>
-      <p>Dokumentasi perjalanan dan aktivitas</p>
+      <p>Dokumentasi perjalanan dan aktivitas.</p>
     </div>
 
-    <!-- DUA KOTAK KATEGORI -->
     <div class="documentation-categories">
-
-      <!-- KATEGORI PROJECT DOCUMENTATION -->
       <button class="documentation-category"
-        onclick="showDocumentation('project-gallery', this)">
-
+              onclick="showDocumentation('project-gallery', this)">
         <span class="category-icon">📁</span>
         <span class="category-title">Project Documentation</span>
         <span class="category-subtitle">View project photos</span>
-
       </button>
 
-      <!-- KATEGORI LAYOUT NETWORK DIAGRAM -->
       <button class="documentation-category"
-        onclick="showDocumentation('network-gallery', this)">
-
+              onclick="showDocumentation('network-gallery', this)">
         <span class="category-icon">🌐</span>
         <span class="category-title">Layout Network Diagram</span>
         <span class="category-subtitle">View network diagrams</span>
-
       </button>
-
     </div>
-    
-<!-- GALERI PROJECT DOCUMENTATION -->
-<div id="project-gallery" class="documentation-gallery">
 
-  <h3>Project Documentation</h3>
-
-  <div class="network-image-grid">
-
-    <img src="IMG-20261202-WA0083.jpg"
-         alt="Dokumentasi pekerjaan konfigurasi perangkat">
-
-    <img src="IMG-20261202-WA0081.jpg"
-         alt="Dokumentasi design layout">
-
-    <img src="nama-foto-3.jpg"
-         alt="Dokumentasi instalasi perangkat jaringan">
-
-  </div>
-
-</div>
-
-
-    <!-- GALERI LAYOUT NETWORK DIAGRAM -->
-    <div id="network-gallery" class="documentation-gallery">
-
-      <h3>Network Diagram Design</h3>
-
+    <div id="project-gallery" class="documentation-gallery">
+      <h3>Project Documentation</h3>
       <div class="network-image-grid">
-
-        <img class="image-potrait1"
-             src="IMG-20261202-WA0071.jpg"
-             alt="Layout Network Diagram 1">
-
-        <img class="image-portrait"
-             src="IMG-20261202-WA0084.jpg"
-             alt="Layout Network Diagram 2">
-
-        <img class="image-two"
-             src="IMG-20261202-WA0086.jpg"
-             alt="Layout Network Diagram 3">
-
+        <img src="IMG-20261202-WA0083.jpg" alt="Dokumentasi pekerjaan konfigurasi perangkat">
+        <img src="IMG-20261202-WA0081.jpg" alt="Dokumentasi design layout">
+        <img src="nama-foto-3.jpg" alt="Dokumentasi instalasi perangkat jaringan">
       </div>
-
     </div>
 
+    <div id="network-gallery" class="documentation-gallery">
+      <h3>Network Diagram Design</h3>
+      <div class="network-image-grid">
+        <img class="image-potrait1" src="IMG-20261202-WA0071.jpg" alt="Layout Network Diagram 1">
+        <img class="image-portrait" src="IMG-20261202-WA0084.jpg" alt="Layout Network Diagram 2">
+        <img class="image-two" src="IMG-20261202-WA0086.jpg" alt="Layout Network Diagram 3">
+      </div>
+    </div>
   </div>
 </section>
 
-
 <!-- QUOTE -->
-
 <section class="quote">
   <div class="container reveal">
     <h2>Every Journey Has a Story.</h2>
-    <p>
-      "Built by Experience, Driven by Purpose."
-    </p>
+    <p>"Built by Experience, Driven by Purpose."</p>
   </div>
 </section>
 
 <!-- CONTACT -->
-
 <section class="contact" id="contact">
   <div class="container">
     <div class="section-heading reveal">
@@ -2700,19 +2736,9 @@ body.portfolio-building section.build-visible .reveal {
     </p>
 
     <div class="contact-buttons reveal">
-      <a href="mailto:leonardoguruhkencana@gmail.com" class="btn">
-        EMAIL SAYA
-      </a>
-
-      <a href="https://wa.me/6285280138898"
-         class="btn" target="_blank" rel="noopener noreferrer">
-        WHATSAPP
-      </a>
-
-      <a href="https://www.instagram.com/leonardogk__/"
-         class="btn" target="_blank" rel="noopener noreferrer">
-        INSTAGRAM
-      </a>
+      <a href="mailto:leonardoguruhkencana@gmail.com" class="btn">EMAIL SAYA</a>
+      <a href="https://wa.me/6285280138898" class="btn" target="_blank" rel="noopener noreferrer">WHATSAPP</a>
+      <a href="https://www.instagram.com/leonardogk__/" class="btn" target="_blank" rel="noopener noreferrer">INSTAGRAM</a>
     </div>
   </div>
 </section>
@@ -2722,755 +2748,282 @@ body.portfolio-building section.build-visible .reveal {
   <p>Official Personal Website</p>
 </footer>
 
-  
-<!-- CLOSING SECTION -->
+<!-- CLOSING -->
 <section class="closing-section">
   <div class="closing-content reveal">
-
     <p class="closing-label">CONNECTION ESTABLISHED</p>
-
     <h2>THANK YOU FOR VISITING</h2>
+    <div class="intro-network"></div>
+    <h3>LEONARDO GURUH KENCANA</h3>
+    <p class="closing-role">NETWORK ENGINEER</p>
+    <p class="closing-quote">"Building Connections, Creating Possibilities."</p>
+  </div>
+</section>
+
+<a href="#home" class="back-top" id="backTop" aria-label="Kembali ke atas">↑</a>
+
+
+<!-- PORTFOLIO OUTRO -->
+<div id="portfolio-outro" aria-hidden="true">
+  <div class="outro-content">
+    <p class="outro-kicker">SYSTEM COMPLETED</p>
+
+    <h2>
+      THANK YOU FOR<br>
+      <span>EXPLORING MY WORLD</span>
+    </h2>
+
+    <p class="outro-name">LEONARDO GURUH KENCANA</p>
+    <p class="outro-role">NETWORK ENGINEER</p>
 
     <div class="intro-network"></div>
-
-    <h3>LEONARDO GURUH KENCANA</h3>
-
-    <p class="closing-role">NETWORK ENGINEER</p>
 
     <p class="closing-quote">
       "Building Connections, Creating Possibilities."
     </p>
 
+    <button class="intro-button" onclick="closePortfolioOutro()">
+      BACK TO PORTFOLIO
+    </button>
   </div>
-</section>
-
-
-<a href="#home" class="back-top" id="backTop" aria-label="Kembali ke atas">↑</a>
+</div>
 
 
 <script>
-/* ACCORDION */
+/* =========================================
+   LEONARDO GURUH KENCANA
+   PORTFOLIO INTERACTION & ANIMATION
+========================================= */
 
-document.querySelectorAll('.cards .card').forEach(card => {
-  card.addEventListener('click', () => {
-    card.classList.toggle('active');
+/* 1. GENERAL ELEMENTS */
+const introScreen = document.getElementById("intro-screen");
+const backgroundMusic = document.getElementById("background-music");
+const backTop = document.getElementById("backTop");
+
+/* 2. ACCORDION PROFIL */
+document.querySelectorAll(".cards .card").forEach(card => {
+  card.addEventListener("click", () => {
+    card.classList.toggle("active");
   });
 });
 
-/* SCROLL REVEAL */
-
-const revealElements = document.querySelectorAll('.reveal');
-
-const observer = new IntersectionObserver(entries => {
+/* 3. REVEAL ANIMATION */
+const revealObserver = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
+      entry.target.classList.add("visible");
+      revealObserver.unobserve(entry.target);
     }
   });
 }, {
   threshold: 0.12
 });
 
-revealElements.forEach(element => observer.observe(element));
+document.querySelectorAll(".reveal").forEach(element => {
+  revealObserver.observe(element);
+});
 
-/* BACK TO TOP */
-
-const backTop = document.getElementById('backTop');
-
-window.addEventListener('scroll', () => {
-  if (window.scrollY > 400) {
-    backTop.classList.add('show');
-  } else {
-    backTop.classList.remove('show');
+/* 4. BACK TO TOP */
+window.addEventListener("scroll", () => {
+  if (backTop) {
+    backTop.classList.toggle("show", window.scrollY > 400);
   }
 });
 
-/* DOCUMENTATION CATEGORY */
-
+/* 5. DOCUMENTATION GALLERY */
 function showDocumentation(galleryId, button) {
+  document.querySelectorAll(".documentation-gallery").forEach(gallery => {
+    gallery.classList.remove("active");
+  });
+
+  document.querySelectorAll(".documentation-category").forEach(item => {
+    item.classList.remove("active");
+  });
 
   const selectedGallery = document.getElementById(galleryId);
 
-  // Tutup galeri jika kategori yang sama diklik lagi
-  if (selectedGallery.classList.contains('active')) {
-    selectedGallery.classList.remove('active');
-    button.classList.remove('active');
-    return;
+  if (selectedGallery) {
+    selectedGallery.classList.add("active");
   }
 
-  // Tutup semua galeri
-  document.querySelectorAll('.documentation-gallery')
-    .forEach(gallery => {
-      gallery.classList.remove('active');
-    });
-
-  // Hapus status aktif semua kategori
-  document.querySelectorAll('.documentation-category')
-    .forEach(category => {
-      category.classList.remove('active');
-    });
-
-  // Tampilkan galeri yang dipilih
-  selectedGallery.classList.add('active');
-  button.classList.add('active');
-}
-  
-
-/* INTRO SCREEN & MULTI CURSOR START */
-
-
-function enterWebsite() {
-  const intro = document.getElementById("intro-screen");
-  const music = document.getElementById("background-music");
-
-  if (!intro) {
-    console.error("Intro screen tidak ditemukan!");
-    return;
+  if (button) {
+    button.classList.add("active");
   }
-
-  intro.classList.add("hide");
-
-  if (music) {
-    music.volume = 0.5;
-    music.play().catch(error => {
-      console.log("Musik gagal diputar:", error);
-    });
-  }
-
-  setTimeout(() => {
-    intro.style.display = "none";
-    startMultiCursorBuild();
-  }, 900);
 }
 
-/* =========================================
-   NEW FIVE MULTI-CURSOR ANIMATION
-========================================= */
-
-async function startMultiCursorBuild() {
-  const screen = document.getElementById("multi-build-screen");
-  const progress = document.getElementById("build-progress-fill");
-  const status = document.getElementById("build-status");
-  const subtitle = document.getElementById("build-subtitle");
-
-  if (!screen || !progress || !status || !subtitle) return;
-
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-  // Pastikan seluruh cursor loading tidak terlihat
-  document.querySelectorAll(".build-agent").forEach(agent => {
-    agent.classList.remove("visible");
-  });
-
-  screen.classList.remove("exit");
-  screen.classList.add("active");
-
-  const stages = [
-    [10, "INITIALIZING", "PREPARING WORKSPACE..."],
-    [25, "PROFILE SYSTEM", "PREPARING PERSONAL IDENTITY..."],
-    [40, "INTERFACE SYSTEM", "PREPARING USER INTERFACE..."],
-    [55, "CONTENT SYSTEM", "PREPARING PROFESSIONAL CONTENT..."],
-    [70, "NETWORK SYSTEM", "PREPARING TECHNICAL DOCUMENTATION..."],
-    [85, "VISUAL SYSTEM", "PREPARING VISUAL ELEMENTS..."],
-    [100, "COMPLETED", "WORKSPACE READY"]
-  ];
-
-  for (const [percent, message, detail] of stages) {
-    progress.style.width = percent + "%";
-    status.textContent = message + " — " + percent + "%";
-    subtitle.textContent = detail;
-    await wait(percent === 100 ? 1300 : 850);
-  }
-
-  // Siapkan halaman kosong sebelum loading ditutup
-  document.body.classList.add("portfolio-building");
-
-  screen.classList.add("exit");
-  await wait(1100);
-
-  screen.classList.remove("active");
-  screen.classList.remove("exit");
-
-  // Mulai pembangunan website setelah loading benar-benar selesai
-  startPortfolioPresentation();
-}
-
-
-
-/* =====================================
-   AUTOMATIC PORTFOLIO PRESENTATION
-   OPTIMIZED VERSION
-===================================== */
-
-let presentationCancelled = false;
-let presentationFrame = null;
-let finishAutoScroll = null;
-
-const wait = ms =>
-  new Promise(resolve => setTimeout(resolve, ms));
-
-/* =====================================
-   MULTIPLE ASSEMBLY CURSORS
-===================================== */
-
-function startAssemblyEffects() {
-
-  // Garis scanning layar
-  const scan = document.createElement("div");
-  scan.className = "assembly-scan";
-  document.body.appendChild(scan);
-
-  // Tiga cursor tambahan
-  const cursorClasses = ["one", "two", "three"];
-  const cursors = [];
-
-  cursorClasses.forEach(className => {
-    const cursor = document.createElement("div");
-    cursor.className = "assembly-cursor " + className;
-
-    document.body.appendChild(cursor);
-    cursors.push(cursor);
-  });
-
-  // Fungsi untuk membersihkan animasi
-  return function stopAssemblyEffects() {
-    scan.remove();
-    cursors.forEach(cursor => cursor.remove());
-  };
-}
-
-/* =====================================
-   GOLDEN NETWORK PARTICLE ANIMATION
-===================================== */
-
-(function () {
-
-  const canvas = document.getElementById("intro-network-canvas");
-  const intro = document.getElementById("intro-screen");
-
-  if (!canvas || !intro) return;
-
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-
-  let width = 0;
-  let height = 0;
-  let particles = [];
-  let lights = [];
-  let animationId = null;
-
-  const GOLD = "214,181,109";
-
-  function resizeCanvas() {
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    width = intro.clientWidth;
-    height = intro.clientHeight;
-
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    createParticles();
-  }
-
-  function createParticles() {
-
-    particles = [];
-    lights = [];
-
-    const amount = Math.min(
-      110,
-      Math.max(40, Math.floor(width / 10))
-    );
-
-    for (let i = 0; i < amount; i++) {
-
-      particles.push({
-        x: Math.random() * width,
-        y: height * (0.25 + Math.random() * 0.5),
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: (Math.random() - 0.5) * 0.35,
-        radius: Math.random() * 1.8 + 0.5,
-        alpha: Math.random() * 0.6 + 0.2
-      });
-
-    }
-
-    for (let i = 0; i < 45; i++) {
-
-      lights.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: Math.random() * 3 + 1,
-        alpha: Math.random() * 0.65 + 0.15,
-        speed: Math.random() * 0.012 + 0.003,
-        phase: Math.random() * Math.PI * 2
-      });
-
-    }
-
-  }
-
-  function drawParticles(time) {
-
-    ctx.clearRect(0, 0, width, height);
-
-    // NETWORK CONNECTION LINES
-
-    for (let i = 0; i < particles.length; i++) {
-
-      const p = particles[i];
-
-      for (let j = i + 1; j < particles.length; j++) {
-
-        const q = particles[j];
-
-        const dx = p.x - q.x;
-        const dy = p.y - q.y;
-
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        if (distance < 145) {
-
-          const opacity = (1 - distance / 145) * 0.45;
-
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(q.x, q.y);
-
-          ctx.strokeStyle =
-            `rgba(${GOLD},${opacity})`;
-
-          ctx.lineWidth = 0.7;
-          ctx.stroke();
-
-        }
-
-      }
-
-    }
-
-    // GLOWING NETWORK NODES
-
-    particles.forEach(p => {
-
-      const glow = ctx.createRadialGradient(
-        p.x, p.y, 0,
-        p.x, p.y, 12
-      );
-
-      glow.addColorStop(
-        0,
-        `rgba(${GOLD},${p.alpha})`
-      );
-
-      glow.addColorStop(1, `rgba(${GOLD},0)`);
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
-      ctx.fillStyle = glow;
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-
-      ctx.fillStyle =
-        `rgba(255,215,145,${p.alpha})`;
-
-      ctx.fill();
-
-    });
-
-    // FLOATING GOLDEN PARTICLES
-
-    lights.forEach(light => {
-
-      const pulse = reducedMotion
-        ? 1
-        : 0.55 + Math.sin(
-            time * light.speed + light.phase
-          ) * 0.4;
-
-      const glow = ctx.createRadialGradient(
-        light.x,
-        light.y,
-        0,
-        light.x,
-        light.y,
-        light.radius * 8
-      );
-
-      glow.addColorStop(
-        0,
-        `rgba(255,190,80,${pulse * light.alpha})`
-      );
-
-      glow.addColorStop(
-        0.25,
-        `rgba(${GOLD},${pulse * 0.35})`
-      );
-
-      glow.addColorStop(1, "rgba(214,181,109,0)");
-
-      ctx.beginPath();
-
-      ctx.arc(
-        light.x,
-        light.y,
-        light.radius * 8,
-        0,
-        Math.PI * 2
-      );
-
-      ctx.fillStyle = glow;
-      ctx.fill();
-
-      ctx.beginPath();
-
-      ctx.arc(
-        light.x,
-        light.y,
-        light.radius,
-        0,
-        Math.PI * 2
-      );
-
-      ctx.fillStyle =
-        `rgba(255,205,120,${pulse * light.alpha})`;
-
-      ctx.fill();
-
-    });
-
-  }
-
-  function animate(time) {
-
-    if (intro.classList.contains("hide")) {
-      animationId = null;
-      return;
-    }
-
-    drawParticles(time);
-
-    if (!reducedMotion) {
-
-      particles.forEach(p => {
-
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.x < 0 || p.x > width) p.vx *= -1;
-        if (p.y < 0 || p.y > height) p.vy *= -1;
-
-      });
-
-      lights.forEach(light => {
-
-        light.y -= 0.12;
-
-        if (light.y < -20) {
-          light.y = height + 20;
-          light.x = Math.random() * width;
-        }
-
-      });
-
-    }
-
-    animationId = requestAnimationFrame(animate);
-
-  }
-
-  function startAnimation() {
-
-    if (animationId !== null) return;
-
-    animationId = requestAnimationFrame(animate);
-
-  }
-
-  resizeCanvas();
-
-  if (!reducedMotion) {
-    startAnimation();
-  } else {
-    drawParticles(0);
-  }
-
-  window.addEventListener("resize", () => {
-
-    resizeCanvas();
-
-    if (reducedMotion) {
-      drawParticles(0);
-    }
-
-  });
-
-  // STOP ANIMATION AFTER ENTERING WEBSITE
-
-  const observer = new MutationObserver(() => {
-
-    if (intro.classList.contains("hide")) {
-
-      if (animationId !== null) {
-        cancelAnimationFrame(animationId);
-        animationId = null;
-      }
-
-      observer.disconnect();
-
-    }
-
-  });
-
-  observer.observe(intro, {
-    attributes: true,
-    attributeFilter: ["class"]
-  });
-
-})();
-
-
-/* =========================================
-   GLOBAL NETWORK PARTICLE ANIMATION
-========================================= */
-
-(function () {
-
-  const canvas = document.getElementById("page-network-canvas");
-
+/* 6. INTRO NETWORK ANIMATION */
+function createNetworkAnimation(canvasId, particleCount, color) {
+  const canvas = document.getElementById(canvasId);
   if (!canvas) return;
 
   const ctx = canvas.getContext("2d");
-
-  if (!ctx) return;
-
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-
-  let width = 0;
-  let height = 0;
   let particles = [];
-  let animationId = null;
-
-  const GOLD = "214,181,109";
+  let animationFrame;
 
   function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const dpr = Math.min(
-      window.devicePixelRatio || 1,
-      2
-    );
-
-    width = window.innerWidth;
-    height = window.innerHeight;
-
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    createParticles();
-  }
-
-  function createParticles() {
-
-    particles = [];
-
-    
-const amount = width < 600
-  ? 28
-  : Math.min(75, Math.max(35, Math.floor(width / 18)));
-
-    for (let i = 0; i < amount; i++) {
-
-      particles.push({
-
-        x: Math.random() * width,
-        y: Math.random() * height,
-
-        vx: (Math.random() - .5) * .35,
-        vy: (Math.random() - .5) * .3,
-
-        radius: Math.random() * 1.7 + .5,
-
-        alpha: Math.random() * .5 + .15
-
-      });
-
-    }
-
-  }
-
-  function drawNetwork() {
-
-    ctx.clearRect(0, 0, width, height);
-
-    /* CONNECTION LINES */
-
-    for (let i = 0; i < particles.length; i++) {
-
-      const p = particles[i];
-
-      for (let j = i + 1; j < particles.length; j++) {
-
-        const q = particles[j];
-
-        const dx = p.x - q.x;
-        const dy = p.y - q.y;
-
-        const distance = Math.sqrt(
-          dx * dx + dy * dy
-        );
-
-        if (distance < 160) {
-
-          const opacity =
-            (1 - distance / 160) * .28;
-
-          ctx.beginPath();
-
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(q.x, q.y);
-
-          ctx.strokeStyle =
-            `rgba(${GOLD},${opacity})`;
-
-          ctx.lineWidth = .7;
-
-          ctx.stroke();
-
-        }
-
-      }
-
-    }
-
-    /* GLOWING NODES */
-
-    particles.forEach(p => {
-
-      const glow = ctx.createRadialGradient(
-        p.x, p.y, 0,
-        p.x, p.y, 13
-      );
-
-      glow.addColorStop(
-        0,
-        `rgba(${GOLD},${p.alpha})`
-      );
-
-      glow.addColorStop(
-        1,
-        `rgba(${GOLD},0)`
-      );
-
-      ctx.beginPath();
-
-      ctx.arc(
-        p.x,
-        p.y,
-        13,
-        0,
-        Math.PI * 2
-      );
-
-      ctx.fillStyle = glow;
-
-      ctx.fill();
-
-      ctx.beginPath();
-
-      ctx.arc(
-        p.x,
-        p.y,
-        p.radius,
-        0,
-        Math.PI * 2
-      );
-
-      ctx.fillStyle =
-        `rgba(255,220,155,${p.alpha})`;
-
-      ctx.fill();
-
-    });
-
+    particles = Array.from({ length: particleCount }, () => ({
+      x: Math.random() * rect.width,
+      y: Math.random() * rect.height,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
+      radius: Math.random() * 2 + 1
+    }));
   }
 
   function animate() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
 
-    drawNetwork();
+    ctx.clearRect(0, 0, width, height);
 
-    if (!reducedMotion) {
+    particles.forEach((particle, index) => {
+      particle.x += particle.vx;
+      particle.y += particle.vy;
 
-      particles.forEach(p => {
+      if (particle.x < 0 || particle.x > width) particle.vx *= -1;
+      if (particle.y < 0 || particle.y > height) particle.vy *= -1;
 
-        p.x += p.vx;
-        p.y += p.vy;
+      ctx.beginPath();
+      ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
 
-        if (p.x < -10) p.x = width + 10;
-        if (p.x > width + 10) p.x = -10;
+      for (let j = index + 1; j < particles.length; j++) {
+        const other = particles[j];
+        const dx = particle.x - other.x;
+        const dy = particle.y - other.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
 
-        if (p.y < -10) p.y = height + 10;
-        if (p.y > height + 10) p.y = -10;
+        if (distance < 145) {
+          ctx.beginPath();
+          ctx.moveTo(particle.x, particle.y);
+          ctx.lineTo(other.x, other.y);
+          ctx.strokeStyle = color.replace("ALPHA", String(1 - distance / 145));
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+      }
+    });
 
-      });
-
-      animationId = requestAnimationFrame(animate);
-
-    }
-
+    animationFrame = requestAnimationFrame(animate);
   }
 
   resizeCanvas();
-
   animate();
 
   window.addEventListener("resize", resizeCanvas);
 
-  /* CLEANUP WHEN PAGE IS HIDDEN */
+  return () => cancelAnimationFrame(animationFrame);
+}
 
-  document.addEventListener("visibilitychange", () => {
+const stopIntroNetwork = createNetworkAnimation(
+  "intro-network-canvas",
+  48,
+  "rgba(214,181,109,ALPHA)"
+);
 
-    if (reducedMotion) return;
+const stopPageNetwork = createNetworkAnimation(
+  "page-network-canvas",
+  38,
+  "rgba(214,181,109,ALPHA)"
+);
 
-    if (document.hidden) {
+/* 7. ENTER WEBSITE */
+let websiteStarted = false;
 
-      if (animationId !== null) {
-        cancelAnimationFrame(animationId);
-        animationId = null;
-      }
+async function enterWebsite() {
+  if (websiteStarted) return;
+  websiteStarted = true;
 
-    } else if (animationId === null) {
+    if (introScreen) {
+    introScreen.classList.add("intro-exit");
+  }
 
-      animate();
+  if (stopIntroNetwork) {
+    stopIntroNetwork();
+  }
 
-    }
+  if (backgroundMusic) {
+    backgroundMusic.volume = 0.35;
+    backgroundMusic.play().catch(() => {
+      console.log("Musik menunggu izin browser.");
+    });
+  }
 
+  await wait(900);
+
+  if (introScreen) {
+    introScreen.style.display = "none";
+  }
+
+  startMultiCursorBuild();
+}
+
+/* 8. HELPER WAIT */
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+/* 8A. PORTFOLIO OUTRO CONTROL */
+
+function showPortfolioOutro() {
+  const outro = document.getElementById("portfolio-outro");
+
+  if (!outro) return;
+
+  outro.classList.add("active");
+  outro.setAttribute("aria-hidden", "false");
+}
+
+function closePortfolioOutro() {
+  const outro = document.getElementById("portfolio-outro");
+
+  if (!outro) return;
+
+  outro.classList.remove("active");
+  outro.setAttribute("aria-hidden", "true");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
   });
-
-})();
-
-/* ===== PORTFOLIO BUILD PRESENTATION ===== */
+}
 
 
+/* PORTFOLIO OUTRO CONTROL */
 
-async function startPortfolioPresentation() {
-  const wait = ms =>
-    new Promise(resolve => setTimeout(resolve, ms));
+function showPortfolioOutro() {
+  const outro = document.getElementById("portfolio-outro");
 
+  if (!outro) return;
+
+  outro.classList.add("active");
+  outro.setAttribute("aria-hidden", "false");
+}
+
+function closePortfolioOutro() {
+  const outro = document.getElementById("portfolio-outro");
+
+  if (!outro) return;
+
+  outro.classList.remove("active");
+  outro.setAttribute("aria-hidden", "true");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+/* 9. FIVE CURSOR TEAM */
+async function startMultiCursorBuild() {
   const team = [
     { name: "PROFILE BUILDER", color: "#d6b56d" },
     { name: "UI DESIGNER", color: "#73c7ff" },
@@ -3479,494 +3032,279 @@ async function startPortfolioPresentation() {
     { name: "VISUAL DESIGNER", color: "#ffad7a" }
   ];
 
+  /* BUILD CONSOLE */
+  const consolePanel = document.createElement("div");
+  consolePanel.id = "portfolio-build-console";
+
+  Object.assign(consolePanel.style, {
+    position: "fixed",
+    left: "50%",
+    bottom: "22px",
+    transform: "translateX(-50%)",
+    width: "min(90%, 440px)",
+    padding: "14px 18px",
+    background: "rgba(10,10,10,0.94)",
+    border: "1px solid rgba(214,181,109,0.55)",
+    borderRadius: "10px",
+    color: "#f5f0e5",
+    zIndex: "9998",
+    fontFamily: "monospace",
+    fontSize: "11px",
+    lineHeight: "1.7",
+    boxShadow: "0 8px 35px rgba(0,0,0,0.45)"
+  });
+
+  consolePanel.innerHTML = `
+    <div style="color:#d6b56d;letter-spacing:2px;margin-bottom:5px">
+      LEONARDO // WEBSITE CONSTRUCTION
+    </div>
+    <div id="portfolio-build-status">
+      Initializing five specialist agents...
+    </div>
+    <div style="height:4px;background:#292929;margin-top:10px;border-radius:5px;overflow:hidden">
+      <div id="portfolio-build-progress"
+           style="height:100%;width:0%;background:#d6b56d;transition:width .4s">
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(consolePanel);
+
+  const status = document.getElementById("portfolio-build-status");
+  const progress = document.getElementById("portfolio-build-progress");
+
+  /* CREATE CURSORS */
   const cursors = team.map(person => {
     const cursor = document.createElement("div");
-    cursor.className = "build-cursor";
-    cursor.style.setProperty("--cursor-color", person.color);
+
+    cursor.className = "portfolio-team-cursor";
+
+    Object.assign(cursor.style, {
+      position: "fixed",
+      left: "20px",
+      top: "20px",
+      zIndex: "9999",
+      pointerEvents: "none",
+      opacity: "0",
+      transition: "left 1s ease, top 1s ease, opacity .4s",
+      color: person.color,
+      fontFamily: "monospace",
+      fontSize: "10px",
+      fontWeight: "bold",
+      textShadow: "0 0 10px rgba(0,0,0,.9)"
+    });
 
     cursor.innerHTML = `
-      <span class="cursor-arrow">➤</span>
-      <span class="cursor-name">${person.name}</span>
+      <span style="font-size:19px">➤</span>
+      <span style="
+        display:block;
+        background:rgba(10,10,10,.88);
+        border:1px solid ${person.color};
+        border-radius:4px;
+        padding:4px 6px;
+        white-space:nowrap;
+        margin-top:2px">
+        ${person.name}
+      </span>
     `;
 
     document.body.appendChild(cursor);
     return cursor;
   });
 
-  const consolePanel = document.createElement("div");
-  consolePanel.className = "build-console show";
-
-  consolePanel.innerHTML = `
-    <div class="console-heading">
-      LEONARDO // WEBSITE CONSTRUCTION
-    </div>
-    <div class="console-line" id="construction-status">
-      Preparing construction workspace...
-    </div>
-  `;
-
-  document.body.appendChild(consolePanel);
-
-  const status =
-    consolePanel.querySelector("#construction-status");
-
-  function setStatus(message) {
-    status.textContent = message;
-  }
-
+  /* MOVE CURSOR TO ELEMENT */
   function moveCursor(index, element) {
     if (!element) return;
 
     const rect = element.getBoundingClientRect();
     const cursor = cursors[index];
 
-    cursor.style.left =
-      Math.max(12, Math.min(
-        window.innerWidth - 150,
-        rect.left + rect.width / 2
-      )) + "px";
+    cursor.style.left = Math.max(
+      8,
+      Math.min(window.innerWidth - 165, rect.left + rect.width / 2)
+    ) + "px";
 
-    cursor.style.top =
-      Math.max(25, Math.min(
-        window.innerHeight - 75,
-        rect.top + rect.height / 2
-      )) + "px";
+    cursor.style.top = Math.max(
+      8,
+      Math.min(window.innerHeight - 115, rect.top + rect.height / 2)
+    ) + "px";
 
-    cursor.classList.add("show");
+    cursor.style.opacity = "1";
   }
 
-  p
-      await buildElement(
-        0,
-        hero.querySelector(".hero-photo-frame"),
-        "PROFILE BUILDER — Creating portrait frame..."
-      );
+  /* BUILD A SECTION WITH TEAM */
+  async function buildSection(selector, message, startPercent, endPercent) {
+    const element = document.querySelector(selector);
+    if (!element) return;
 
-      const heroPhoto = hero.querySelector(".hero-photo");
+    status.textContent = message;
 
-      if (heroPhoto) {
-        moveCursor(0, heroPhoto);
-        heroPhoto.classList.add("builder-image");
+    element.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
 
-        await buildElement(
-          0,
-          heroPhoto,
-          "PROFILE BUILDER — Installing profile photograph..."
-        );
-      }
+    await wait(850);
 
-      await typeEffect(
-        hero.querySelector(".hero h1"),
-        2,
-        "CONTENT DESIGNER — Typing professional identity..."
-      );
-
-      await buildElement(
-        2,
-        hero.querySelector(".hero-description"),
-        "CONTENT DESIGNER — Adding professional introduction..."
-      );
-
-      await buildElement(
-        4,
-        hero.querySelector(".buttons"),
-        "VISUAL DESIGNER — Styling hero action buttons..."
-      );
-    }
-
-    // =====================================
-    // 3. ABOUT
-    // =====================================
-
-    const about = await buildSection(
-      "#about",
-      "PROFILE BUILDER — Constructing personal profile..."
-    );
-
-    if (about) {
-      await buildElement(
-        0,
-        about.querySelector(".about-photo"),
-        "PROFILE BUILDER — Installing personal portrait..."
-      );
-
-      await typeEffect(
-        about.querySelector(".about-content h3"),
-        2,
-        "CONTENT DESIGNER — Entering profile name..."
-      );
-
-      await buildGroup(
-        about.querySelectorAll(".about-content p"),
-        2,
-        "CONTENT DESIGNER — Adding personal information...",
-        "builder-panel"
-      );
-    }
-
-    // =====================================
-    // 4. JOURNEY / PROFILE CARDS
-    // =====================================
-
-    const journey = await buildSection(
-      "#journey",
-      "UI DESIGNER — Constructing personal journey..."
-    );
-
-    if (journey) {
-      await buildElement(
-        1,
-        journey.querySelector(".section-heading"),
-        "UI DESIGNER — Creating section heading..."
-      );
-
-      await buildGroup(
-        journey.querySelectorAll(".cards .card"),
-        1,
-        "UI DESIGNER — Drawing and arranging profile cards...",
-        "builder-panel"
-      );
-    }
-
-    // =====================================
-    // 5. TECHNICAL SKILLS
-    // =====================================
-
-    const skills = await buildSection(
-      "#skills",
-      "VISUAL DESIGNER — Designing technical expertise..."
-    );
-
-    if (skills) {
-      await buildElement(
-        4,
-        skills.querySelector(".section-heading"),
-        "VISUAL DESIGNER — Styling technical heading..."
-      );
-
-      await buildGroup(
-        skills.querySelectorAll(".skill-item"),
-        4,
-        "VISUAL DESIGNER — Building technical skill components...",
-        "builder-panel"
-      );
-    }
-
-    // =====================================
-    // 6. EXPERIENCE TIMELINE
-    // =====================================
-
-    const experience = await buildSection(
-      "#experience",
-      "CONTENT DESIGNER — Building professional experience..."
-    );
-
-    if (experience) {
-      await buildElement(
-        2,
-        experience.querySelector(".section-heading"),
-        "CONTENT DESIGNER — Adding career heading..."
-      );
-
-      await buildGroup(
-        experience.querySelectorAll(".timeline-item"),
-        2,
-        "CONTENT DESIGNER — Adding career history and timeline...",
-        "builder-panel"
-      );
-    }
-
-    // =====================================
-    // 7. PROJECT DOCUMENTATION
-    // =====================================
-
-    const projects = await buildSection(
-      "#projects",
-      "NETWORK ENGINEER — Preparing project documentation..."
-    );
-
-    if (projects) {
-      await buildElement(
-        3,
-        projects.querySelector(".section-heading"),
-        "NETWORK ENGINEER — Creating documentation workspace..."
-      );
-
-      const categories = projects.querySelectorAll(
-        ".documentation-category"
-      );
-
-      await buildGroup(
-        categories,
-        1,
-        "UI DESIGNER — Creating documentation category panels...",
-        "builder-panel"
-      );
-
-      // Buka galeri project tanpa memicu klik tombol.
-      const projectButton = projects.querySelector(
-        '[onclick*="project-gallery"]'
-      );
-
-      const projectGallery =
-        document.getElementById("project-gallery");
-
-      if (projectGallery) {
-        projectGallery.classList.add("active");
-        projectButton?.classList.add("active");
-
-        await wait(450);
-
-        await buildGroup(
-          projectGallery.querySelectorAll("img"),
-          0,
-          "PROFILE BUILDER — Installing project photographs...",
-          "builder-image"
-        );
-
-        projectGallery.classList.remove("active");
-        projectButton?.classList.remove("active");
-      }
-
-      // =====================================
-      // 8. NETWORK DIAGRAM
-      // =====================================
-
-      const networkButton = projects.querySelector(
-        '[onclick*="network-gallery"]'
-      );
-
-      const networkGallery =
-        document.getElementById("network-gallery");
-
-      if (networkGallery) {
-        networkGallery.classList.add("active");
-        networkButton?.classList.add("active");
-
-        await wait(450);
-
-        await buildElement(
-          3,
-          networkGallery.querySelector("h3"),
-          "NETWORK ENGINEER — Preparing network diagram workspace..."
-        );
-
-        await buildGroup(
-          networkGallery.querySelectorAll("img"),
-          3,
-          "NETWORK ENGINEER — Installing network layout diagrams...",
-          "builder-image"
-        );
-
-        networkGallery.classList.remove("active");
-        networkButton?.classList.remove("active");
-      }
-    }
-
-    // =====================================
-    // 9. QUOTE SECTION
-    // =====================================
-
-    const quote = document.querySelector(".quote");
-
-    if (quote) {
-      quote.classList.add("build-visible");
-
-      quote.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-
-      await buildElement(
-        4,
-        quote.querySelector(".container") || quote,
-        "VISUAL DESIGNER — Applying final visual composition..."
-      );
-    }
-
-    // =====================================
-    // 10. CONTACT
-    // =====================================
-
-    const contact = await buildSection(
-      "#contact",
-      "CONTENT DESIGNER — Building communication section..."
-    );
-
-    if (contact) {
-      await buildElement(
-        2,
-        contact.querySelector(".section-heading"),
-        "CONTENT DESIGNER — Adding contact information..."
-      );
-
-      await buildElement(
-        4,
-        contact.querySelector(".contact-buttons"),
-        "VISUAL DESIGNER — Styling contact buttons..."
-      );
-    }
-
-    // =====================================
-    // 11. FOOTER
-    // =====================================
-
-    const footer = document.querySelector("footer");
-
-    if (footer) {
-      footer.classList.add("build-visible");
-
-      footer.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-
-      await buildElement(
-        1,
-        footer,
-        "UI DESIGNER — Completing website footer..."
-      );
-    }
-
-    // =====================================
-    // 12. CLOSING SECTION
-    // =====================================
-
-    const closing = await buildSection(
-      ".closing-section",
-      "VISUAL DESIGNER — Completing final identity composition..."
-    );
-
-    if (closing) {
-      await buildElement(
-        4,
-        closing.querySelector(".closing-content"),
-        "VISUAL DESIGNER — Applying final identity styling..."
-      );
-    }
-
-    // =====================================
-    // 13. FINAL QUALITY CHECK
-    // =====================================
-
-    setStatus("FINAL QUALITY CHECK — ALL SECTIONS VERIFIED");
-
-    await wait(900);
-
-    const centerX = window.innerWidth / 2;
-    const centerY = window.innerHeight / 2;
+    const targets = [
+      element.querySelector("h1, h2, h3") || element,
+      element.querySelector("p") || element,
+      element.querySelector("img, .card, .skill-item, .timeline-item") || element,
+      element.querySelector(".container") || element,
+      element
+    ];
 
     cursors.forEach((cursor, index) => {
-      cursor.style.left = (centerX + (index - 2) * 12) + "px";
-      cursor.style.top = centerY + "px";
+      moveCursor(index, targets[index]);
     });
 
-    setStatus("ALL FIVE BUILDERS — PROJECT COMPLETED");
-
-    await wait(1600);
-
-    // =====================================
-    // 14. REMOVE BUILDERS
-    // =====================================
-
-    cursors.forEach(cursor => cursor.remove());
-    consolePanel.remove();
-
-    // =====================================
-    // 15. FINAL OUTRO
-    // =====================================
-
-    const outro = document.createElement("div");
-    outro.id = "portfolio-outro";
-
-    outro.innerHTML = `
-      <div class="outro-content">
-        <p class="outro-kicker">
-          FINAL CONSTRUCTION COMPLETE
-        </p>
-
-        <h2>
-          IDENTITY <span>SUCCESSFULLY BUILT</span>
-        </h2>
-
-        <p class="outro-name">
-          LEONARDO GURUH KENCANA
-        </p>
-
-        <p class="outro-role">
-          NETWORK ENGINEER
-        </p>
-      </div>
-    `;
-
-    document.body.appendChild(outro);
-
-    requestAnimationFrame(() => {
-      outro.classList.add("active");
-    });
-
-    await wait(4000);
-
-    outro.classList.remove("active");
+    element.classList.add("builder-highlight");
 
     await wait(1100);
 
-    outro.remove();
+    progress.style.width = endPercent + "%";
+    status.textContent = message + " — Completed";
 
-    // Website kembali normal.
-    document.body.classList.remove("portfolio-building");
+    await wait(500);
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
+    element.classList.remove("builder-highlight");
+  }
+
+  /* START CONSTRUCTION */
+  status.textContent = "Five specialist agents connected.";
+  cursors.forEach(cursor => cursor.style.opacity = "1");
+
+  await wait(900);
+
+  await buildSection(
+    ".hero",
+    "PROFILE BUILDER — Constructing professional identity...",
+    0,
+    15
+  );
+
+  await buildSection(
+    ".about",
+    "CONTENT DESIGNER — Building personal profile...",
+    15,
+    30
+  );
+
+  await buildSection(
+    ".journey",
+    "UI DESIGNER — Assembling profile and journey cards...",
+    30,
+    45
+  );
+
+  await buildSection(
+    ".skills",
+    "NETWORK ENGINEER — Mapping technical expertise...",
+    45,
+    60
+  );
+
+  await buildSection(
+    ".experience",
+    "CONTENT DESIGNER — Organizing professional experience...",
+    60,
+    75
+  );
+
+  await buildSection(
+    ".projects",
+    "VISUAL DESIGNER — Arranging project documentation...",
+    75,
+    90
+  );
+
+  await buildSection(
+    ".contact",
+    "PROFILE BUILDER — Establishing communication section...",
+    90,
+    100
+  );
+
+  /* FINISH */
+  status.textContent = "All systems operational. Portfolio completed.";
+  progress.style.width = "100%";
+
+  await wait(1200);
+
+  cursors.forEach(cursor => {
+    cursor.style.opacity = "0";
+  });
+
+  consolePanel.style.transition = "opacity .6s";
+  consolePanel.style.opacity = "0";
+
+  await wait(700);
+
+  cursors.forEach(cursor => cursor.remove());
+  consolePanel.remove();
+
+  
+  /* SHOW CLOSING SECTION */
+  const closing = document.querySelector(".closing-section");
+
+  if (closing) {
+    closing.classList.add("closing-ready");
+
+    closing.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
     });
 
-  } catch (error) {
-    console.error(
-      "Portfolio construction error:",
-      error
-    );
-
-    cursors.forEach(cursor => cursor.remove());
-    consolePanel.remove();
-
-    document.body.classList.remove("portfolio-building");
+    await wait(1800);
   }
+
+  /* SHOW FULLSCREEN OUTRO */
+  showPortfolioOutro();
 }
 
+/* 10. IMAGE LIGHTBOX */
+document.querySelectorAll(".network-image-grid img").forEach(img => {
+  img.style.cursor = "zoom-in";
+
+  img.addEventListener("click", () => {
+    const overlay = document.createElement("div");
+
+    Object.assign(overlay.style, {
+      position: "fixed",
+      inset: "0",
+      zIndex: "10000",
+      background: "rgba(0,0,0,.94)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: "22px",
+      cursor: "zoom-out"
+    });
+
+    const enlarged = document.createElement("img");
+    enlarged.src = img.src;
+    enlarged.alt = img.alt;
+
+    Object.assign(enlarged.style, {
+      maxWidth: "100%",
+      maxHeight: "90vh",
+      objectFit: "contain",
+      border: "1px solid rgba(214,181,109,.5)",
+      borderRadius: "8px"
+    });
+
+    overlay.appendChild(enlarged);
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener("click", () => overlay.remove());
+  });
+});
+
+/* 11. PAGE READY */
+document.addEventListener("DOMContentLoaded", () => {
+  console.log("Leonardo Guruh Kencana Portfolio Ready.");
+});
 
 </script>
-
-
-<!-- MULTI CURSOR BUILD SCREEN -->
-<div id="multi-build-screen">
-
-  <div class="build-stage">
-
-    <div class="build-eyebrow">
-      LEONARDO GURUH KENCANA
-    </div>
-
-    <h1 class="build-title">
-      BUILDING <span>IDENTITY</span>
-    </h1>
-
-    <div class="build-subtitle" id="build-subtitle">
-      INITIALIZING CREATIVE TEAM...
-    </div>
-
-    <div class="build-progress">
-      <div class="build-progress-fill"
-           id="build-progress-fill"></div>
-    </div>
-
-    <div class="build-status" id="build-status">
-      SYSTEM INITIALIZATION — 0%
-    </div>
-
-  </div>
-</div>
-<!-- END MULTI CURSOR BUILD SCREEN -->
-
 </body>
 </html>
