@@ -153,7 +153,7 @@
       // Break each major card/module into visible sub-jobs. The outer card is
       // assembled first; its own image, heading, labels and copy then become
       // separate tasks in the same shared swarm queue.
-      const moduleSelector = ".hero-content,.hero-text,.hero-photo-wrap,.hero-photo-frame,.hero .buttons,.about-content,.card,.skill-item,.timeline-item,.engineering-card,.workflow-step,.toolkit-item,.documentation-category,.documentation-gallery,.project-work-notes,.project-box,.instagram-profile,.contact-buttons .btn";
+      const moduleSelector = ".hero-content,.hero-text,.hero-photo-wrap,.hero-photo-frame,.hero .buttons,.about-content,.about-photo-frame,.card,.skill-item,.timeline-item,.engineering-card,.workflow-step,.toolkit-item,.documentation-category,.documentation-gallery,.project-work-notes,.project-box,.instagram-profile,.contact-buttons .btn";
       const detailSelector = "h1,h3,h4,p,small,strong,span,img,button,figcaption,.tagline,.gold-line,.hero-description,.card-number,.card-hint,.card-detail,.engineering-copy,.instagram-cover,.instagram-details";
       clone.querySelectorAll(moduleSelector).forEach(module => {
         module.querySelectorAll(detailSelector).forEach(part => {
