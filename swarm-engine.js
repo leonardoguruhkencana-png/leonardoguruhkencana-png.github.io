@@ -3,17 +3,10 @@
   "use strict";
 
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  async function withSwarmActionLock(st, action) {
-    // Typing and drag-copy share one exclusive queue across every cursor,
-    // including special animations that run outside the main task scheduler.
-    const previous = st.actionQueue || Promise.resolve();
-    let release;
-    st.actionQueue = new Promise(resolve => { release = resolve; });
-    await previous;
-    try {
-      return await action();
-    } finally {
-      release();
+  async function waitForActiveCopies(st) {
+    // Only typing waits. Copy workers never queue behind one another.
+    while (st.running && (st.activeCopies || 0) > 0) {
+      await wait(16);
     }
   }
 
@@ -589,9 +582,8 @@
   }
 
   async function typeLayer(st, task, x, y, width, height, color) {
-    return withSwarmActionLock(st, () =>
-      performTypeLayer(st, task, x, y, width, height, color)
-    );
+    await waitForActiveCopies(st);
+    return performTypeLayer(st, task, x, y, width, height, color);
   }
 
   async function performTypeLayer(st, task, x, y, width, height, color) {
@@ -609,6 +601,13 @@
     st.agentLayer.appendChild(typing);
     const stride = Math.max(1, Math.ceil(text.length / 48));
     for (let i = stride; i <= text.length && st.running; i += stride) {
+      // If a copy starts while this text is being typed, pause this text
+      // immediately; resume automatically after every active copy lands.
+      while (st.running && (st.activeCopies || 0) > 0) {
+        typing.style.visibility = "hidden";
+        await wait(16);
+      }
+      typing.style.visibility = "visible";
       typing.textContent = text.slice(0, i);
       await wait(6 / st.speed);
     }
@@ -876,9 +875,14 @@
   }
 
   async function replicateLayoutFromPrevious(st, target, agentIndex) {
-    return withSwarmActionLock(st, () =>
-      performLayoutCopy(st, target, agentIndex)
-    );
+    // Multiple cursors may copy text/cards at the same time.
+    // The counter blocks typing only while at least one copy is in motion.
+    st.activeCopies = (st.activeCopies || 0) + 1;
+    try {
+      return await performLayoutCopy(st, target, agentIndex);
+    } finally {
+      st.activeCopies = Math.max(0, (st.activeCopies || 1) - 1);
+    }
   }
 
   async function performLayoutCopy(st, target, agentIndex) {
