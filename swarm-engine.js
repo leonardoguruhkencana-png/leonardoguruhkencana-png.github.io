@@ -1100,10 +1100,7 @@
       const bar = st.hud.querySelector(".swarm-bar i");
       if (bar) bar.style.width = (st.done / st.total * 100) + "%";
       status(st, "AI Agent " + (agentIndex + 1) + " menyelesaikan garis pengarahan dan menampilkan foto asli pada posisi target.");
-      if (el.matches(".hero-photo") && !st.themeTutorialDone) {
-        st.themeTutorialDone = true;
-        await demonstrateThemeSwitch(st, agentIndex);
-      }
+      // Automatic portrait theme-switch tutorial is temporarily disabled.
       a.el.style.transition = "opacity .24s ease";
       a.el.style.opacity = "0";
       if (st.sound) beep(st);
