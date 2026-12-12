@@ -40,9 +40,12 @@
       "#leo-swarm-stage [data-swarm-item].swarm-focus-outline{outline:1px solid var(--swarm-focus-color,#d6b56d)!important;outline-offset:3px!important;border-radius:2px;transition:outline-color .12s ease,outline-offset .12s ease!important;}",
       "body.leo-swarm-running>[data-swarm-root]{visibility:hidden!important}",
       "#leo-swarm-agents{position:fixed;inset:0;z-index:2147482500;pointer-events:none;overflow:hidden}",
-      ".leo-swarm-cursor{position:absolute;left:0;top:0;width:20px;height:28px;will-change:transform;filter:drop-shadow(0 0 5px var(--cursor-color)) drop-shadow(0 2px 4px #000);opacity:0;z-index:2}",
-      ".leo-swarm-cursor svg{width:20px;height:28px;display:block;overflow:visible}",
-      ".leo-swarm-cursor:after{content:attr(data-agent);position:absolute;left:13px;top:19px;padding:3px 6px;border:1px solid var(--cursor-color);border-radius:4px;background:rgba(3,13,27,.94);color:var(--cursor-color);font:700 8px/1.2 Arial;letter-spacing:.8px;white-space:nowrap;box-shadow:0 0 12px #24d9ff55}",
+      ".leo-swarm-cursor{position:absolute;left:0;top:0;width:27px;height:36px;will-change:transform;filter:drop-shadow(0 0 7px var(--cursor-color)) drop-shadow(0 3px 5px #000);opacity:0;z-index:2;transition:opacity .25s ease}",
+      ".leo-swarm-cursor svg{width:27px;height:36px;display:block;overflow:visible}",
+      ".leo-swarm-cursor:after{content:attr(data-agent);position:absolute;left:19px;top:24px;padding:4px 7px;border:1px solid var(--cursor-color);border-radius:4px;background:rgba(3,13,27,.97);color:var(--cursor-color);font:800 9px/1.2 Arial;letter-spacing:1px;white-space:nowrap;box-shadow:0 0 16px color-mix(in srgb,var(--cursor-color) 55%,transparent)}",
+      ".leo-swarm-cursor:before{content:"";position:absolute;left:8px;top:8px;width:34px;height:34px;border:1px solid var(--cursor-color);border-radius:50%;opacity:.45;transform:translate(-50%,-50%);animation:leo-agent-pulse 1.8s ease-out infinite;pointer-events:none}",
+      "@keyframes leo-agent-pulse{0%{transform:translate(-50%,-50%) scale(.25);opacity:.7}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}",
+      ".leo-agent-target{outline:1px solid rgba(36,217,255,.78)!important;outline-offset:4px!important;box-shadow:0 0 0 3px rgba(36,217,255,.09),0 0 24px rgba(36,217,255,.22)!important;transition:outline .2s ease,box-shadow .2s ease!important}",
       ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.18);box-shadow:0 0 0 1px #fff1,0 8px 30px #0008;pointer-events:none}",
       ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;box-shadow:0 0 22px #d6b56d88,0 12px 32px #000b;border-radius:5px;background:#111;will-change:left,top,width,height,opacity}",
       ".leo-swarm-drag-copy{display:block!important;visibility:visible!important;opacity:1!important;filter:none!important;will-change:left,top,width,height,opacity;pointer-events:none!important;}",
@@ -1315,7 +1318,7 @@
 
   function startLiveAgents(st) {
     st.live = true;
-    const minimum = st.mobile ? 5 : 12;
+    const minimum = st.mobile ? 7 : 16;
     while (st.agents.length < minimum) {
       const i = st.agents.length, color = colors[i % colors.length];
       const el = document.createElement("div");
@@ -1329,15 +1332,18 @@
     const pickTarget = (a, i) => {
       const targets = Array.from(document.querySelectorAll("a,button,.card,.skill-item,.timeline-item,.documentation-category,.project-box,.hero-photo,.about-photo,h1,h2,h3"))
         .filter(el => !el.closest("#leo-swarm-hud,#leo-swarm-agents") && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+      if (a.currentTarget) a.currentTarget.classList.remove("leo-agent-target");
       if (targets.length) {
-        const el = targets[(i*7+Math.floor(Math.random()*targets.length))%targets.length], r=el.getBoundingClientRect();
-        a.tx=clamp(r.left+r.width*(.18+Math.random()*.64),12,innerWidth-16);
-        a.ty=clamp(r.top+r.height*(.2+Math.random()*.6),12,innerHeight-20);
-      } else { a.tx=innerWidth*(.08+Math.random()*.84); a.ty=innerHeight*(.12+Math.random()*.76); }
-      a.pause=90+Math.random()*180;
+        const el = targets[(i*11+Math.floor(Math.random()*targets.length))%targets.length], r=el.getBoundingClientRect();
+        a.currentTarget=el;
+        el.classList.add("leo-agent-target");
+        a.tx=clamp(r.left+r.width*(.18+Math.random()*.64),14,innerWidth-20);
+        a.ty=clamp(r.top+r.height*(.2+Math.random()*.6),14,innerHeight-24);
+      } else { a.currentTarget=null; a.tx=innerWidth*(.08+Math.random()*.84); a.ty=innerHeight*(.12+Math.random()*.76); }
+      a.pause=45+Math.random()*100;
     };
     st.agents.forEach((a,i)=>{ a.el.style.opacity=".94"; a.el.dataset.agent="AGENT-"+String(i+1).padStart(2,"0"); pickTarget(a,i); });
-    if(st.hud){ const controls=st.hud.querySelector(".swarm-controls"); if(controls) controls.innerHTML='<button data-live="1" class="on">AI AGENTS ONLINE</button><button data-speed="0.8">SLOW</button><button data-speed="1" class="on">NORMAL</button><button data-speed="1.35">FAST</button>'; status(st,minimum+" AI AGENTS aktif · menjelajahi portfolio secara independen."); }
+    if(st.hud){ const controls=st.hud.querySelector(".swarm-controls"); if(controls) controls.innerHTML='<button data-live="1" class="on">AI AGENTS ONLINE</button><button data-speed="0.8">SLOW</button><button data-speed="1" class="on">NORMAL</button><button data-speed="1.35">FAST</button>'; status(st,minimum+" AI AGENTS ONLINE · setiap agent memindai, menyusun, dan memeriksa elemen portfolio."); }
     const frame=()=>{
       if(!st.live||!st.agentLayer||!st.agentLayer.isConnected)return;
       st.agents.forEach((a,i)=>{
