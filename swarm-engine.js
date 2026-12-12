@@ -11,7 +11,7 @@
   function run() {
     if (active && active.running) return active.promise;
     const st = active = {
-      running:true, speed:1.35, auto:true, sound:false, agents:[], tasks:[],
+      running:true, speed:1.2, auto:true, sound:false, agents:[], tasks:[],
       done:0, total:0, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
@@ -74,7 +74,7 @@
 
     const hud = document.createElement("div");
     hud.id = "leo-swarm-hud";
-    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="1.35" class="on">1.35×</button><button data-speed="1.6">1.6×</button><button data-speed="2.4">2.4×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
+    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="1.2" class="on">1.2×</button><button data-speed="1.5">1.5×</button><button data-speed="2">2×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
     document.body.appendChild(hud);
     st.hud = hud;
 
@@ -177,7 +177,7 @@
     const a = st.agents[index % st.agents.length];
     const sx = a.x, sy = a.y;
     const distance = Math.hypot(x - sx, y - sy);
-    const duration = clamp(distance / (st.speed * 4.6), 58, 340);
+    const duration = clamp(distance / (st.speed * 4.0), 75, 420);
     a.el.style.opacity = "1";
     const start = performance.now();
     return new Promise(resolve => {
@@ -279,7 +279,7 @@
     await move(st, agentIndex, x, y);
     if (!st.running) return;
     const box = ghost(st, x, y, w, h, a.color);
-    await wait(175 / st.speed);
+    await wait(110 / st.speed);
     await move(st, agentIndex, clamp(x + w, 5, innerWidth - 5), clamp(y + h, 5, innerHeight - 5));
     box.remove();
 
@@ -316,10 +316,10 @@
     const firstTop = first.el.getBoundingClientRect().top;
     const batch = [];
     // Keep a small working zone so every agent is operating on visible targets.
-    while (cursor < st.tasks.length && batch.length < 3) {
+    while (cursor < st.tasks.length && batch.length < 24) {
       const task = st.tasks[cursor];
       const top = task.el.getBoundingClientRect().top;
-      if (batch.length && top - firstTop > innerHeight * 0.28) break;
+      if (batch.length && top - firstTop > innerHeight * 0.68) break;
       batch.push(task);
       cursor++;
     }
@@ -346,8 +346,15 @@
       const firstRect = group.batch[0].el.getBoundingClientRect();
       await scrollToTask(st, firstRect);
       if (!st.running) break;
-      await Promise.all(group.batch.map((task, i) => build(st, task, (st.done + i) % st.agents.length)));
-      await wait(85 / st.speed);
+      // Keep all 12 agents occupied: each agent receives a small queue and
+      // immediately continues to its next component instead of waiting idle.
+      const queues = st.agents.map((_, i) => group.batch.filter((_, taskIndex) => taskIndex % st.agents.length === i));
+      await Promise.all(queues.map(async (queue, agentIndex) => {
+        for (const task of queue) {
+          if (!st.running) break;
+          await build(st, task, agentIndex);
+        }
+      }));
     }
 
     if (!st.running) return;
