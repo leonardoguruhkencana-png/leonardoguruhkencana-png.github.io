@@ -132,7 +132,10 @@
       clone.querySelectorAll(".reveal,.visible").forEach(el => el.classList.remove("reveal", "visible"));
       clone.querySelectorAll("script,style").forEach(el => el.remove());
       clone.querySelectorAll("[onclick]").forEach(el => el.removeAttribute("onclick"));
-      clone.querySelectorAll("img").forEach(img => img.setAttribute("draggable", "false"));
+      clone.querySelectorAll("img").forEach(img => {
+        img.setAttribute("draggable", "false");
+        img.loading = "eager";
+      });
 
       const wrap = document.createElement("div");
       wrap.className = "swarm-root";
@@ -156,7 +159,11 @@
       });
     });
 
-    st.tasks.sort((a,b) => a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top);
+    st.tasks.sort((a,b) => {
+      const at = a.el.getBoundingClientRect().top + window.scrollY;
+      const bt = b.el.getBoundingClientRect().top + window.scrollY;
+      return at - bt || a.order - b.order;
+    });
     document.body.classList.add("leo-swarm-running");
   }
 
@@ -270,10 +277,16 @@
       st.done++;
       return;
     }
-    const x = clamp(rect.left, 3, Math.max(3, innerWidth - 5));
-    const y = clamp(rect.top, 3, Math.max(3, innerHeight - 5));
-    const w = clamp(rect.width, 3, Math.max(3, document.documentElement.clientWidth - x));
-    const h = clamp(rect.height, 3, Math.max(3, innerHeight - y));
+    // Work on the actually visible part of a target; do not drag a
+    // rectangle from the viewport edge when the element is partly off-screen.
+    const left = clamp(rect.left, 3, Math.max(3, innerWidth - 5));
+    const top = clamp(rect.top, 3, Math.max(3, innerHeight - 5));
+    const right = clamp(rect.right, left + 3, Math.max(left + 3, innerWidth - 3));
+    const bottom = clamp(rect.bottom, top + 3, Math.max(top + 3, innerHeight - 3));
+    const x = left;
+    const y = top;
+    const w = right - left;
+    const h = bottom - top;
     const a = st.agents[agentIndex % st.agents.length];
 
     await move(st, agentIndex, x, y);
@@ -357,6 +370,24 @@
       const queueCapacity = st.agentCount * 3;
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
+
+        // Never build a marked child while one of its marked parents is
+        // still unfinished. This prevents cursors competing for the same card.
+        let parent = task.el.parentElement;
+        let blockedByParent = false;
+        while (parent && parent !== st.stage) {
+          if (parent.matches && parent.matches("[data-swarm-item]") &&
+              !parent.classList.contains("swarm-built")) {
+            blockedByParent = true;
+            break;
+          }
+          parent = parent.parentElement;
+        }
+        if (blockedByParent) {
+          i++;
+          continue;
+        }
+
         const rect = task.el.getBoundingClientRect();
         const docTop = rect.top + window.scrollY;
         if (batch.length && docTop - firstDocTop > innerHeight * (st.mobile ? 0.62 : 0.76)) break;
