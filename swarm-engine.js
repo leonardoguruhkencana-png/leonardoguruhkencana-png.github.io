@@ -739,15 +739,44 @@
     st.agents[leaderIndex].el.style.opacity = "0";
   }
 
-  async function replicateAboutParagraph(st, target, agentIndex) {
-    const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
-    const index = paragraphs.indexOf(target);
-    if (index <= 0) return;
-    const source = paragraphs[index - 1];
-    if (!source.classList.contains("swarm-built")) return;
+  async function replicateLayoutFromPrevious(st, target, agentIndex) {
+    if (!target || !st.agents[agentIndex]) return;
+    let source = null;
+    let label = "COMPONENT";
 
+    if (target.matches(".about-content p")) {
+      const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
+      const index = paragraphs.indexOf(target);
+      if (index <= 0) return;
+      source = paragraphs[index - 1];
+      label = "PARAGRAPH " + (index + 1);
+    } else {
+      // Reuse the same smooth hand-off used by About paragraphs for
+      // neighboring cards/columns, without cloning or revealing their content.
+      const parent = target.parentElement;
+      if (!parent) return;
+      const siblings = Array.from(parent.children).filter(el =>
+        el !== target &&
+        (el.classList.contains("card") === target.classList.contains("card")) &&
+        (el.classList.contains("documentation-gallery") === target.classList.contains("documentation-gallery"))
+      );
+      const targetIndex = siblings.filter(el => {
+        const all = Array.from(parent.children);
+        return all.indexOf(el) < all.indexOf(target);
+      }).length;
+      source = siblings[targetIndex - 1] || null;
+      if (!source) {
+        source = target.previousElementSibling;
+      }
+      label = target.classList.contains("documentation-gallery") ? "DOCUMENTATION COLUMN" :
+        target.classList.contains("card") ? "PROFILE CARD" : "LAYOUT COLUMN";
+    }
+
+    if (!source || !source.classList.contains("swarm-built")) return;
     const from = source.getBoundingClientRect();
     const to = target.getBoundingClientRect();
+    if (from.width < 3 || from.height < 3 || to.width < 3 || to.height < 3) return;
+
     const agent = st.agents[agentIndex];
     const copy = document.createElement("div");
     copy.className = "leo-swarm-ghost";
@@ -758,9 +787,9 @@
       opacity:"0.88", borderStyle:"dashed",
       transition:"left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms ease,height "+(560/st.speed)+"ms ease,opacity .24s ease"
     });
-    copy.dataset.size = "PARAGRAPH "+(index+1)+" · COPY LAYOUT";
+    copy.dataset.size = label + " · COPY LAYOUT";
     st.agentLayer.appendChild(copy);
-    status(st, "Cursor lain menyalin susunan paragraf "+index+" ke area paragraf "+(index+1)+", lalu menulis isi berikutnya.");
+    status(st, "Cursor menyalin pola layout dari komponen sebelumnya, lalu mengarahkannya ke komponen berikutnya.");
     await move(st, agentIndex, from.left+Math.min(28,from.width*.15), from.top+Math.min(22,from.height*.3));
     await wait(100/st.speed);
     copy.style.left=to.left+"px";
@@ -789,7 +818,7 @@
 
     const a = st.agents[agentIndex];
     if (el.matches && el.matches(".about-content p")) {
-      await replicateAboutParagraph(st, el, agentIndex);
+      await replicateLayoutFromPrevious(st, el, agentIndex);
       if (!st.running) return;
     }
     // Draw a temporary guide line around the target without exposing the component. This prevents the
