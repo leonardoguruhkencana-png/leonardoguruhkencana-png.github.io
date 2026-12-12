@@ -607,46 +607,87 @@
     const source = st.sourceFor && st.sourceFor.get(panel);
     const sourceRect = source ? source.getBoundingClientRect() : rect;
     if (rect.width < 4 || rect.height < 4 || sourceRect.width < 4 || sourceRect.height < 4) return;
-    const agent = st.agents[agentIndex % st.agents.length];
-    // The copy visibly starts at the real source component's position and
-    // dimensions, then travels to the rebuilt component's latest position.
-    const startW = sourceRect.width;
-    const startH = sourceRect.height;
-    const startX = clamp(sourceRect.left, 2, Math.max(2, innerWidth - Math.min(startW, innerWidth - 4) - 2));
-    const startY = clamp(sourceRect.top, 2, Math.max(2, innerHeight - Math.min(startH, innerHeight - 4) - 2));
-    const pasted = panel.cloneNode(true);
-    pasted.removeAttribute("id");
-    pasted.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
-    pasted.querySelectorAll("[data-swarm-item]").forEach(node => node.removeAttribute("data-swarm-item"));
-    pasted.querySelectorAll("video,audio,iframe").forEach(node => { node.pause?.(); node.remove(); });
-    pasted.querySelectorAll("button,a,[tabindex]").forEach(node => {
-      node.removeAttribute("tabindex");
-      node.setAttribute("aria-hidden", "true");
-    });
-    Object.assign(pasted.style, {
-      position:"fixed", left:startX+"px", top:startY+"px",
-      width:startW+"px", height:startH+"px", maxHeight:"none",
-      margin:"0", boxSizing:"border-box", overflow:"hidden",
-      zIndex:"2147482620", opacity:"0",
-      transform:"scale(.96)", transformOrigin:"top left",
-      pointerEvents:"none",
-      transition:"left 620ms cubic-bezier(.2,.8,.2,1),top 620ms cubic-bezier(.2,.8,.2,1),width 620ms cubic-bezier(.2,.8,.2,1),height 620ms cubic-bezier(.2,.8,.2,1),opacity 180ms ease,transform 620ms ease"
-    });
-    st.agentLayer.appendChild(pasted);
-    status(st, "Cursor mengambil salinan dari posisi komponen sumber, lalu memindahkannya ke posisi komponen hasil rebuild.");
-    await move(st, agentIndex, startX, startY);
-    pasted.style.opacity = "1";
-    await wait(100);
-    pasted.style.left = rect.left+"px";
-    pasted.style.top = rect.top+"px";
-    pasted.style.width = rect.width+"px";
-    pasted.style.height = rect.height+"px";
-    pasted.style.transform = "scale(1)";
-    await move(st, agentIndex, clamp(rect.right,8,innerWidth-8), clamp(rect.bottom,8,innerHeight-8));
-    await wait(650/st.speed);
-    pasted.style.opacity = "0";
-    await wait(180);
-    pasted.remove();
+
+    // The lead worker plus two fresh swarm cursors copy from the original
+    // source location. Each cursor carries a real visual clone to the target.
+    const workerCount = Math.min(3, Math.max(1, st.agents.length));
+    const workers = [];
+    const makeCursor = (color, index) => {
+      const el = document.createElement("div");
+      el.className = "leo-swarm-cursor";
+      el.style.setProperty("--cursor-color", color);
+      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      el.style.opacity = "0";
+      st.agentLayer.appendChild(el);
+      return {el,x:sourceRect.left + 10 + index*18,y:sourceRect.top + 10 + index*14,color};
+    };
+    const primary = st.agents[agentIndex % st.agents.length];
+    workers.push(primary);
+    for (let i=1;i<workerCount;i++) workers.push(makeCursor(colors[(agentIndex+i)%colors.length],i));
+
+    const moveWorker = (worker,x,y) => {
+      const sx=worker.x, sy=worker.y;
+      const distance=Math.hypot(x-sx,y-sy);
+      const duration=clamp(distance/(st.speed*2.2),220,780);
+      worker.el.style.opacity="1";
+      const began=performance.now();
+      return new Promise(resolve=>{
+        const frame=now=>{
+          if(!st.running) return resolve();
+          const p=clamp((now-began)/duration,0,1);
+          const ease=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+          worker.x=sx+(x-sx)*ease;
+          worker.y=sy+(y-sy)*ease;
+          worker.el.style.transform="translate3d("+worker.x+"px,"+worker.y+"px,0)";
+          if(p<1) requestAnimationFrame(frame); else resolve();
+        };
+        requestAnimationFrame(frame);
+      });
+    };
+
+    const makeCopy = (index) => {
+      const copy=panel.cloneNode(true);
+      copy.removeAttribute("id");
+      copy.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));
+      copy.querySelectorAll("[data-swarm-item]").forEach(node=>node.removeAttribute("data-swarm-item"));
+      copy.querySelectorAll("video,audio,iframe").forEach(node=>{node.pause?.();node.remove();});
+      copy.querySelectorAll("button,a,[tabindex]").forEach(node=>{
+        node.removeAttribute("tabindex"); node.setAttribute("aria-hidden","true");
+      });
+      const scale=1-index*.035;
+      Object.assign(copy.style,{
+        position:"fixed",left:(sourceRect.left+index*5)+"px",top:(sourceRect.top+index*5)+"px",
+        width:sourceRect.width+"px",height:sourceRect.height+"px",maxHeight:"none",
+        margin:"0",boxSizing:"border-box",overflow:"hidden",
+        zIndex:String(2147482620+index),opacity:"0",
+        transform:"scale("+scale+")",transformOrigin:"top left",
+        pointerEvents:"none",
+        transition:"left 620ms cubic-bezier(.2,.8,.2,1),top 620ms cubic-bezier(.2,.8,.2,1),width 620ms cubic-bezier(.2,.8,.2,1),height 620ms cubic-bezier(.2,.8,.2,1),opacity 180ms ease,transform 620ms ease"
+      });
+      st.agentLayer.appendChild(copy);
+      return copy;
+    };
+
+    status(st,"Swarm menyalin komponen dari sumber asli dengan beberapa cursor, lalu mengirim salinannya ke posisi rebuild.");
+    const copies=workers.map((worker,index)=>({worker,copy:makeCopy(index),index}));
+    await Promise.all(copies.map(async ({worker,copy,index})=>{
+      const sx=sourceRect.left+index*5, sy=sourceRect.top+index*5;
+      await moveWorker(worker,sx,sy);
+      if(!st.running) return;
+      copy.style.opacity="1";
+      await wait(index*55);
+      copy.style.left=(rect.left+index*3)+"px";
+      copy.style.top=(rect.top+index*3)+"px";
+      copy.style.width=rect.width+"px";
+      copy.style.height=rect.height+"px";
+      copy.style.transform="scale(1)";
+      await moveWorker(worker,clamp(rect.right,8,innerWidth-8),clamp(rect.bottom,8,innerHeight-8));
+      await wait(650/st.speed);
+      copy.style.opacity="0";
+      await wait(180);
+      copy.remove();
+      if(worker!==primary) worker.el.remove();
+    }));
   }
 
   async function copyDocumentationImage(st, task, agentIndex) {
