@@ -387,7 +387,7 @@
 
   async function typeLayer(st, task, x, y, width, height, color) {
     const text = (task.el.innerText || task.el.textContent || "").trim().replace(/\s+/g, " ");
-    if (!text || text.length > 150) return;
+    if (!text || text.length > 420) return;
     const cs = getComputedStyle(task.el);
     const typing = document.createElement("div");
     typing.className = "leo-swarm-typing";
@@ -398,7 +398,7 @@
       lineHeight:cs.lineHeight, letterSpacing:cs.letterSpacing
     });
     st.agentLayer.appendChild(typing);
-    const stride = Math.max(1, Math.ceil(text.length / 34));
+    const stride = Math.max(1, Math.ceil(text.length / 48));
     for (let i = stride; i <= text.length && st.running; i += stride) {
       typing.textContent = text.slice(0, i);
       await wait(6 / st.speed);
@@ -553,84 +553,80 @@
   }
 
   async function build(st, task, agentIndex) {
-    if (!st.running) return;
-    // Assign each successive component to the next available cursor. The
-    // lead cursor frames the outer module first; following cursors handle
-    // nested layout, text, and image tasks independently.
+    if (!st.running || !st.agents.length) return;
+
+    // Every component is handled by an available cursor in turn. Parent
+    // containers are completed before their children by the shared queue.
     agentIndex = st.nextTaskAgent++ % st.agents.length;
-    const docPanel = task.el.closest && task.el.closest(".documentation-gallery");
-    if (docPanel && task.el !== docPanel) {
-      await replicateDocumentationPanel(st, docPanel, agentIndex);
-      if (!st.running) return;
-      if (task.el.matches && task.el.matches("img")) {
-        const copied = await copyDocumentationImage(st, task, agentIndex);
-        if (copied) {
-          st.done++;
-          const bar = st.hud.querySelector(".swarm-bar i");
-          if (bar) bar.style.width = (st.done / st.total * 100) + "%";
-          status(st, "Foto asli berhasil ditempatkan dari index.html · "+Math.round(st.done / st.total * 100)+"% selesai");
-          const agent = st.agents[agentIndex % st.agents.length];
-          agent.el.style.transition = "opacity .24s ease";
-          agent.el.style.opacity = "0";
-          if (st.sound) beep(st);
-          await wait(150);
-          return;
-        }
-      }
-    }
-    const rect = task.el.getBoundingClientRect();
+    const el = task.el;
+    const rect = el.getBoundingClientRect();
     if (rect.width < 3 || rect.height < 3) {
-      task.el.classList.add("swarm-built");
+      el.classList.add("swarm-built");
       st.done++;
       return;
     }
-    // Work on the actually visible part of a target; do not drag a
-    // rectangle from the viewport edge when the element is partly off-screen.
-    const left = clamp(rect.left, 3, Math.max(3, innerWidth - 5));
-    const top = clamp(rect.top, 3, Math.max(3, innerHeight - 5));
-    const right = clamp(rect.right, left + 3, Math.max(left + 3, innerWidth - 3));
-    const bottom = clamp(rect.bottom, top + 3, Math.max(top + 3, innerHeight - 3));
-    const w = right - left;
-    const h = bottom - top;
-    const isDocumentationColumn = task.el.matches && task.el.matches(".documentation-gallery, .documentation-category, .project-work-notes");
-    // Direct the main cursor to the visual center of a documentation column,
-    // rather than dragging it down to the bottom edge of a tall panel.
-    const x = isDocumentationColumn ? clamp(left + w * .5, 5, innerWidth - 5) : left;
-    const y = isDocumentationColumn ? clamp(top + Math.min(h * .5, innerHeight * .34), 5, innerHeight - 5) : top;
-    const a = st.agents[agentIndex % st.agents.length];
-    const profileTask = /ABOUT PROFILE|PROFILE CARD|NETWORK ENGINEER PROFILE/i.test(task.el.getAttribute("data-swarm-item") || "");
-    // For tall profile panels, keep the cursor's visible working path in the
-    // upper content area instead of sending it down to the panel's bottom edge.
-    const cursorEndY = isDocumentationColumn
-      ? clamp(top + Math.min(h * .62, innerHeight * .48), 5, innerHeight - 5)
-      : profileTask
-        ? clamp(y + Math.min(h - 4, Math.max(42, Math.min(76, h * .28))), 5, innerHeight - 5)
-        : clamp(y + h, 5, innerHeight - 5);
-    const cursorEndX = isDocumentationColumn ? x : clamp(x + w, 5, innerWidth - 5);
+
+    const a = st.agents[agentIndex];
+    const x = clamp(rect.left, 2, Math.max(2, innerWidth - 2));
+    const y = clamp(rect.top, 2, Math.max(2, innerHeight - 2));
+    // Keep the real component dimensions instead of shrinking the outline
+    // to the viewport edge. This makes every cursor frame the actual box.
+    const w = Math.max(3, rect.width);
+    const h = Math.max(3, rect.height);
+    const right = rect.right;
+    const bottom = rect.bottom;
 
     await move(st, agentIndex, x, y);
     if (!st.running) return;
-    const box = ghost(st, left, top, w, h, a.color);
-    await wait(75 / st.speed);
-    await move(st, agentIndex, cursorEndX, cursorEndY);
+    const box = ghost(st, x, y, w, h, a.color);
+    await wait(90 / st.speed);
+
+    // Trace the component perimeter so the cursor visibly directs the whole
+    // container, not just a diagonal line through its contents.
+    await move(st, agentIndex, clamp(right, 2, innerWidth - 2), y);
+    await move(st, agentIndex, clamp(right, 2, innerWidth - 2), clamp(bottom, 2, innerHeight - 2));
+    await move(st, agentIndex, x, clamp(bottom, 2, innerHeight - 2));
+    await move(st, agentIndex, x, y);
     box.remove();
 
-    const isText = task.el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
-    if (isText) await typeLayer(st, task, x, y, w, h, a.color);
+    if (!st.running) return;
 
-    task.el.classList.add("swarm-built");
-    // Do not start nested text/copy animations here. Child tasks are queued
-    // separately and will be assigned to other cursors after this outer
-    // container has been placed and revealed.
+    // Images are handled by the same assigned cursor, using the exact
+    // original image source and target dimensions, anywhere in the page.
+    if (el.matches && el.matches("img")) {
+      const copied = await copyDocumentationImage(st, task, agentIndex);
+      if (copied) {
+        el.classList.add("swarm-built");
+        st.done++;
+        const bar = st.hud.querySelector(".swarm-bar i");
+        if (bar) bar.style.width = (st.done / st.total * 100) + "%";
+        status(st, "AI Agent " + (agentIndex + 1) + " menempatkan foto asli sesuai ukuran komponennya.");
+        a.el.style.transition = "opacity .24s ease";
+        a.el.style.opacity = "0";
+        if (st.sound) beep(st);
+        await wait(150);
+        return;
+      }
+    }
+
+    // Type only on actual text-bearing elements. Their own bounding box
+    // determines the typing area, so nested text gets its own correctly
+    // sized cursor pass after its parent column has been framed.
+    const isText = el.matches &&
+      el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
+    if (isText) {
+      await typeLayer(st, task, rect.left, rect.top, rect.width, rect.height, a.color);
+    }
+
+    el.classList.add("swarm-built");
     st.done++;
-    // A completed agent leaves the canvas until it receives another component.
     a.el.style.transition = "opacity .24s ease";
     a.el.style.opacity = "0";
     const bar = st.hud.querySelector(".swarm-bar i");
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
-    status(st, "Swarm aktif " + st.agents.length + " AI Agent · " + Math.round(st.done / st.total * 100) + "% selesai");
+    status(st, "AI Agent " + (agentIndex + 1) + " menyelesaikan komponen " + Math.round(st.done / st.total * 100) + "%");
     if (st.sound) beep(st);
-    await wait(190);
+    await wait(150);
   }
 
   function beep(st) {
