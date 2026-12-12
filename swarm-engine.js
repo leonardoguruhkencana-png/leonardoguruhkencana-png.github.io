@@ -270,6 +270,9 @@
   }
 
   async function demonstrateThemeSwitch(st, agentIndex = 0) {
+    // Reserve separate agents: one dedicated to clicking the theme control, another to typing the name.
+    growSwarm(st, 3);
+    const clickCursorIndex = (agentIndex + 2) % st.agents.length;
     // Uses the real portrait click handler from index.html.
     const target = st.stage.querySelector(".about-photo") || document.querySelector(".about-photo");
     if (!target || !st.agents.length) return;
@@ -279,7 +282,7 @@
     const rect = target.getBoundingClientRect();
     const x = rect.left + rect.width * 0.52;
     const y = rect.top + rect.height * 0.52;
-    const agent = st.agents[agentIndex % st.agents.length];
+    const agent = st.agents[clickCursorIndex];
 
     const note = document.createElement("div");
     note.className = "leo-theme-tutorial-note";
@@ -301,7 +304,7 @@
       status(st, message);
       await wait(250);
     };
-    const nameWork = animateAboutNameAlongsideTheme(st, agentIndex);
+    const nameWork = animateAboutNameAlongsideTheme(st, clickCursorIndex);
     const clickPhoto = async () => {
       agent.el.style.transition = "transform .16s ease, opacity .18s ease";
       agent.el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(.82)";
