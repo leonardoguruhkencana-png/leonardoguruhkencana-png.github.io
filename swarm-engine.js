@@ -860,8 +860,6 @@
   async function build(st, task, agentIndex) {
     if (!st.running || !st.agents.length) return;
 
-    // Each worker keeps its own cursor identity for this component.
-    // A visible batch can assign one distinct cursor per component.
     const el = task.el;
     const rect = el.getBoundingClientRect();
     if (rect.width < 3 || rect.height < 3) {
@@ -871,55 +869,70 @@
     }
 
     const a = st.agents[agentIndex];
-    // Aktifkan cursor pembuat pada setiap tugas baru. Ia mendatangi komponen
-    // sumber terlebih dahulu; setelah itu cursor pasangannya mengambil salinan.
-    const sourceNode = st.sourceFor && st.sourceFor.get(el);
-    const pickupRect = sourceNode ? sourceNode.getBoundingClientRect() : rect;
-    const pickupX = clamp(pickupRect.left + Math.min(16, pickupRect.width * .12), 4, innerWidth - 4);
-    const pickupY = clamp(pickupRect.top + Math.min(18, pickupRect.height * .18), 4, innerHeight - 4);
+    const moverIndex = (agentIndex + 1) % st.agents.length;
+    const mover = st.agents[moverIndex];
+
+    // Cursor pembuat mendirect komponen dengan membuka garis dari sudut
+    // kiri-atas ke kanan-bawah. Isi komponen belum digabung pada tahap ini.
+    const x = clamp(rect.left, 8, Math.max(8, innerWidth - 8));
+    const y = clamp(rect.top, 8, Math.max(8, innerHeight - 8));
+    const right = clamp(rect.right, 8, Math.max(8, innerWidth - 8));
+    const bottom = clamp(rect.bottom, 8, Math.max(8, innerHeight - 8));
+    const frameLeft = Math.min(x, right);
+    const frameTop = Math.min(y, bottom);
+    const w = Math.max(3, Math.abs(right - x));
+    const h = Math.max(3, Math.abs(bottom - y));
+
     a.el.style.transition = "none";
     a.el.style.opacity = "1";
-    status(st, "Cursor " + (agentIndex + 1) + " mengambil komponen dari sumber.");
-    await move(st, agentIndex, pickupX, pickupY);
+    await move(st, agentIndex, x, y);
+    if (!st.running) return;
+    const box = ghost(st, frameLeft, frameTop, w, h, a.color);
+    await move(st, agentIndex, right, bottom);
+    await wait(80 / st.speed);
+    box.remove();
     if (!st.running) return;
 
-    // Salin komponen utuh dari sumber aslinya, lalu cursor pasangan
-    // memindahkan salinan itu ke slot tujuan. Tidak ada outline/kotak kerja.
-    await animateComponentPaste(st, el, agentIndex);
-    if (!st.running) return;
-
-    // Untuk foto, cursor pasangan mengarahkan foto yang sudah terpasang.
+    // Foto punya alur sendiri: cursor pasangan membawa file gambar asli
+    // ke slot foto, bukan menyalin seluruh kartu sebagai satu kesatuan.
     if (el.matches && el.matches("img")) {
-      const target = el.getBoundingClientRect();
-      const moverIndex = (agentIndex + 1) % st.agents.length;
-      const mover = st.agents[moverIndex];
-      const px = clamp(target.left + target.width * .52, 4, innerWidth - 4);
-      const py = clamp(target.top + target.height * .52, 4, innerHeight - 4);
-      status(st, "Cursor " + (moverIndex + 1) + " mengarahkan foto asli ke slot gambar yang tersedia.");
-      await move(st, moverIndex, px, py);
-      if (!st.running) return;
-      mover.el.style.transition = "transform 120ms ease";
-      mover.el.style.transform = "translate3d(" + mover.x + "px," + mover.y + "px,0) scale(.78)";
-      await wait(130 / st.speed);
-      mover.el.style.transform = "translate3d(" + mover.x + "px," + mover.y + "px,0) scale(1)";
-      el.classList.add("swarm-built");
-      st.done++;
-      const bar = st.hud.querySelector(".swarm-bar i");
-      if (bar) bar.style.width = (st.done / st.total * 100) + "%";
-      status(st, "Foto selesai ditempatkan dan diarahkan pada komponen gambar.");
-      if (el.matches(".hero-photo") && !st.themeTutorialDone) {
-        st.themeTutorialDone = true;
-        await demonstrateThemeSwitch(st, agentIndex);
+      const copied = await copyDocumentationImage(st, task, agentIndex);
+      if (copied) {
+        const target = el.getBoundingClientRect();
+        const px = clamp(target.left + target.width * .52, 4, innerWidth - 4);
+        const py = clamp(target.top + target.height * .52, 4, innerHeight - 4);
+        mover.el.style.opacity = "1";
+        status(st, "Cursor " + (moverIndex + 1) + " mengarahkan foto asli ke slot gambar.");
+        await move(st, moverIndex, px, py);
+        if (!st.running) return;
+        mover.el.style.transition = "transform 120ms ease";
+        mover.el.style.transform = "translate3d(" + mover.x + "px," + mover.y + "px,0) scale(.78)";
+        await wait(130 / st.speed);
+        mover.el.style.transform = "translate3d(" + mover.x + "px," + mover.y + "px,0) scale(1)";
+        el.classList.add("swarm-built");
+        st.done++;
+        const bar = st.hud.querySelector(".swarm-bar i");
+        if (bar) bar.style.width = (st.done / st.total * 100) + "%";
+        status(st, "Foto selesai ditempatkan pada slot gambarnya.");
+        if (el.matches(".hero-photo") && !st.themeTutorialDone) {
+          st.themeTutorialDone = true;
+          await demonstrateThemeSwitch(st, agentIndex);
+        }
+        if (st.sound) beep(st);
+        await wait(150);
+        return;
       }
-      // Keep the worker pair visible after finishing; they remain part of the active swarm.
-      if (st.sound) beep(st);
-      await wait(150);
-      return;
+    } else {
+      // Komponen non-foto disalin utuh oleh cursor pertama, lalu dipindahkan
+      // cursor kedua. Detail bertanda data-swarm-item tetap menjadi tugas
+      // terpisah sehingga teks, label, dan elemen dalam kartu tidak menyatu.
+      status(st, "Cursor " + (agentIndex + 1) + " menyalin komponen. Cursor " + (moverIndex + 1) + " memindahkan hasilnya.");
+      await animateComponentPaste(st, el, agentIndex);
+      if (!st.running) return;
     }
 
-    // Type only on actual text-bearing elements. Their own bounding box
-    // determines the typing area, so nested text gets its own correctly
-    // sized cursor pass after its parent column has been framed.
+    // Setiap elemen teks dikerjakan lagi sebagai tugas mandiri: cursor
+    // mengetik isinya, lalu cursor pasangan memindahkan teks ke slot akhir.
     const isText = el.matches &&
       el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
     if (isText) {
@@ -928,11 +941,9 @@
 
     el.classList.add("swarm-built");
     st.done++;
-    // Keep the worker pair visible between tasks so the swarm stays on screen.
     const bar = st.hud.querySelector(".swarm-bar i");
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
-    status(st, "AI Agent " + (agentIndex + 1) + " menyelesaikan komponen " + Math.round(st.done / st.total * 100) + "%");
-    // Reuse the current worker pair for the next round instead of adding idle cursors.
+    status(st, "Cursor " + (agentIndex + 1) + " menyelesaikan komponen terpisah · " + Math.round(st.done / st.total * 100) + "%");
     if (st.sound) beep(st);
     await wait(150);
   }
