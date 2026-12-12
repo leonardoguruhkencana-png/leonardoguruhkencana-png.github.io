@@ -3022,13 +3022,13 @@ async function enterWebsite() {
 async function startMultiCursorBuild() {
   const jobs = [
     { task: "PAGE STRUCTURE", selectors: [".hero", ".about", ".journey", ".skills", ".experience", ".projects", ".contact"] },
-    { task: "PROFILE & IDENTITY", selectors: [".hero h1", ".tagline", ".about-content h3", ".closing-content h3"] },
+    { task: "PROFILE & IDENTITY", selectors: [".hero h1", ".tagline", ".about-content h3"] },
     { task: "IMAGE ASSEMBLY", selectors: [".hero-photo", ".about-photo", ".network-image-grid img"] },
     { task: "NAVIGATION", selectors: ["header", "nav a", ".back-top"] },
     { task: "LAYOUT DESIGN", selectors: [".hero-content", ".about-content", ".cards", ".skill-grid"] },
     { task: "INTERFACE COMPONENTS", selectors: [".btn", ".card", ".skill-item", ".documentation-category"] },
-    { task: "CAREER CONTENT", selectors: [".timeline", ".timeline-item", ".project-box"] },
-    { task: "NETWORK PORTFOLIO", selectors: [".skill-item", ".network-image-grid", ".documentation-gallery"] },
+    { task: "CAREER CONTENT", selectors: [".timeline", ".timeline-item"] },
+    { task: "NETWORK PORTFOLIO", selectors: [".skill-item", ".network-image-grid"] },
     { task: "VISUAL POLISH", selectors: [".section-heading", ".quote", ".closing-section"] },
     { task: "CONTACT SYSTEM", selectors: [".contact-buttons", ".contact-description", "footer"] },
     { task: "RESPONSIVE LAYOUT", selectors: [".navbar", ".hero-photo-wrap", ".cards", ".skill-grid"] },
@@ -3068,8 +3068,6 @@ async function startMultiCursorBuild() {
 
   const status = document.getElementById("portfolio-build-status");
   const progress = document.getElementById("portfolio-build-progress");
-
-  /* Every agent uses exactly the same neutral desktop-pointer artwork. */
   const pointerSvg = '<svg viewBox="0 0 24 32" width="23" height="30" aria-hidden="true"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#ffffff" stroke="#111111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 
   const cursors = agents.map((agent, index) => {
@@ -3080,10 +3078,10 @@ async function startMultiCursorBuild() {
       position: "fixed", left: "0", top: "0", zIndex: String(1000000 + index),
       pointerEvents: "none", opacity: "0",
       transform: "translate3d(-40px,-40px,0) scale(.72)",
-      transformOrigin: "top left",
-      willChange: "transform, opacity",
+      transformOrigin: "top left", willChange: "transform, opacity",
       transition: "transform .78s cubic-bezier(.22,1,.36,1), opacity .48s ease",
-      width: "25px", height: "33px", filter: "drop-shadow(0 1px 2px rgba(0,0,0,.9))"
+      width: "25px", height: "33px",
+      filter: "drop-shadow(0 1px 2px rgba(0,0,0,.9))"
     });
     cursor.innerHTML = pointerSvg;
     document.body.appendChild(cursor);
@@ -3096,6 +3094,7 @@ async function startMultiCursorBuild() {
     Object.assign(frame.style, {
       position: "fixed", zIndex: "999997", pointerEvents: "none",
       border: "1px solid rgba(214,181,109,.82)",
+      background: "rgba(214,181,109,.035)",
       boxShadow: "0 0 16px rgba(214,181,109,.2)",
       borderRadius: "4px", opacity: "0",
       transition: "left .68s cubic-bezier(.22,1,.36,1), top .68s cubic-bezier(.22,1,.36,1), width .68s ease, height .68s ease, opacity .38s ease"
@@ -3104,13 +3103,25 @@ async function startMultiCursorBuild() {
     return frame;
   });
 
+  const clickRings = agents.map(() => {
+    const ring = document.createElement("div");
+    Object.assign(ring.style, {
+      position: "fixed", width: "22px", height: "22px",
+      border: "1.5px solid #d6b56d", borderRadius: "50%",
+      pointerEvents: "none", zIndex: "1000002", opacity: "0",
+      transform: "translate(-50%,-50%) scale(.35)",
+      transition: "transform .42s ease, opacity .42s ease",
+      boxShadow: "0 0 12px rgba(214,181,109,.4)"
+    });
+    document.body.appendChild(ring);
+    return ring;
+  });
+
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-  function moveCursor(index, target, step) {
-    if (!target || !target.getClientRects().length) return;
+  function moveCursor(index, target, step = 0) {
+    if (!target || !target.getClientRects().length) return null;
     const rect = target.getBoundingClientRect();
-    const cursor = cursors[index];
-    const frame = highlights[index];
     const spread = [
       [0.12, 0.18], [0.82, 0.18], [0.5, 0.5], [0.18, 0.82],
       [0.82, 0.78], [0.5, 0.22], [0.28, 0.55], [0.72, 0.48]
@@ -3118,14 +3129,70 @@ async function startMultiCursorBuild() {
     const offset = spread[(index + step) % spread.length];
     const x = Math.max(2, Math.min(window.innerWidth - 28, rect.left + rect.width * offset[0]));
     const y = Math.max(2, Math.min(window.innerHeight - 36, rect.top + rect.height * offset[1]));
+    const cursor = cursors[index];
+    const frame = highlights[index];
+
     cursor.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(1)";
     cursor.style.opacity = "1";
-
     frame.style.left = Math.max(0, rect.left - 3) + "px";
     frame.style.top = Math.max(0, rect.top - 3) + "px";
     frame.style.width = Math.max(8, rect.width + 6) + "px";
     frame.style.height = Math.max(8, rect.height + 6) + "px";
     frame.style.opacity = ".8";
+    return { x, y };
+  }
+
+  async function clickAt(index, point) {
+    if (!point) return;
+    const ring = clickRings[index];
+    ring.style.left = point.x + "px";
+    ring.style.top = point.y + "px";
+    ring.style.transition = "none";
+    ring.style.opacity = "0";
+    ring.style.transform = "translate(-50%,-50%) scale(.35)";
+    void ring.offsetWidth;
+    ring.style.transition = "transform .42s ease, opacity .42s ease";
+    ring.style.opacity = "1";
+    ring.style.transform = "translate(-50%,-50%) scale(1.5)";
+    cursors[index].style.transform = "translate3d(" + point.x + "px," + point.y + "px,0) scale(.84)";
+    await pause(110);
+    cursors[index].style.transform = "translate3d(" + point.x + "px," + point.y + "px,0) scale(1)";
+    await pause(260);
+    ring.style.opacity = "0";
+  }
+
+  function stageElements(section, selector) {
+    if (selector === "__hero__") {
+      return Array.from(section.querySelectorAll(".hero-text > .tagline, .hero-text > h1, .hero-text > .gold-line, .hero-text > .hero-description, .hero-text > .buttons, .hero-photo-wrap"));
+    }
+    if (selector === "__closing__") {
+      return Array.from(section.querySelectorAll(".closing-content > *"));
+    }
+    return Array.from(section.querySelectorAll(selector));
+  }
+
+  async function revealStage(section, selector) {
+    const elements = stageElements(section, selector).filter(el => el.getClientRects().length || el.offsetParent !== null);
+    elements.forEach(el => {
+      el.style.opacity = "0";
+      el.style.visibility = "hidden";
+      el.style.transform = "translateY(18px) scale(.985)";
+      el.style.transition = "opacity .55s ease, transform .65s cubic-bezier(.22,1,.36,1), visibility .55s ease";
+      el.style.willChange = "opacity, transform";
+    });
+
+    await Promise.all(elements.map(async (el, i) => {
+      const cursorIndex = i % cursors.length;
+      await pause((i % 6) * 115 + Math.floor(i / 6) * 170);
+      const point = moveCursor(cursorIndex, el, i);
+      await pause(520);
+      await clickAt(cursorIndex, point);
+      el.style.visibility = "visible";
+      el.style.opacity = "1";
+      el.style.transform = "translateY(0) scale(1)";
+      await pause(160);
+      highlights[cursorIndex].style.opacity = "0";
+    }));
   }
 
   async function runAgent(index, section) {
@@ -3138,41 +3205,37 @@ async function startMultiCursorBuild() {
         });
       } catch (_) {}
     });
-
     const targets = found.length ? found : [section];
-    const selected = targets.slice(0, 3);
-
-    /* Stagger each agent slightly so the swarm enters as a coordinated wave. */
+    const selected = targets.slice(0, 2);
     await pause((index % 10) * 42);
-
     for (let step = 0; step < selected.length; step++) {
-      moveCursor(index, selected[step], step);
-      /* Let each eased movement finish before the next destination is assigned. */
-      await pause(790 + (index % 4) * 35);
+      const point = moveCursor(index, selected[step], step);
+      await pause(820 + (index % 4) * 35);
+      if (step === 0) await clickAt(index, point);
     }
     cursors[index].style.opacity = "0";
     highlights[index].style.opacity = "0";
   }
 
   const buildStages = [
-    [".hero", "ASSEMBLING HERO STRUCTURE, PROFILE IMAGE & INTRODUCTION", 12],
-    [".about", "BUILDING ABOUT SECTION & PROFESSIONAL PROFILE", 23],
-    [".journey", "CONSTRUCTING PROFILE CARDS & INTERACTIVE DETAILS", 35],
-    [".skills", "MAPPING NETWORK ENGINEERING SKILLS & TECHNOLOGIES", 48],
-    [".experience", "ASSEMBLING EXPERIENCE TIMELINE & CAREER CONTENT", 60],
-    [".projects", "PLACING PROJECT PHOTOS & NETWORK DIAGRAM GALLERY", 73],
-    [".quote", "REFINING VISUAL IDENTITY & PORTFOLIO STATEMENT", 82],
-    [".contact", "BUILDING CONTACT LINKS & COMMUNICATION SECTION", 91],
-    ["footer", "FINALIZING FOOTER, LINKS & PAGE DETAILS", 96],
-    [".closing-section", "ALL AGENTS: FINAL QUALITY CHECK & PRESENTATION", 100]
+    [".hero", "ASSEMBLING HERO STRUCTURE, PROFILE IMAGE & INTRODUCTION", 10, "__hero__"],
+    [".about", "OPENING ABOUT PANEL & LOADING PERSONAL PROFILE", 22, ".section-heading, .about-content"],
+    [".journey", "OPENING PROFILE CARDS & PERSONAL DETAILS", 34, ".section-heading, .cards > .card"],
+    [".skills", "LOADING TECHNICAL SKILLS ONE BY ONE", 47, ".section-heading, .skill-grid > .skill-item"],
+    [".experience", "ASSEMBLING CAREER TIMELINE & EXPERIENCE", 60, ".section-heading, .timeline > .timeline-item"],
+    [".projects", "OPENING PROJECT MODULES & DOCUMENTATION CATEGORIES", 73, ".section-heading, .documentation-categories > .documentation-category"],
+    [".quote", "REFINING VISUAL IDENTITY & PORTFOLIO STATEMENT", 82, ".quote"],
+    [".contact", "OPENING CONTACT PANEL & COMMUNICATION LINKS", 91, ".section-heading, .contact-description, .contact-buttons"],
+    ["footer", "FINALIZING FOOTER, LINKS & PAGE DETAILS", 96, "p"],
+    [".closing-section", "ALL AGENTS: FINAL QUALITY CHECK & PRESENTATION", 100, "__closing__"]
   ];
 
-  status.textContent = cursorCount + " identical cursors connected — tasks running in parallel.";
+  status.textContent = cursorCount + " identical cursors connected — preparing interface modules.";
   const header = document.querySelector("header");
   if (header) header.classList.add("build-visible");
-  await pause(450);
+  await pause(650);
 
-  for (const [selector, message, percent] of buildStages) {
+  for (const [selector, message, percent, revealSelector] of buildStages) {
     const section = document.querySelector(selector);
     status.textContent = message;
     if (!section) {
@@ -3180,17 +3243,18 @@ async function startMultiCursorBuild() {
       continue;
     }
 
-    /* Keep the original automatic section-to-section presentation scroll. */
     section.scrollIntoView({ behavior: "smooth", block: "center" });
     await pause(900);
     section.classList.add("build-visible", "build-highlight");
 
-    /* Many independent cursors work at once, each following its own task list. */
-    await Promise.all(agents.map((agent, index) => runAgent(index, section)));
+    /* Reveal each content block only after a cursor reaches and "clicks" it. */
+    await revealStage(section, revealSelector);
 
+    /* Remaining cursors perform short parallel inspection passes. */
+    await Promise.all(agents.map((agent, index) => runAgent(index, section)));
     section.classList.remove("build-highlight");
     progress.style.width = percent + "%";
-    await pause(220);
+    await pause(260);
   }
 
   const closing = document.querySelector(".closing-section");
@@ -3202,6 +3266,7 @@ async function startMultiCursorBuild() {
 
   cursors.forEach(cursor => cursor.remove());
   highlights.forEach(frame => frame.remove());
+  clickRings.forEach(ring => ring.remove());
   consolePanel.style.transition = "opacity .5s ease";
   consolePanel.style.opacity = "0";
   await pause(550);
