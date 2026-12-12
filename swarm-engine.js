@@ -1,234 +1,375 @@
-/* Leo Swarm Rebuild — DOM-faithful independent reconstruction engine */
+/* Leo Swarm Rebuild — portfolio-specific modular reconstruction */
 (function () {
   "use strict";
+
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
-  const palette = ["#d6b56d","#65b8ff","#b58aff","#66d6a3","#ff8290","#f2a65a","#8bd3dd","#e6a8d7","#a7d889","#f0d77a","#9da8ff","#ff9f9f","#8fe0bd","#c6a0ff","#f5c08b","#9bd1ff"];
-  const roles = ["ART DIRECTOR","LAYOUT DESIGNER","UI BUILDER","TYPE DESIGNER","COMPONENT BUILDER","VISUAL DESIGNER","GRID SPECIALIST","MEDIA BUILDER","DETAIL DESIGNER","INTERACTION DESIGNER","ALIGNMENT AGENT","CONTENT BUILDER","MOTION DESIGNER","STRUCTURE AGENT","FINISHING AGENT","QA DESIGNER"];
-  let current = null;
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const colors = ["#d6b56d","#65b8ff","#b58aff","#66d6a3","#ff8290","#f2a65a","#8bd3dd","#e6a8d7","#a7d889","#f0d77a","#9da8ff","#ff9f9f"];
+  const names = ["ART DIRECTOR","LAYOUT DESIGNER","UI BUILDER","TYPE DESIGNER","COMPONENT BUILDER","VISUAL DESIGNER","GRID SPECIALIST","MEDIA BUILDER","DETAIL DESIGNER","INTERACTION DESIGNER","ALIGNMENT AGENT","CONTENT BUILDER"];
+  let active = null;
 
   function run() {
-    if (current && current.running) return current.promise;
-    const st = current = { running:true, speed:1, tour:true, sound:false, agents:[], roots:[], tasks:[], done:0, raf:0, scrollLock:false };
+    if (active && active.running) return active.promise;
+    const st = active = {
+      running:true, speed:1, auto:true, sound:false, agents:[], tasks:[],
+      done:0, total:0, stage:null, agentLayer:null, hud:null, finish:null
+    };
     st.promise = execute(st).catch(err => {
-      console.error("Leo Swarm Rebuild:", err);
+      console.error("Leo Swarm:", err);
       restore(st);
     }).finally(() => { st.running = false; });
     return st.promise;
   }
 
-  function addStyles() {
+  function styles() {
     if (document.getElementById("leo-swarm-styles")) return;
     const style = document.createElement("style");
     style.id = "leo-swarm-styles";
     style.textContent = [
       "#leo-swarm-stage{position:absolute;left:0;top:0;width:100%;z-index:2147482000;pointer-events:none;overflow:visible;color:#f5f0e5}",
-      "#leo-swarm-stage .swarm-copy{position:absolute;left:0;top:0;width:100%;pointer-events:none!important}",
-      "#leo-swarm-stage .swarm-copy *{pointer-events:none!important}",
-      "#leo-swarm-stage .swarm-pending{visibility:hidden!important;opacity:0!important}",
-      "#leo-swarm-stage .swarm-built{visibility:visible!important;opacity:1!important;transition:opacity .16s ease!important}",
-      "body.leo-swarm-running [data-leo-swarm-original='1']{visibility:hidden!important}",
+      "#leo-swarm-stage .swarm-root{position:absolute;left:0;width:100%;pointer-events:none}",
+      "#leo-swarm-stage .swarm-root>*{pointer-events:none!important}",
+      "#leo-swarm-stage [data-swarm-item]{visibility:hidden!important;opacity:0!important}",
+      "#leo-swarm-stage [data-swarm-item].swarm-built{visibility:visible!important;opacity:1!important;transition:opacity .2s ease!important}",
+      "body.leo-swarm-running>[data-swarm-root]{visibility:hidden!important}",
       "#leo-swarm-agents{position:fixed;inset:0;z-index:2147482500;pointer-events:none;overflow:hidden}",
-      ".leo-swarm-cursor{position:absolute;left:0;top:0;width:19px;height:27px;will-change:transform;filter:drop-shadow(0 2px 4px #000);opacity:0;transition:opacity .2s}",
-      ".leo-swarm-cursor svg{width:19px;height:27px;display:block}",
+      ".leo-swarm-cursor{position:absolute;left:0;top:0;width:20px;height:28px;will-change:transform;filter:drop-shadow(0 2px 4px #000);opacity:0}",
+      ".leo-swarm-cursor svg{width:20px;height:28px;display:block}",
       ".leo-swarm-tag{position:absolute;left:16px;top:15px;padding:4px 6px;border-radius:3px;color:#080808;background:var(--cursor-color);font:700 8px/1.2 Arial;letter-spacing:.5px;white-space:nowrap}",
-      ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.22);box-shadow:0 0 0 1px #fff1,0 8px 30px #0008;pointer-events:none}",
+      ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.18);box-shadow:0 0 0 1px #fff1,0 8px 30px #0008;pointer-events:none}",
       ".leo-swarm-ghost:after{content:attr(data-size);position:absolute;right:0;top:-19px;padding:3px 5px;background:var(--cursor-color);color:#080808;font:700 9px Arial;white-space:nowrap}",
-      ".leo-swarm-typing{position:fixed;z-index:2147482601;white-space:pre-wrap;pointer-events:none;border-left:1px solid var(--cursor-color);padding:2px 4px;background:rgba(8,8,8,.94)}",
-      ".leo-swarm-typing:after{content:'';display:inline-block;height:1em;border-left:1px solid var(--cursor-color);animation:leo-swarm-blink .7s steps(2) infinite;vertical-align:-2px}@keyframes leo-swarm-blink{50%{opacity:0}}",
-      "#leo-swarm-hud{position:fixed;z-index:2147482700;left:14px;top:14px;width:min(360px,calc(100vw - 28px));padding:11px 13px;border:1px solid #d6b56d77;border-radius:8px;background:rgba(8,8,8,.92);color:#f5f0e5;font:10px/1.5 Arial;letter-spacing:1px;backdrop-filter:blur(14px);pointer-events:auto;box-shadow:0 10px 35px #0008}",
-      "#leo-swarm-hud strong{display:block;color:#d6b56d;font-size:9px;letter-spacing:2px;margin-bottom:4px}",
-      "#leo-swarm-status{color:#c8c0b0;min-height:15px;letter-spacing:.3px}",
-      "#leo-swarm-hud .swarm-bar{height:2px;background:#302a20;margin:9px 0 8px;overflow:hidden}#leo-swarm-hud .swarm-bar i{display:block;height:100%;width:0;background:#d6b56d;transition:width .18s}",
-      "#leo-swarm-hud .swarm-controls{display:flex;gap:5px;flex-wrap:wrap}#leo-swarm-hud button,#leo-swarm-done button{border:1px solid #75613d;background:#17140e;color:#e9d6a8;border-radius:4px;padding:5px 8px;font:700 9px Arial;letter-spacing:.5px}#leo-swarm-hud button.on{background:#d6b56d;color:#080808}",
-      "#leo-swarm-done{position:fixed;inset:0;z-index:2147482650;display:grid;place-items:center;background:rgba(8,8,8,.28);opacity:0;pointer-events:none;transition:opacity .4s}#leo-swarm-done.show{opacity:1;pointer-events:auto}#leo-swarm-done>div{padding:22px 26px;text-align:center;background:#0b0a08ed;border:1px solid #d6b56d88;border-radius:8px;box-shadow:0 15px 55px #0009}#leo-swarm-done b{display:block;color:#d6b56d;font:700 10px Arial;letter-spacing:3px;margin-bottom:10px}#leo-swarm-done span{font:11px Arial;color:#eee}",
-      "@media(max-width:600px){#leo-swarm-hud{left:8px;top:8px;padding:9px 10px}.leo-swarm-tag{font-size:6px;left:12px}.leo-swarm-cursor,.leo-swarm-cursor svg{width:17px;height:24px}}"
+      ".leo-swarm-typing{position:fixed;z-index:2147482601;white-space:pre-wrap;overflow:hidden;pointer-events:none;padding:1px 3px;background:rgba(8,8,8,.94);border-left:1px solid var(--cursor-color)}",
+      ".leo-swarm-typing:after{content:'';display:inline-block;height:1em;border-left:1px solid var(--cursor-color);animation:leo-swarm-blink .7s steps(2) infinite;vertical-align:-2px}",
+      "@keyframes leo-swarm-blink{50%{opacity:0}}",
+      "#leo-swarm-hud{position:fixed;z-index:2147482700;left:12px;top:12px;width:min(330px,calc(100vw - 24px));padding:10px 12px;border:1px solid #d6b56d77;border-radius:8px;background:rgba(8,8,8,.94);color:#f5f0e5;font:10px/1.5 Arial;letter-spacing:.7px;backdrop-filter:blur(14px);pointer-events:auto;box-shadow:0 10px 35px #0008}",
+      "#leo-swarm-hud strong{display:block;color:#d6b56d;font-size:9px;letter-spacing:2px;margin-bottom:3px}",
+      "#leo-swarm-status{color:#c8c0b0;min-height:15px;letter-spacing:.2px}",
+      "#leo-swarm-hud .swarm-bar{height:2px;background:#302a20;margin:8px 0;overflow:hidden}",
+      "#leo-swarm-hud .swarm-bar i{display:block;height:100%;width:0;background:#d6b56d;transition:width .18s}",
+      "#leo-swarm-hud .swarm-controls{display:flex;gap:5px;flex-wrap:wrap}",
+      "#leo-swarm-hud button,#leo-swarm-finish button{border:1px solid #75613d;background:#17140e;color:#e9d6a8;border-radius:4px;padding:5px 8px;font:700 9px Arial;letter-spacing:.4px}",
+      "#leo-swarm-hud button.on{background:#d6b56d;color:#080808}",
+      "#leo-swarm-finish{position:fixed;inset:0;z-index:2147482650;display:grid;place-items:center;background:rgba(8,8,8,.2);opacity:0;pointer-events:none;transition:opacity .35s}",
+      "#leo-swarm-finish.show{opacity:1;pointer-events:auto}",
+      "#leo-swarm-finish>div{padding:22px 26px;text-align:center;background:#0b0a08ed;border:1px solid #d6b56d88;border-radius:8px;box-shadow:0 15px 55px #0009}",
+      "#leo-swarm-finish b{display:block;color:#d6b56d;font:700 10px Arial;letter-spacing:3px;margin-bottom:10px}",
+      "#leo-swarm-finish span{font:11px Arial;color:#eee}",
+      "@media(max-width:600px){#leo-swarm-hud{left:7px;top:7px;width:min(300px,calc(100vw - 14px));padding:8px 9px}.leo-swarm-tag{font-size:6px;left:12px}.leo-swarm-cursor,.leo-swarm-cursor svg{width:17px;height:24px}}"
     ].join("");
     document.head.appendChild(style);
   }
 
-  function makeUI(st) {
-    addStyles();
-    const stage = document.createElement("div"); stage.id = "leo-swarm-stage";
+  function ui(st) {
+    styles();
+    const stage = document.createElement("div");
+    stage.id = "leo-swarm-stage";
     stage.style.height = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) + "px";
-    document.body.appendChild(stage); st.stage = stage;
-    const agents = document.createElement("div"); agents.id = "leo-swarm-agents"; document.body.appendChild(agents); st.agentRoot = agents;
-    const hud = document.createElement("div"); hud.id = "leo-swarm-hud";
-    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis struktur halaman…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="3">3×</button><button data-sound="1">SOUND OFF</button><button data-tour="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
-    document.body.appendChild(hud); st.hud = hud;
-    const done = document.createElement("div"); done.id = "leo-swarm-done";
-    done.innerHTML = '<div><b>REBUILD COMPLETE</b><span>Semua elemen telah dirakit oleh swarm.</span><p><button data-replay="1">REPLAY</button> <button data-live="1">GO LIVE</button></p></div>';
-    document.body.appendChild(done); st.donePanel = done;
+    document.body.appendChild(stage);
+    st.stage = stage;
+
+    const layer = document.createElement("div");
+    layer.id = "leo-swarm-agents";
+    document.body.appendChild(layer);
+    st.agentLayer = layer;
+
+    const hud = document.createElement("div");
+    hud.id = "leo-swarm-hud";
+    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="3">3×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
+    document.body.appendChild(hud);
+    st.hud = hud;
+
+    const finish = document.createElement("div");
+    finish.id = "leo-swarm-finish";
+    finish.innerHTML = '<div><b>PORTFOLIO REBUILT</b><span>Every section assembled by the swarm.</span><p><button data-replay="1">REPLAY</button> <button data-live="1">GO LIVE</button></p></div>';
+    document.body.appendChild(finish);
+    st.finish = finish;
+
     hud.addEventListener("click", e => {
-      const b=e.target.closest("button"); if(!b)return;
-      if(b.dataset.speed){st.speed=Number(b.dataset.speed);hud.querySelectorAll("[data-speed]").forEach(x=>x.classList.toggle("on",x===b));}
-      if(b.dataset.sound){st.sound=!st.sound;b.textContent=st.sound?"SOUND ON":"SOUND OFF";b.classList.toggle("on",st.sound);}
-      if(b.dataset.tour){st.tour=!st.tour;b.textContent=st.tour?"AUTO SCROLL ON":"AUTO SCROLL PAUSED";b.classList.toggle("on",st.tour);}
-      if(b.dataset.live)goLive(st);
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.speed) {
+        st.speed = Number(b.dataset.speed);
+        hud.querySelectorAll("[data-speed]").forEach(x => x.classList.toggle("on", x === b));
+      }
+      if (b.dataset.sound) {
+        st.sound = !st.sound;
+        b.textContent = st.sound ? "SOUND ON" : "SOUND OFF";
+        b.classList.toggle("on", st.sound);
+      }
+      if (b.dataset.auto) {
+        st.auto = !st.auto;
+        b.textContent = st.auto ? "AUTO SCROLL ON" : "AUTO SCROLL PAUSED";
+        b.classList.toggle("on", st.auto);
+      }
+      if (b.dataset.live) goLive(st);
     });
-    done.addEventListener("click",e=>{if(e.target.closest("[data-replay]")){restore(st);setTimeout(run,250);}else if(e.target.closest("[data-live]"))goLive(st);});
+
+    finish.addEventListener("click", e => {
+      if (e.target.closest("[data-replay]")) {
+        restore(st);
+        setTimeout(run, 180);
+      } else if (e.target.closest("[data-live]")) goLive(st);
+    });
   }
 
-  function setStatus(st, message) { const n=st.hud&&st.hud.querySelector("#leo-swarm-status"); if(n)n.textContent=message; }
-  function getRoots() {
-    return Array.from(document.body.children).filter(el => {
-      if (["HEADER","SECTION","FOOTER","MAIN"].includes(el.tagName)) return true;
-      return false;
-    });
+  function status(st, value) {
+    const el = st.hud && st.hud.querySelector("#leo-swarm-status");
+    if (el) el.textContent = value;
   }
+
   function snapshot(st) {
-    st.scrollBehavior=document.documentElement.style.scrollBehavior;
-    document.documentElement.style.scrollBehavior="auto";
-    const roots=getRoots();
-    roots.forEach((original, rootIndex) => {
-      original.setAttribute("data-leo-swarm-original","1");
-      const rect=original.getBoundingClientRect();
-      const clone=original.cloneNode(true);
-      clone.removeAttribute("data-leo-swarm-original");
-      clone.classList.remove("reveal","visible");
-      clone.querySelectorAll(".reveal,.visible").forEach(n=>n.classList.remove("reveal","visible"));
-      clone.querySelectorAll("[onclick]").forEach(n=>n.removeAttribute("onclick"));
-      clone.querySelectorAll("script,style").forEach(n=>n.remove());
-      clone.querySelectorAll("img").forEach(n=>n.setAttribute("draggable","false"));
-      const wrap=document.createElement("div"); wrap.className="swarm-copy";
-      Object.assign(wrap.style,{top:(rect.top+window.scrollY)+"px",left:rect.left+"px",width:rect.width+"px"});
-      clone.style.setProperty("width","100%");
-      clone.style.setProperty("visibility","visible","important");
-      wrap.appendChild(clone);st.stage.appendChild(wrap);
-      const originalNodes=[original,...original.querySelectorAll("*")];
-      const cloneNodes=[clone,...clone.querySelectorAll("*")];
-      const selector="h1,h2,h3,h4,p,a,button,img,li,.card,.skill-item,.timeline-item,.section-heading,.hero-photo-frame,.logo,nav,.gold-line,.skill-icon,.documentation-category,.quote,.contact-buttons,.about-photo";
-      const candidates=Array.from(original.querySelectorAll(selector));
-      const used=new Set();
-      candidates.forEach(target=>{
-        const index=originalNodes.indexOf(target), mirror=cloneNodes[index];
-        if(!mirror||used.has(mirror))return;
-        used.add(mirror);
-        const r=target.getBoundingClientRect(); if(r.width<3||r.height<3)return;
-        mirror.classList.add("swarm-pending");
-        st.tasks.push({mirror,wrap,kind:target.matches("img")?"media":target.matches("h1,h2,h3,h4,p")?"text":"component",label:((target.innerText||target.alt||target.tagName).trim().replace(/\s+/g," ").slice(0,28)||"COMPONENT").toUpperCase(),rootIndex});
+    const roots = Array.from(document.body.children).filter(el => el.hasAttribute("data-swarm-root"));
+    if (!roots.length) throw new Error("Portfolio belum memiliki data-swarm-root.");
+
+    roots.forEach((original, index) => {
+      const r = original.getBoundingClientRect();
+      original.setAttribute("data-leo-swarm-hidden", "1");
+
+      const clone = original.cloneNode(true);
+      clone.removeAttribute("data-leo-swarm-root");
+      clone.removeAttribute("data-leo-swarm-hidden");
+      clone.classList.remove("reveal", "visible");
+      clone.querySelectorAll(".reveal,.visible").forEach(el => el.classList.remove("reveal", "visible"));
+      clone.querySelectorAll("script,style").forEach(el => el.remove());
+      clone.querySelectorAll("[onclick]").forEach(el => el.removeAttribute("onclick"));
+      clone.querySelectorAll("img").forEach(img => img.setAttribute("draggable", "false"));
+
+      const wrap = document.createElement("div");
+      wrap.className = "swarm-root";
+      wrap.style.top = (r.top + window.scrollY) + "px";
+      wrap.style.width = Math.max(r.width, document.documentElement.clientWidth) + "px";
+      if (original.tagName === "HEADER") {
+        clone.style.setProperty("position", "relative", "important");
+        clone.style.setProperty("top", "auto", "important");
+      }
+      clone.style.setProperty("width", "100%", "important");
+      wrap.appendChild(clone);
+      st.stage.appendChild(wrap);
+
+      const items = Array.from(clone.querySelectorAll("[data-swarm-item]"));
+      items.forEach((el, itemIndex) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 3 || rect.height < 3) return;
+        const label = (el.getAttribute("data-swarm-item") || el.tagName).trim();
+        st.tasks.push({el, label, order:index * 1000 + itemIndex});
       });
-      st.roots.push({original,wrap,top:rect.top+window.scrollY});
     });
+
+    st.tasks.sort((a,b) => a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top);
     document.body.classList.add("leo-swarm-running");
   }
 
-  function makeAgents(st) {
-    for(let i=0;i<16;i++){
-      const el=document.createElement("div");el.className="leo-swarm-cursor";el.style.setProperty("--cursor-color",palette[i]);
-      el.innerHTML='<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="leo-swarm-tag">'+roles[i]+'</span>';
-      st.agentRoot.appendChild(el);
-      const x=innerWidth*(.06+(i%4)*.29),y=innerHeight*(.13+Math.floor(i/4)*.2);
-      st.agents.push({el,x,y,color:palette[i]});
+  function createAgents(st) {
+    for (let i = 0; i < colors.length; i++) {
+      const el = document.createElement("div");
+      el.className = "leo-swarm-cursor";
+      el.style.setProperty("--cursor-color", colors[i]);
+      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="leo-swarm-tag">' + names[i] + '</span>';
+      st.agentLayer.appendChild(el);
+      const x = innerWidth * (0.08 + (i % 4) * 0.27);
+      const y = innerHeight * (0.18 + Math.floor(i / 4) * 0.25);
+      st.agents.push({el, x, y, color:colors[i]});
     }
-    st.agentRoot.addEventListener("pointermove",e=>{st.pointer={x:e.clientX,y:e.clientY};});
   }
 
-  async function moveCursor(st,index,x,y) {
-    const a=st.agents[index%st.agents.length]; const startX=a.x,startY=a.y;
-    const distance=Math.hypot(x-startX,y-startY);
-    const duration=clamp(distance/(st.speed*1.35),110,620);
-    a.el.style.opacity="1";
-    const begin=performance.now();
-    await new Promise(resolve=>{
-      const frame=now=>{
-        if(!st.running){resolve();return;}
-        const p=clamp((now-begin)/duration,0,1),ease=1-Math.pow(1-p,3);
-        a.x=startX+(x-startX)*ease;a.y=startY+(y-startY)*ease;
-        a.el.style.transform="translate3d("+a.x+"px,"+a.y+"px,0)";
-        if(p<1)requestAnimationFrame(frame);else resolve();
-      };requestAnimationFrame(frame);
-    });
-  }
-
-  async function scrollFor(st, rect) {
-    if(!st.tour)return;
-    const margin=Math.min(110,innerHeight*.18);
-    let target=window.scrollY;
-    if(rect.top<margin)target=Math.max(0,window.scrollY+rect.top-margin);
-    else if(rect.bottom>innerHeight-margin)target=window.scrollY+rect.bottom-innerHeight+margin;
-    if(Math.abs(target-window.scrollY)<30)return;
-    st.scrollLock=true;
-    const from=window.scrollY,delta=target-from,duration=clamp(Math.abs(delta)*.42,260,760)/st.speed,start=performance.now();
-    await new Promise(resolve=>{
-      const frame=now=>{
-        if(!st.running){resolve();return;}
-        const p=clamp((now-start)/duration,0,1),ease=1-Math.pow(1-p,3);
-        window.scrollTo(0,from+delta*ease);
-        st.agents.forEach((a,i)=>{
-          if(i%4!==0){const x=innerWidth*(.08+(i%4)*.28),y=innerHeight*(.25+Math.floor(i/4)*.17);a.el.style.opacity=".8";a.el.style.transform="translate3d("+x+"px,"+y+"px,0)";}
-        });
-        if(p<1)requestAnimationFrame(frame);else resolve();
-      };requestAnimationFrame(frame);
-    });
-    st.scrollLock=false;
-  }
-
-  function makeGhost(st,x,y,w,h,color) {
-    const g=document.createElement("div");g.className="leo-swarm-ghost";g.style.setProperty("--cursor-color",color);
-    Object.assign(g.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px"});g.dataset.size=Math.round(w)+" × "+Math.round(h);
-    st.agentRoot.appendChild(g);return g;
-  }
-
-  async function buildTask(st,task,index) {
-    if(!st.running)return;
-    let rect=task.mirror.getBoundingClientRect();
-    if(rect.width<2||rect.height<2){task.mirror.classList.remove("swarm-pending");return;}
-    await scrollFor(st,rect);
-    rect=task.mirror.getBoundingClientRect();
-    const x=clamp(rect.left,4,innerWidth-8),y=clamp(rect.top,Math.max(60,Math.min(100,innerHeight*.16)),innerHeight-8);
-    const w=clamp(rect.width,3,Math.max(3,innerWidth-x)),h=clamp(rect.height,3,Math.max(3,innerHeight-y));
-    const agent=index%st.agents.length,a=st.agents[agent];
-    // Four nearby agents converge to the same work area while the assigned cursor builds.
-    const helpers=[(agent+1)%16,(agent+5)%16,(agent+9)%16];
-    await Promise.all([moveCursor(st,agent,x,y),...helpers.map((id,k)=>moveCursor(st,id,clamp(x+(k-1)*34,5,innerWidth-25),clamp(y+34+k*9,55,innerHeight-20)))]);
-    const box=makeGhost(st,x,y,1,1,a.color);
-    box.style.transition="width "+(240/st.speed)+"ms ease,height "+(240/st.speed)+"ms ease";
-    await new Promise(resolve=>requestAnimationFrame(()=>{box.style.width=w+"px";box.style.height=h+"px";box.dataset.size=Math.round(rect.width)+" × "+Math.round(rect.height);setTimeout(resolve,260/st.speed);}));
-    await moveCursor(st,agent,clamp(x+w,8,innerWidth-8),clamp(y+h,65,innerHeight-8));
-    box.remove();
-    if(task.kind==="text"){
-      const text=(task.mirror.innerText||task.mirror.textContent||"").trim();
-      if(text&&text.length<=110){
-        const cs=getComputedStyle(task.mirror),typing=document.createElement("div");typing.className="leo-swarm-typing";typing.style.setProperty("--cursor-color",a.color);
-        Object.assign(typing.style,{left:x+"px",top:y+"px",width:Math.max(40,Math.min(rect.width,innerWidth-x))+"px",color:cs.color,font:cs.font, lineHeight:cs.lineHeight});
-        st.agentRoot.appendChild(typing);
-        const step=Math.max(1,Math.ceil(text.length/22));
-        for(let n=step;n<=text.length;n+=step){if(!st.running)break;typing.textContent=text.slice(0,n);await wait(15/st.speed);}
-        typing.textContent=text;await wait(55/st.speed);typing.remove();
+  function move(st, index, x, y) {
+    const a = st.agents[index % st.agents.length];
+    const sx = a.x, sy = a.y;
+    const distance = Math.hypot(x - sx, y - sy);
+    const duration = clamp(distance / (st.speed * 2.5), 90, 520);
+    a.el.style.opacity = "1";
+    const start = performance.now();
+    return new Promise(resolve => {
+      function frame(now) {
+        if (!st.running) return resolve();
+        const p = clamp((now - start) / duration, 0, 1);
+        const ease = p * p * (3 - 2 * p);
+        a.x = sx + (x - sx) * ease;
+        a.y = sy + (y - sy) * ease;
+        a.el.style.transform = "translate3d(" + a.x + "px," + a.y + "px,0)";
+        if (p < 1) requestAnimationFrame(frame);
+        else resolve();
       }
-    }
-    task.mirror.classList.remove("swarm-pending");task.mirror.classList.add("swarm-built");
-    st.done++;
-    const bar=st.hud.querySelector(".swarm-bar i");if(bar)bar.style.width=(st.done/st.total*100)+"%";
-    setStatus(st,"Merakit "+task.label+" · "+st.done+" / "+st.total);
-    if(st.sound)beep(st);
+      requestAnimationFrame(frame);
+    });
   }
 
-  function beep(st){try{const C=window.AudioContext||window.webkitAudioContext;if(!st.audio)st.audio=new C();const o=st.audio.createOscillator(),g=st.audio.createGain();o.type="sine";o.frequency.value=520+Math.random()*380;g.gain.setValueAtTime(.018,st.audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,st.audio.currentTime+.06);o.connect(g);g.connect(st.audio.destination);o.start();o.stop(st.audio.currentTime+.065);}catch(e){}}
+  function scrollToTask(st, rect) {
+    if (!st.auto) return Promise.resolve();
+    const margin = Math.max(90, Math.min(130, innerHeight * 0.18));
+    let target = window.scrollY;
+    if (rect.top < margin) target = Math.max(0, window.scrollY + rect.top - margin);
+    else if (rect.bottom > innerHeight - margin) target = window.scrollY + rect.top - margin;
+    if (Math.abs(target - window.scrollY) < 24) return Promise.resolve();
+
+    const from = window.scrollY;
+    const delta = target - from;
+    const duration = clamp(Math.abs(delta) * 0.45, 220, 650) / st.speed;
+    const start = performance.now();
+    return new Promise(resolve => {
+      function frame(now) {
+        if (!st.running) return resolve();
+        const p = clamp((now - start) / duration, 0, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        window.scrollTo(0, from + delta * ease);
+        if (p < 1) requestAnimationFrame(frame);
+        else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function ghost(st, x, y, w, h, color) {
+    const el = document.createElement("div");
+    el.className = "leo-swarm-ghost";
+    el.style.setProperty("--cursor-color", color);
+    Object.assign(el.style, {left:x+"px",top:y+"px",width:"1px",height:"1px"});
+    el.dataset.size = "0 × 0";
+    st.agentLayer.appendChild(el);
+    requestAnimationFrame(() => {
+      el.style.transition = "width " + (250 / st.speed) + "ms cubic-bezier(.2,.8,.2,1),height " + (250 / st.speed) + "ms cubic-bezier(.2,.8,.2,1)";
+      el.style.width = w + "px";
+      el.style.height = h + "px";
+      el.dataset.size = Math.round(w) + " × " + Math.round(h);
+    });
+    return el;
+  }
+
+  async function typeLayer(st, task, x, y, width, height, color) {
+    const text = (task.el.innerText || task.el.textContent || "").trim().replace(/\s+/g, " ");
+    if (!text || text.length > 150) return;
+    const cs = getComputedStyle(task.el);
+    const typing = document.createElement("div");
+    typing.className = "leo-swarm-typing";
+    typing.style.setProperty("--cursor-color", color);
+    Object.assign(typing.style, {
+      left:x+"px", top:y+"px", width:Math.max(50, Math.min(width, innerWidth-x))+"px",
+      maxHeight:Math.max(24,height)+"px", color:cs.color, font:cs.font,
+      lineHeight:cs.lineHeight, letterSpacing:cs.letterSpacing
+    });
+    st.agentLayer.appendChild(typing);
+    const stride = Math.max(1, Math.ceil(text.length / 34));
+    for (let i = stride; i <= text.length && st.running; i += stride) {
+      typing.textContent = text.slice(0, i);
+      await wait(11 / st.speed);
+    }
+    typing.textContent = text;
+    await wait(45 / st.speed);
+    typing.remove();
+  }
+
+  async function build(st, task, agentIndex) {
+    if (!st.running) return;
+    const rect = task.el.getBoundingClientRect();
+    if (rect.width < 3 || rect.height < 3) {
+      task.el.classList.add("swarm-built");
+      st.done++;
+      return;
+    }
+    const x = clamp(rect.left, 3, Math.max(3, innerWidth - 5));
+    const y = clamp(rect.top, 3, Math.max(3, innerHeight - 5));
+    const w = clamp(rect.width, 3, Math.max(3, innerWidth - x));
+    const h = clamp(rect.height, 3, Math.max(3, innerHeight - y));
+    const a = st.agents[agentIndex % st.agents.length];
+
+    await move(st, agentIndex, x, y);
+    if (!st.running) return;
+    const box = ghost(st, x, y, w, h, a.color);
+    await wait(270 / st.speed);
+    await move(st, agentIndex, clamp(x + w, 5, innerWidth - 5), clamp(y + h, 5, innerHeight - 5));
+    box.remove();
+
+    const isText = task.el.matches(".section-heading,h1,h2,h3,p,.tagline,.logo,.card-number,.closing-label,.closing-role");
+    if (isText) await typeLayer(st, task, x, y, w, h, a.color);
+
+    task.el.classList.add("swarm-built");
+    st.done++;
+    const bar = st.hud.querySelector(".swarm-bar i");
+    if (bar) bar.style.width = (st.done / st.total * 100) + "%";
+    status(st, "Merakit " + task.label + " · " + st.done + " / " + st.total);
+    if (st.sound) beep(st);
+  }
+
+  function beep(st) {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!st.audio) st.audio = new C();
+      const osc = st.audio.createOscillator();
+      const gain = st.audio.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 440 + Math.random() * 420;
+      gain.gain.setValueAtTime(.015, st.audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, st.audio.currentTime + .06);
+      osc.connect(gain);
+      gain.connect(st.audio.destination);
+      osc.start();
+      osc.stop(st.audio.currentTime + .065);
+    } catch (e) {}
+  }
+
+  function makeBatch(st, cursor) {
+    const first = st.tasks[cursor];
+    const firstTop = first.el.getBoundingClientRect().top;
+    const batch = [];
+    while (cursor < st.tasks.length && batch.length < 6) {
+      const task = st.tasks[cursor];
+      const top = task.el.getBoundingClientRect().top;
+      if (batch.length && top - firstTop > innerHeight * 0.72) break;
+      batch.push(task);
+      cursor++;
+    }
+    return {batch, next:cursor};
+  }
 
   async function execute(st) {
-    makeUI(st);setStatus(st,"Membuat salinan visual dari DOM asli…");snapshot(st);makeAgents(st);
-    st.total=st.tasks.length;
-    if(!st.total){setStatus(st,"Tidak ada elemen yang dapat dirakit.");return;}
-    setStatus(st,"16 cursor aktif · "+st.total+" elemen masuk antrean.");
-    await wait(450);
-    // Keep the task order tied to document flow so auto-scroll and construction stay synchronized.
-    for(let i=0;i<st.tasks.length&&st.running;i++) await buildTask(st,st.tasks[i],i);
-    if(!st.running)return;
-    st.agents.forEach((a,i)=>{const x=innerWidth*(.08+(i%8)*.12),y=innerHeight*.82;a.el.style.opacity=".8";a.el.style.transform="translate3d("+x+"px,"+y+"px,0)";});
+    ui(st);
+    status(st, "Membuat blueprint layout portfolio…");
+    snapshot(st);
+    createAgents(st);
+    st.total = st.tasks.length;
+    if (!st.total) {
+      status(st, "Komponen belum ditandai untuk rebuild.");
+      return;
+    }
+    status(st, "12 cursor aktif · " + st.total + " modul siap dirakit.");
     await wait(350);
-    st.donePanel.classList.add("show");setStatus(st,"Rebuild selesai · semua elemen telah ditampilkan.");
+
+    let cursor = 0;
+    while (cursor < st.tasks.length && st.running) {
+      const group = makeBatch(st, cursor);
+      cursor = group.next;
+      const firstRect = group.batch[0].el.getBoundingClientRect();
+      await scrollToTask(st, firstRect);
+      if (!st.running) break;
+      await Promise.all(group.batch.map((task, i) => build(st, task, (st.done + i) % st.agents.length)));
+      await wait(65 / st.speed);
+    }
+
+    if (!st.running) return;
+    st.agents.forEach((a, i) => {
+      a.el.style.transition = "opacity .45s ease";
+      a.el.style.opacity = "0";
+    });
+    await wait(420);
+    st.finish.classList.add("show");
+    status(st, "Rebuild selesai · seluruh modul portfolio telah dirakit.");
   }
 
   function restore(st) {
     document.body.classList.remove("leo-swarm-running");
-    document.querySelectorAll("[data-leo-swarm-original='1']").forEach(el=>el.removeAttribute("data-leo-swarm-original"));
-    if(st.stage)st.stage.remove();if(st.agentRoot)st.agentRoot.remove();if(st.hud)st.hud.remove();if(st.donePanel)st.donePanel.remove();
-    if(st.scrollBehavior!==undefined)document.documentElement.style.scrollBehavior=st.scrollBehavior;
-    if(st.raf)cancelAnimationFrame(st.raf);if(st.audio)st.audio.close().catch(()=>{});
-    st.running=false;
+    document.querySelectorAll("[data-leo-swarm-hidden]").forEach(el => el.removeAttribute("data-leo-swarm-hidden"));
+    if (st.stage) st.stage.remove();
+    if (st.agentLayer) st.agentLayer.remove();
+    if (st.hud) st.hud.remove();
+    if (st.finish) st.finish.remove();
+    if (st.audio) st.audio.close().catch(() => {});
+    st.running = false;
   }
-  function goLive(st){restore(st);window.scrollTo({top:0,behavior:"smooth"});}
-  window.LeoSwarmRebuild={run};
+
+  function goLive(st) {
+    restore(st);
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  window.LeoSwarmRebuild = {run};
 })();
