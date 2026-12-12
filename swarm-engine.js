@@ -11,7 +11,7 @@
     if (active && active.running) return active.promise;
     const st = active = {
       running:true, live:false, liveRaf:0, speed:1, auto:true, sound:false, agents:[], tasks:[], nextTaskAgent:0, replicaPanels:new Map(),
-      done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 3 : 7, maxAgentCount:window.matchMedia("(max-width: 700px)").matches ? 8 : 18, stage:null, agentLayer:null, hud:null, finish:null
+      done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 7 : 16, maxAgentCount:window.matchMedia("(max-width: 700px)").matches ? 8 : 18, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
       console.error("Leo Swarm:", err);
@@ -1188,7 +1188,11 @@
     createAgents(st);
     st.total = st.tasks.length;
     if (!st.total) {
-      status(st, "Komponen belum ditandai untuk rebuild.");
+      document.body.classList.remove("leo-swarm-running");
+      document.querySelectorAll("[data-leo-swarm-hidden]").forEach(el => el.removeAttribute("data-leo-swarm-hidden"));
+      if (st.stage) { st.stage.remove(); st.stage = null; }
+      status(st, "PORTFOLIO ONLINE · AI AGENTS MENJELAJAHI HALAMAN.");
+      startLiveAgents(st);
       return;
     }
     status(st, st.agents.length + " AI Agent mulai membangun komponen portfolio.");
