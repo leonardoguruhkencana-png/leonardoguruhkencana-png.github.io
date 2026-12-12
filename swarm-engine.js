@@ -281,21 +281,81 @@
     const clickPhoto = async () => {
       agent.el.style.transition = "transform .16s ease, opacity .18s ease";
       agent.el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(.82)";
-      const ripple = document.createElement("span");
-      Object.assign(ripple.style, {
-        position:"fixed", left:x+"px", top:y+"px", width:"12px", height:"12px",
-        marginLeft:"-6px", marginTop:"-6px", border:"2px solid rgba(214,181,109,.95)",
-        borderRadius:"50%", pointerEvents:"none", zIndex:"1000003",
-        boxShadow:"0 0 12px rgba(214,181,109,.55)",
-        transition:"transform 650ms ease-out, opacity 650ms ease-out"
+      // Layered water ripple: expanding surface rings, a soft splash, and droplets.
+      const water = document.createElement("div");
+      Object.assign(water.style, {
+        position:"fixed", left:x+"px", top:y+"px", width:"1px", height:"1px",
+        pointerEvents:"none", zIndex:"1000003", overflow:"visible"
       });
-      document.body.appendChild(ripple);
-      await wait(35);
-      ripple.style.transform = "scale(8)";
-      ripple.style.opacity = "0";
-      await wait(170);
+      document.body.appendChild(water);
+
+      const rings = [];
+      [0, 115, 235].forEach((delay, index) => {
+        const ring = document.createElement("span");
+        Object.assign(ring.style, {
+          position:"absolute", left:"-9px", top:"-9px", width:"18px", height:"18px",
+          border:(index === 0 ? "2px" : "1.5px")+" solid "+(index === 0 ? "rgba(214,181,109,.95)" : "rgba(190,224,235,.78)"),
+          borderRadius:"50%", boxSizing:"border-box",
+          boxShadow:"0 0 12px rgba(160,215,235,.35), inset 0 0 7px rgba(190,224,235,.22)",
+          opacity:"0", transform:"scale(.15)"
+        });
+        water.appendChild(ring);
+        rings.push({el:ring,delay});
+      });
+
+      const splash = document.createElement("span");
+      Object.assign(splash.style, {
+        position:"absolute", left:"-17px", top:"-17px", width:"34px", height:"34px",
+        borderRadius:"50%",
+        background:"radial-gradient(circle, rgba(230,246,255,.82) 0%, rgba(153,211,230,.42) 28%, rgba(214,181,109,.2) 52%, transparent 72%)",
+        filter:"blur(1px)", opacity:"0", transform:"scale(.2)"
+      });
+      water.appendChild(splash);
+
+      const droplets = [];
+      for (let i=0; i<8; i++) {
+        const drop = document.createElement("i");
+        const angle = (Math.PI*2*i/8) + (i%2 ? .16 : 0);
+        const distance = 25 + (i%3)*9;
+        Object.assign(drop.style, {
+          position:"absolute", left:"-3px", top:"-3px", width:(i%3===0 ? "5px":"3px"),
+          height:(i%3===0 ? "7px":"4px"), borderRadius:"70% 30% 65% 35%",
+          background:"rgba(205,235,245,.9)", boxShadow:"0 0 7px rgba(170,220,240,.65)",
+          opacity:"0", transform:"translate(0,0) scale(.3)"
+        });
+        water.appendChild(drop);
+        droplets.push({el:drop,dx:Math.cos(angle)*distance,dy:Math.sin(angle)*distance});
+      }
+
+      const animate = (el, frames, options) => {
+        if (el.animate) el.animate(frames, options);
+      };
+      rings.forEach(({el,delay}, index) => {
+        animate(el, [
+          {opacity:0,transform:"scale(.15)",borderWidth:"3px"},
+          {opacity:index===0?.95:.72,offset:.12,transform:"scale(1.1)"},
+          {opacity:.48,offset:.62,transform:"scale(5.2)",borderWidth:"1px"},
+          {opacity:0,transform:"scale(7.4)",borderWidth:"0.5px"}
+        ], {duration:980,delay,easing:"cubic-bezier(.12,.62,.24,1)",fill:"forwards"});
+      });
+      animate(splash, [
+        {opacity:0,transform:"scale(.2)"},
+        {opacity:.9,transform:"scale(1.25)",offset:.22},
+        {opacity:.24,transform:"scale(2.1)",offset:.58},
+        {opacity:0,transform:"scale(2.8)"}
+      ], {duration:560,easing:"ease-out",fill:"forwards"});
+      droplets.forEach(({el,dx,dy},index) => animate(el, [
+        {opacity:0,transform:"translate(0,0) scale(.25)"},
+        {opacity:.95,offset:.18,transform:"translate("+dx*.55+"px,"+dy*.55+"px) scale(1)"},
+        {opacity:0,transform:"translate("+dx+"px,"+dy+"px) scale(.35)"}
+      ], {duration:560,delay:index*9,easing:"cubic-bezier(.16,.7,.3,1)",fill:"forwards"}));
+
+      await wait(85);
       target.click();
-      setTimeout(() => ripple.remove(), 700);
+      await wait(180);
+      agent.el.style.transform = "translate3d("+x+"px,"+y+"px,0) scale(1)";
+      await wait(760);
+      water.remove();
       agent.el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(1)";
       await wait(250);
       return root.dataset.theme;
