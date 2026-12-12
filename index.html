@@ -3018,268 +3018,82 @@ async function enterWebsite() {
   await startMultiCursorBuild();
 }
 
-/* 9. LEO AI SWARM — IDENTICAL CURSORS, INDEPENDENT TASKS */
-async function startMultiCursorBuild() {
-  const jobs = [
-    { task: "PAGE STRUCTURE", selectors: [".hero", ".about", ".journey", ".skills", ".experience", ".projects", ".contact"] },
-    { task: "PROFILE & IDENTITY", selectors: [".hero h1", ".tagline", ".about-content h3"] },
-    { task: "IMAGE ASSEMBLY", selectors: [".hero-photo", ".about-photo", ".network-image-grid img"] },
-    { task: "NAVIGATION", selectors: ["header", "nav a", ".back-top"] },
-    { task: "LAYOUT DESIGN", selectors: [".hero-content", ".about-content", ".cards", ".skill-grid"] },
-    { task: "INTERFACE COMPONENTS", selectors: [".btn", ".card", ".skill-item", ".documentation-category"] },
-    { task: "CAREER CONTENT", selectors: [".timeline", ".timeline-item"] },
-    { task: "NETWORK PORTFOLIO", selectors: [".skill-item", ".network-image-grid"] },
-    { task: "VISUAL POLISH", selectors: [".section-heading", ".quote", ".closing-section"] },
-    { task: "CONTACT SYSTEM", selectors: [".contact-buttons", ".contact-description", "footer"] },
-    { task: "RESPONSIVE LAYOUT", selectors: [".navbar", ".hero-photo-wrap", ".cards", ".skill-grid"] },
-    { task: "FINAL COMPOSITION", selectors: [".hero", ".closing-section", "footer"] }
-  ];
+/* 9. LEO AI SWARM — COLLABORATIVE DESIGN WORKBENCH */
+async function startMultiCursorBuild(){
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const mobile=matchMedia("(max-width:600px)").matches,count=mobile?6:10;
+ const names=["ARTBOARD","LAYOUT","PROFILE TEXT","IMAGE FRAME","TYPOGRAPHY","UI COMPONENTS","NAVIGATION","VISUAL POLISH","RESPONSIVE","FINAL REVIEW"].slice(0,count);
+ const css=document.createElement("style");css.id="leo-workbench-style";
+ css.textContent=[
+ "#leo-workbench{position:fixed;inset:0;z-index:999990;background:#090a0c;color:#eee;font:12px Arial,sans-serif;display:flex;flex-direction:column;opacity:0;transition:opacity .65s;overflow:hidden}",
+ "#leo-workbench *{box-sizing:border-box}.wb-top{height:48px;flex:none;border-bottom:1px solid #292a2d;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#111214;letter-spacing:1px}.wb-brand{color:#d6b56d;font-weight:bold}.wb-status{color:#aaa;font-size:10px;text-align:right}",
+ ".wb-main{display:grid;grid-template-columns:155px 1fr 155px;min-height:0;flex:1}.wb-side{background:#111214;border-right:1px solid #292a2d;padding:15px 10px;color:#aaa;overflow:hidden}.wb-right{border:0;border-left:1px solid #292a2d}.wb-label{font-size:9px;letter-spacing:1.5px;color:#d6b56d;margin:5px 0 14px}.wb-layer{padding:9px 7px;border-radius:5px;margin:4px 0;background:#191a1d;color:#c7c7c7;font-size:10px}.wb-layer.active{border:1px solid #806d46;color:#f5e3bb}",
+ ".wb-stage{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;background-color:#0c0d0f;background-image:radial-gradient(#28292c 1px,transparent 1px);background-size:18px 18px;padding:20px}.wb-artboard{position:relative;width:min(760px,96%);height:min(620px,92%);min-height:340px;background:#111214;border:1px solid #414044;border-radius:8px;box-shadow:0 25px 80px #000;overflow:hidden;transform:scale(.96);transition:transform .6s}.wb-nav{height:42px;border-bottom:1px solid #28282a;display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#d6b56d;font-size:10px;letter-spacing:1px}.wb-links{display:flex;gap:10px;color:#aaa;font-size:8px}.wb-hero{height:calc(100% - 42px);padding:7% 8%;display:flex;flex-direction:column;justify-content:center;position:relative}.wb-eyebrow{font-size:9px;letter-spacing:2px;color:#d6b56d;min-height:12px}.wb-heading{font-size:clamp(24px,4vw,48px);line-height:1.05;font-weight:bold;margin:13px 0;color:#f5f0e5;max-width:82%;min-height:1em}.wb-sub{color:#aaa;font-size:11px;max-width:420px;line-height:1.8;min-height:18px}.wb-grid{display:flex;gap:10px;margin-top:24px;max-width:520px}.wb-card{height:72px;flex:1;border:1px solid #3c3528;border-radius:6px;background:linear-gradient(140deg,#1b1b1b,#121212);opacity:0;transform:translateY(18px);display:flex;align-items:flex-end;padding:9px;color:#d6b56d;font-size:8px;letter-spacing:1px}.wb-photo{position:absolute;right:8%;top:20%;width:clamp(75px,14vw,140px);aspect-ratio:1;border-radius:50%;border:2px solid #d6b56d;background:linear-gradient(145deg,#302b22,#101010);opacity:0;transform:scale(.7)}.wb-photo:after{content:'PROFILE';position:absolute;inset:0;display:grid;place-items:center;color:#d6b56d;font-size:9px;letter-spacing:2px}.wb-footer{position:absolute;bottom:14px;left:18px;color:#777;font-size:8px;letter-spacing:1px}.wb-progress{height:3px;background:#252525;flex:none}.wb-progress span{display:block;height:100%;width:0;background:#d6b56d;transition:width .5s}",
+ ".leo-work-cursor{position:fixed;z-index:1000000;width:25px;height:33px;pointer-events:none;left:0;top:0;opacity:0;transform:translate3d(-40px,-40px,0);transition:transform .8s cubic-bezier(.2,.85,.25,1),opacity .4s;filter:drop-shadow(0 2px 3px #000)}.leo-work-cursor svg{width:25px;height:33px}.cursor-tag{position:absolute;left:17px;top:18px;padding:4px 6px;border-radius:4px;background:#d6b56d;color:#17130b;font:8px Arial;white-space:nowrap}",
+ "@media(max-width:600px){.wb-main{grid-template-columns:76px 1fr}.wb-right{display:none}.wb-side{padding:10px 5px}.wb-layer{font-size:8px;padding:7px 4px}.wb-stage{padding:7px}.wb-artboard{width:98%;height:82%;min-height:290px}.wb-hero{padding:8% 6%}.wb-heading{font-size:clamp(22px,7vw,34px);max-width:95%}.wb-photo{right:6%;top:14%;width:66px}.wb-grid{gap:5px;margin-top:17px}.wb-card{height:56px;padding:5px;font-size:7px}.wb-nav{padding:0 8px}.wb-links{gap:5px;font-size:7px}.wb-status{font-size:8px}}"
+ ].join("");
+ document.head.appendChild(css);
+ const wb=document.createElement("div");wb.id="leo-workbench";
+ wb.innerHTML=[
+ '<div class="wb-top"><span class="wb-brand">LEO STUDIO / COLLABORATIVE BUILD</span><span class="wb-status" id="wb-status">Connecting design cursors...</span></div>',
+ '<div class="wb-main"><aside class="wb-side"><div class="wb-label">LAYERS</div><div class="wb-layer active">▣ Artboard</div><div class="wb-layer">▱ Navigation</div><div class="wb-layer">▱ Hero section</div><div class="wb-layer">▱ Profile frame</div><div class="wb-layer">▱ Content cards</div><div class="wb-layer">▱ Typography</div></aside>',
+ '<main class="wb-stage"><div class="wb-artboard" id="wb-artboard"><div class="wb-nav"><b>LGK / PORTFOLIO</b><div class="wb-links"><span>HOME</span><span>ABOUT</span><span>SKILLS</span><span>CONTACT</span></div></div>',
+ '<div class="wb-hero"><div class="wb-eyebrow" id="wb-eyebrow"></div><div class="wb-heading" id="wb-heading"></div><div class="wb-sub" id="wb-sub"></div><div class="wb-grid"><div class="wb-card">NETWORK INFRASTRUCTURE</div><div class="wb-card">FIBER OPTIC</div><div class="wb-card">CCTV SYSTEMS</div></div><div class="wb-photo" id="wb-photo"></div><div class="wb-footer">BUILDING CONNECTIONS. CREATING SOLUTIONS.</div></div></div></main>',
+ '<aside class="wb-side wb-right"><div class="wb-label">DESIGN PROPERTIES</div><div class="wb-layer">Position · Auto</div><div class="wb-layer">Width · 100%</div><div class="wb-layer">Radius · 08</div><div class="wb-label" style="margin-top:24px">TEAM ACTIVITY</div><div id="wb-team" style="font-size:9px;line-height:2;color:#aaa"></div></aside></div><div class="wb-progress"><span id="wb-progress"></span></div>'
+ ].join("");
+ document.body.appendChild(wb);await wait(60);wb.style.opacity="1";
+ const status=wb.querySelector("#wb-status"),bar=wb.querySelector("#wb-progress"),team=wb.querySelector("#wb-team");
+ team.innerHTML=names.map(n=>"<div>● "+n+"</div>").join("");
+ const pointer='<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+ const cursors=names.map(n=>{const c=document.createElement("div");c.className="leo-work-cursor";c.innerHTML=pointer+'<span class="cursor-tag">'+n+'</span>';document.body.appendChild(c);return c;});
+ const ring=document.createElement("div");Object.assign(ring.style,{position:"fixed",width:"24px",height:"24px",border:"1px solid #d6b56d",borderRadius:"50%",zIndex:"1000001",pointerEvents:"none",opacity:"0",transform:"translate(-50%,-50%) scale(.3)",transition:"transform .35s,opacity .35s"});document.body.appendChild(ring);
+ const point=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};};
+ async function move(i,el){const p=point(el);cursors[i].style.opacity="1";cursors[i].style.transform="translate3d("+p.x+"px,"+p.y+"px,0)";await wait(720);return p;}
+ async function click(i,el){const p=await move(i,el);ring.style.left=p.x+"px";ring.style.top=p.y+"px";ring.style.opacity="1";ring.style.transform="translate(-50%,-50%) scale(1.4)";await wait(180);ring.style.opacity="0";ring.style.transform="translate(-50%,-50%) scale(.3)";await wait(130);}
+ async function type(i,el,value){await click(i,el);for(let n=1;n<=value.length;n++){el.textContent=value.slice(0,n);await wait(32);}await wait(180);}
+ const art=wb.querySelector("#wb-artboard"),nav=wb.querySelector(".wb-nav"),eyebrow=wb.querySelector("#wb-eyebrow"),heading=wb.querySelector("#wb-heading"),sub=wb.querySelector("#wb-sub"),photo=wb.querySelector("#wb-photo"),cards=[...wb.querySelectorAll(".wb-card")];
+ status.textContent="Cursor 01 is drawing and opening a blank artboard...";
+ await click(0,art);art.style.transform="scale(1)";bar.style.width="12%";
+ status.textContent="Cursor 02 creates a navigation box and snaps it into the layout...";
+ await click(1,nav);nav.style.background="#171719";bar.style.width="22%";
+ status.textContent="Cursor 03 opens a text layer and types the portfolio identity...";
+ await type(2,eyebrow,"NETWORK ENGINEER · TECHNOLOGY ENTHUSIAST");
+ await type(2,heading,"LEONARDO GURUH KENCANA");
+ await type(2,sub,"Building Connections. Creating Solutions.");bar.style.width="44%";
+ status.textContent="Cursor 04 draws a profile frame and places it on the artboard...";
+ await click(3,photo);photo.style.opacity="1";photo.style.transform="scale(1)";bar.style.width="57%";
+ status.textContent="Other cursors are dragging separate content columns into position...";
+ await Promise.all(cards.map(async(card,i)=>{const idx=(4+i) % count;await move(idx,card);card.style.opacity="1";card.style.transform="translateY(0) scale(1)";await wait(500);card.style.borderColor="#d6b56d";}));
+ bar.style.width="76%";
+ status.textContent="Design team aligns components, spacing and responsive layout...";
+ await Promise.all(cursors.map(async(c,i)=>{const target=[nav,eyebrow,heading,sub,photo,cards[i%3]][i%6];await click(i,target);}));
+ bar.style.width="92%";status.textContent="Final review: checking layers, profile modules and visual polish...";
+ await wait(900);bar.style.width="100%";status.textContent="Design complete. Publishing the finished portfolio...";await wait(700);
+ cursors.forEach(c=>c.remove());ring.remove();wb.style.opacity="0";await wait(680);wb.remove();css.remove();
 
-  const isMobile = window.matchMedia("(max-width: 600px)").matches;
-  const cursorCount = isMobile ? 12 : 20;
-  const agents = Array.from({ length: cursorCount }, (_, index) => ({
-    id: index + 1,
-    job: jobs[index % jobs.length]
-  }));
-
-  document.body.classList.add("portfolio-building");
-
-  const consolePanel = document.createElement("div");
-  consolePanel.id = "portfolio-build-console";
-  Object.assign(consolePanel.style, {
-    position: "fixed", left: "50%", bottom: "22px",
-    transform: "translateX(-50%)", width: "min(90%, 460px)",
-    padding: "14px 18px", background: "rgba(10,10,10,.94)",
-    border: "1px solid rgba(214,181,109,.55)", borderRadius: "10px",
-    color: "#f5f0e5", zIndex: "1000001", fontFamily: "monospace",
-    fontSize: "11px", lineHeight: "1.7",
-    boxShadow: "0 8px 35px rgba(0,0,0,.45)",
-    backdropFilter: "blur(12px)"
-  });
-  consolePanel.innerHTML = `
-    <div style="color:#d6b56d;letter-spacing:2px;margin-bottom:5px">
-      LEO AI SWARM // ${cursorCount} ACTIVE CURSORS
-    </div>
-    <div id="portfolio-build-status">Initializing independent design agents...</div>
-    <div style="height:4px;background:#292929;margin-top:10px;border-radius:5px;overflow:hidden">
-      <div id="portfolio-build-progress" style="height:100%;width:0%;background:#d6b56d;transition:width .45s"></div>
-    </div>`;
-  document.body.appendChild(consolePanel);
-
-  const status = document.getElementById("portfolio-build-status");
-  const progress = document.getElementById("portfolio-build-progress");
-  const pointerSvg = '<svg viewBox="0 0 24 32" width="23" height="30" aria-hidden="true"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#ffffff" stroke="#111111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-
-  const cursors = agents.map((agent, index) => {
-    const cursor = document.createElement("div");
-    cursor.className = "portfolio-team-cursor leo-swarm-cursor";
-    cursor.setAttribute("aria-hidden", "true");
-    Object.assign(cursor.style, {
-      position: "fixed", left: "0", top: "0", zIndex: String(1000000 + index),
-      pointerEvents: "none", opacity: "0",
-      transform: "translate3d(-40px,-40px,0) scale(.72)",
-      transformOrigin: "top left", willChange: "transform, opacity",
-      transition: "transform .78s cubic-bezier(.22,1,.36,1), opacity .48s ease",
-      width: "25px", height: "33px",
-      filter: "drop-shadow(0 1px 2px rgba(0,0,0,.9))"
-    });
-    cursor.innerHTML = pointerSvg;
-    document.body.appendChild(cursor);
-    return cursor;
-  });
-
-  const highlights = agents.map(() => {
-    const frame = document.createElement("div");
-    frame.className = "leo-swarm-selection";
-    Object.assign(frame.style, {
-      position: "fixed", zIndex: "999997", pointerEvents: "none",
-      border: "1px solid rgba(214,181,109,.82)",
-      background: "rgba(214,181,109,.035)",
-      boxShadow: "0 0 16px rgba(214,181,109,.2)",
-      borderRadius: "4px", opacity: "0",
-      transition: "left .68s cubic-bezier(.22,1,.36,1), top .68s cubic-bezier(.22,1,.36,1), width .68s ease, height .68s ease, opacity .38s ease"
-    });
-    document.body.appendChild(frame);
-    return frame;
-  });
-
-  const clickRings = agents.map(() => {
-    const ring = document.createElement("div");
-    Object.assign(ring.style, {
-      position: "fixed", width: "22px", height: "22px",
-      border: "1.5px solid #d6b56d", borderRadius: "50%",
-      pointerEvents: "none", zIndex: "1000002", opacity: "0",
-      transform: "translate(-50%,-50%) scale(.35)",
-      transition: "transform .42s ease, opacity .42s ease",
-      boxShadow: "0 0 12px rgba(214,181,109,.4)"
-    });
-    document.body.appendChild(ring);
-    return ring;
-  });
-
-  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-  function moveCursor(index, target, step = 0) {
-    if (!target || !target.getClientRects().length) return null;
-    const rect = target.getBoundingClientRect();
-    const spread = [
-      [0.12, 0.18], [0.82, 0.18], [0.5, 0.5], [0.18, 0.82],
-      [0.82, 0.78], [0.5, 0.22], [0.28, 0.55], [0.72, 0.48]
-    ];
-    const offset = spread[(index + step) % spread.length];
-    const x = Math.max(2, Math.min(window.innerWidth - 28, rect.left + rect.width * offset[0]));
-    const y = Math.max(2, Math.min(window.innerHeight - 36, rect.top + rect.height * offset[1]));
-    const cursor = cursors[index];
-    const frame = highlights[index];
-
-    cursor.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(1)";
-    cursor.style.opacity = "1";
-    frame.style.left = Math.max(0, rect.left - 3) + "px";
-    frame.style.top = Math.max(0, rect.top - 3) + "px";
-    frame.style.width = Math.max(8, rect.width + 6) + "px";
-    frame.style.height = Math.max(8, rect.height + 6) + "px";
-    frame.style.opacity = ".8";
-    return { x, y };
-  }
-
-  async function clickAt(index, point) {
-    if (!point) return;
-    const ring = clickRings[index];
-    ring.style.left = point.x + "px";
-    ring.style.top = point.y + "px";
-    ring.style.transition = "none";
-    ring.style.opacity = "0";
-    ring.style.transform = "translate(-50%,-50%) scale(.35)";
-    void ring.offsetWidth;
-    ring.style.transition = "transform .42s ease, opacity .42s ease";
-    ring.style.opacity = "1";
-    ring.style.transform = "translate(-50%,-50%) scale(1.5)";
-    cursors[index].style.transform = "translate3d(" + point.x + "px," + point.y + "px,0) scale(.84)";
-    await pause(110);
-    cursors[index].style.transform = "translate3d(" + point.x + "px," + point.y + "px,0) scale(1)";
-    await pause(260);
-    ring.style.opacity = "0";
-  }
-
-  function stageElements(section, selector) {
-    if (selector === "__hero__") {
-      return Array.from(section.querySelectorAll(".hero-text > .tagline, .hero-text > h1, .hero-text > .gold-line, .hero-text > .hero-description, .hero-text > .buttons, .hero-photo-wrap"));
-    }
-    if (selector === "__closing__") {
-      return Array.from(section.querySelectorAll(".closing-content > *"));
-    }
-    return Array.from(section.querySelectorAll(selector));
-  }
-
-  async function revealStage(section, selector) {
-    const elements = stageElements(section, selector).filter(el => el.getClientRects().length || el.offsetParent !== null);
-    elements.forEach(el => {
-      el.style.opacity = "0";
-      el.style.visibility = "hidden";
-      el.style.transform = "translateY(18px) scale(.985)";
-      el.style.transition = "opacity .55s ease, transform .65s cubic-bezier(.22,1,.36,1), visibility .55s ease";
-      el.style.willChange = "opacity, transform";
-    });
-
-    await Promise.all(elements.map(async (el, i) => {
-      const cursorIndex = i % cursors.length;
-      await pause((i % 6) * 115 + Math.floor(i / 6) * 170);
-      const point = moveCursor(cursorIndex, el, i);
-      await pause(520);
-      await clickAt(cursorIndex, point);
-      el.style.visibility = "visible";
-      el.style.opacity = "1";
-      el.style.transform = "translateY(0) scale(1)";
-      await pause(160);
-      highlights[cursorIndex].style.opacity = "0";
-    }));
-  }
-
-  async function runAgent(index, section) {
-    const agent = agents[index];
-    const found = [];
-    agent.job.selectors.forEach(selector => {
-      try {
-        section.querySelectorAll(selector).forEach(node => {
-          if (!found.includes(node) && node.getClientRects().length) found.push(node);
-        });
-      } catch (_) {}
-    });
-    const targets = found.length ? found : [section];
-    const selected = targets.slice(0, 2);
-    await pause((index % 10) * 42);
-    for (let step = 0; step < selected.length; step++) {
-      const point = moveCursor(index, selected[step], step);
-      await pause(820 + (index % 4) * 35);
-      if (step === 0) await clickAt(index, point);
-    }
-    cursors[index].style.opacity = "0";
-    highlights[index].style.opacity = "0";
-  }
-
-  const buildStages = [
-    [".hero", "ASSEMBLING HERO STRUCTURE, PROFILE IMAGE & INTRODUCTION", 10, "__hero__"],
-    [".about", "OPENING ABOUT PANEL & LOADING PERSONAL PROFILE", 22, ".section-heading, .about-content"],
-    [".journey", "OPENING PROFILE CARDS & PERSONAL DETAILS", 34, ".section-heading, .cards > .card"],
-    [".skills", "LOADING TECHNICAL SKILLS ONE BY ONE", 47, ".section-heading, .skill-grid > .skill-item"],
-    [".experience", "ASSEMBLING CAREER TIMELINE & EXPERIENCE", 60, ".section-heading, .timeline > .timeline-item"],
-    [".projects", "OPENING PROJECT MODULES & DOCUMENTATION CATEGORIES", 73, ".section-heading, .documentation-categories > .documentation-category"],
-    [".quote", "REFINING VISUAL IDENTITY & PORTFOLIO STATEMENT", 82, ".quote"],
-    [".contact", "OPENING CONTACT PANEL & COMMUNICATION LINKS", 91, ".section-heading, .contact-description, .contact-buttons"],
-    ["footer", "FINALIZING FOOTER, LINKS & PAGE DETAILS", 96, "p"],
-    [".closing-section", "ALL AGENTS: FINAL QUALITY CHECK & PRESENTATION", 100, "__closing__"]
-  ];
-
-  status.textContent = cursorCount + " identical cursors connected — preparing interface modules.";
-  const header = document.querySelector("header");
-  if (header) header.classList.add("build-visible");
-  await pause(650);
-
-  for (const [selector, message, percent, revealSelector] of buildStages) {
-    const section = document.querySelector(selector);
-    status.textContent = message;
-    if (!section) {
-      progress.style.width = percent + "%";
-      continue;
-    }
-
-    section.scrollIntoView({ behavior: "smooth", block: "center" });
-    await pause(900);
-    section.classList.add("build-visible", "build-highlight");
-
-    /* Reveal each content block only after a cursor reaches and "clicks" it. */
-    await revealStage(section, revealSelector);
-
-    /* Remaining cursors perform short parallel inspection passes. */
-    await Promise.all(agents.map((agent, index) => runAgent(index, section)));
-    section.classList.remove("build-highlight");
-    progress.style.width = percent + "%";
-    await pause(260);
-  }
-
-  const closing = document.querySelector(".closing-section");
-  if (closing) closing.classList.add("closing-ready");
-
-  status.textContent = "All agents completed. Portfolio assembly successful.";
-  progress.style.width = "100%";
-  await pause(850);
-
-  cursors.forEach(cursor => cursor.remove());
-  highlights.forEach(frame => frame.remove());
-  clickRings.forEach(ring => ring.remove());
-  consolePanel.style.transition = "opacity .5s ease";
-  consolePanel.style.opacity = "0";
-  await pause(550);
-  consolePanel.remove();
-
-  document.body.classList.remove("portfolio-building");
-  document.querySelectorAll(".reveal").forEach(element => element.classList.add("visible"));
-  document.querySelectorAll("section, header, footer").forEach(element => element.classList.add("build-visible"));
-
-  await pause(700);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  await pause(650);
-  showPortfolioOutro();
+ /* Reveal the actual portfolio only after the simulated design session. */
+ document.body.classList.remove("portfolio-building");
+ const stages=[
+ [".hero",".hero-text > .tagline, .hero-text > h1, .hero-text > .gold-line, .hero-text > .hero-description, .hero-text > .buttons, .hero-photo-wrap"],
+ [".about",".section-heading, .about-content"],[".journey",".section-heading, .cards > .card"],
+ [".skills",".section-heading, .skill-grid > .skill-item"],[".experience",".section-heading, .timeline > .timeline-item"],
+ [".projects",".section-heading, .documentation-categories > .documentation-category"],[".quote",".quote"],
+ [".contact",".section-heading, .contact-description, .contact-buttons"],["footer","p"],[".closing-section",".closing-content > *"]
+ ];
+ const header=document.querySelector("header");if(header)header.classList.add("build-visible");
+ for(let s=0;s<stages.length;s++){
+  const section=document.querySelector(stages[s][0]);if(!section)continue;
+  section.scrollIntoView({behavior:"smooth",block:"center"});await wait(420);section.classList.add("build-visible","build-highlight");
+  let nodes=[];try{nodes=[...section.querySelectorAll(stages[s][1])].filter(el=>el.getClientRects().length);}catch(e){}
+  if(!nodes.length)nodes=[section];
+  nodes.forEach(el=>{el.style.opacity="0";el.style.visibility="hidden";el.style.transform="translateY(14px)";el.style.transition="opacity .5s ease,transform .6s ease,visibility .5s";});
+  for(const el of nodes){el.style.visibility="visible";await wait(75);el.style.opacity="1";el.style.transform="translateY(0)";await wait(110);}
+  section.classList.remove("build-highlight");
+ }
+ document.querySelectorAll(".reveal").forEach(el=>el.classList.add("visible"));
+ document.querySelectorAll("section,header,footer").forEach(el=>el.classList.add("build-visible"));
+ const closing=document.querySelector(".closing-section");if(closing)closing.classList.add("closing-ready");
+ await wait(500);window.scrollTo({top:0,behavior:"smooth"});await wait(600);showPortfolioOutro();
 }
 
 /* 10. IMAGE LIGHTBOX */
