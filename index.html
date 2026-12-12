@@ -3053,6 +3053,7 @@ async function startMultiCursorBuild() {
     body.portfolio-building header,body.portfolio-building section,body.portfolio-building footer{visibility:hidden}
     body.portfolio-building header *,body.portfolio-building section *,body.portfolio-building footer *{visibility:hidden}
     body.portfolio-building .swarm-reveal,body.portfolio-building .swarm-reveal *{visibility:visible!important;filter:none!important}
+    body.portfolio-building .swarm-content-live{opacity:1!important;visibility:visible!important;filter:none!important;transform:none!important}
     .swarm-reveal.swarm-sweep{clip-path:inset(0 0 0 0)!important}
     #leo-swarm-hud{position:fixed;z-index:1000005;top:16px;left:16px;max-width:min(330px,calc(100vw - 32px));padding:11px 14px;border:1px solid #d6b56d70;border-radius:7px;background:rgba(8,8,8,.9);color:#f5f0e5;font:10px/1.6 Arial,sans-serif;letter-spacing:1px;box-shadow:0 8px 28px #0009;pointer-events:none;backdrop-filter:blur(12px)}
     #leo-swarm-hud strong{display:block;color:#d6b56d;font-size:9px;margin-bottom:3px}
@@ -3153,7 +3154,11 @@ async function startMultiCursorBuild() {
     if (!p) return;
     el.classList.add("swarm-reveal");
     el.classList.add("visible");
-    el.querySelectorAll(".reveal").forEach(child => child.classList.add("visible"));
+    // Once the cursor drops a component, reveal its real DOM contents, not the temporary drag ghost.
+    el.querySelectorAll("*").forEach(child => {
+      child.classList.add("swarm-content-live");
+      if (child.classList.contains("reveal")) child.classList.add("visible");
+    });
     el.style.opacity = "0";
     el.style.transition = "opacity .22s ease, clip-path .55s cubic-bezier(.2,.7,.2,1), transform .35s ease";
     el.style.clipPath = "inset(0 100% 0 0)";
@@ -3316,6 +3321,7 @@ async function startMultiCursorBuild() {
     cursors.forEach(node => node.remove());
     frame.remove();
     hud.remove();
+    document.querySelectorAll(".swarm-content-live").forEach(el => el.classList.remove("swarm-content-live"));
     document.querySelectorAll(".swarm-reveal").forEach(el => {
       el.classList.remove("swarm-reveal");
       el.style.removeProperty("opacity");
