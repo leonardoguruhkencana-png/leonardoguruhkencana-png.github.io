@@ -5,7 +5,6 @@
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const colors = ["#d6b56d","#65b8ff","#b58aff","#66d6a3","#ff8290","#f2a65a","#8bd3dd","#e6a8d7","#a7d889","#f0d77a","#9da8ff","#ff9f9f"];
-  const names = Array.from({length:12}, (_, i) => "SWARM " + String(i + 1).padStart(2, "0"));
   let active = null;
 
   function run() {
@@ -35,7 +34,6 @@
       "#leo-swarm-agents{position:fixed;inset:0;z-index:2147482500;pointer-events:none;overflow:hidden}",
       ".leo-swarm-cursor{position:absolute;left:0;top:0;width:20px;height:28px;will-change:transform;filter:drop-shadow(0 2px 4px #000);opacity:0}",
       ".leo-swarm-cursor svg{width:20px;height:28px;display:block}",
-      ".leo-swarm-tag{position:absolute;left:16px;top:15px;padding:4px 6px;border-radius:3px;color:#080808;background:var(--cursor-color);font:700 8px/1.2 Arial;letter-spacing:.5px;white-space:nowrap}",
       ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.18);box-shadow:0 0 0 1px #fff1,0 8px 30px #0008;pointer-events:none}",
       ".leo-swarm-ghost:after{content:attr(data-size);position:absolute;right:0;top:-19px;padding:3px 5px;background:var(--cursor-color);color:#080808;font:700 9px Arial;white-space:nowrap}",
       ".leo-swarm-typing{position:fixed;z-index:2147482601;white-space:pre-wrap;overflow:hidden;pointer-events:none;padding:1px 3px;background:rgba(8,8,8,.94);border-left:1px solid var(--cursor-color)}",
@@ -54,7 +52,7 @@
       "#leo-swarm-finish>div{padding:22px 26px;text-align:center;background:#0b0a08ed;border:1px solid #d6b56d88;border-radius:8px;box-shadow:0 15px 55px #0009}",
       "#leo-swarm-finish b{display:block;color:#d6b56d;font:700 10px Arial;letter-spacing:3px;margin-bottom:10px}",
       "#leo-swarm-finish span{font:11px Arial;color:#eee}",
-      "@media(max-width:600px){#leo-swarm-hud{left:7px;top:7px;width:min(300px,calc(100vw - 14px));padding:8px 9px}.leo-swarm-tag{font-size:6px;left:12px}.leo-swarm-cursor,.leo-swarm-cursor svg{width:17px;height:24px}}"
+      "@media(max-width:600px){#leo-swarm-hud{left:7px;top:7px;width:min(300px,calc(100vw - 14px));padding:8px 9px}.leo-swarm-cursor,.leo-swarm-cursor svg{width:17px;height:24px}}"
     ].join("");
     document.head.appendChild(style);
   }
@@ -176,7 +174,7 @@
       const el = document.createElement("div");
       el.className = "leo-swarm-cursor";
       el.style.setProperty("--cursor-color", colors[i]);
-      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="leo-swarm-tag">' + names[i] + '</span>';
+      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
       st.agentLayer.appendChild(el);
       const x = innerWidth * (0.08 + (i % 4) * 0.27);
       const y = innerHeight * (0.18 + Math.floor(i / 4) * 0.25);
@@ -371,7 +369,7 @@
       const batch = [];
       // Keep several rounds of work in the shared queue so fast agents can
       // claim another component immediately instead of stopping after one item.
-      const queueCapacity = st.agentCount * 3;
+      const queueCapacity = st.agentCount * 6;
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
 
@@ -411,11 +409,11 @@
         await build(st, task, 0);
         continue;
       }
-      // Shared work queue: as soon as an agent finishes a component,
-      // it claims the next unfinished component instead of waiting for
-      // the other agents to finish their assigned items.
+      // Shared work queue: every cursor competes for the next available
+      // component. A cursor that finishes immediately claims more work;
+      // no fixed component ownership or role assignment is used.
       let nextIndex = 0;
-      const workers = Math.min(st.agentCount, batch.length);
+      const workers = st.agentCount;
       await Promise.all(Array.from({length:workers}, async (_, agentIndex) => {
         while (st.running) {
           const task = batch[nextIndex++];
