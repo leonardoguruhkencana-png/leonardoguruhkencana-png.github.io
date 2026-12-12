@@ -691,14 +691,42 @@ footer span {
   font-size: 12px;
 }
 
-.documentation-gallery {
-  display: none;
+.documentation-galleries-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
   margin-top: 30px;
 }
-
-.documentation-gallery.active {
+.documentation-gallery {
   display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 22px;
+  border: 1px solid rgba(214,181,109,.28);
+  border-radius: 14px;
+  background: linear-gradient(145deg,rgba(25,23,19,.96),rgba(12,12,12,.96));
 }
+.documentation-gallery h3 { color: #c9a45c; margin-bottom: 20px; }
+.documentation-gallery .network-image-grid { grid-template-columns: 1fr; gap: 16px; }
+.documentation-gallery .network-image-grid img { height: 300px; }
+.project-work-notes {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid rgba(214,181,109,.3);
+  border-left: 3px solid #d6b56d;
+  border-radius: 10px;
+  background: rgba(8,8,8,.72);
+}
+.project-work-notes .notes-kicker {
+  display: block; margin-bottom: 9px; color: #d6b56d;
+  font-size: 10px; letter-spacing: 2px;
+}
+.project-work-notes h4 { margin: 0 0 12px; color: #f5f0e5; font-size: 17px; }
+.project-work-notes p { margin: 0 0 11px; color: #c8c0b0; font-size: 13px; line-height: 1.75; }
+.project-work-notes p:last-child { margin-bottom: 0; }
+@media (max-width: 800px) { .documentation-galleries-layout { grid-template-columns: 1fr; } }
+
 
 .documentation-gallery h3 {
   color: #c9a45c;
@@ -3012,37 +3040,37 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
       <p>Dokumentasi perjalanan dan aktivitas.</p>
     </div>
 
-    <div class="documentation-categories" data-swarm-item="PROJECT CATEGORIES">
-      <button class="documentation-category"
-              onclick="showDocumentation('project-gallery', this)">
-        <span class="category-icon">📁</span>
-        <span class="category-title">Project Documentation</span>
-        <span class="category-subtitle">View project photos</span>
-      </button>
-
-      <button class="documentation-category"
-              onclick="showDocumentation('network-gallery', this)">
-        <span class="category-icon">🌐</span>
-        <span class="category-title">Layout Network Diagram</span>
-        <span class="category-subtitle">View network diagrams</span>
-      </button>
-    </div>
-
-    <div id="project-gallery" class="documentation-gallery">
-      <h3>Project Documentation</h3>
-      <div class="network-image-grid">
-        <img src="IMG-20261202-WA0083.jpg" alt="Dokumentasi pekerjaan konfigurasi perangkat">
-        <img src="IMG-20261202-WA0081.jpg" alt="Dokumentasi design layout">
-        <img src="nama-foto-3.jpg" alt="Dokumentasi instalasi perangkat jaringan">
+    <div class="documentation-galleries-layout" data-swarm-item="DOCUMENTATION GALLERIES">
+      <div id="project-gallery" class="documentation-gallery" data-swarm-item="PROJECT DOCUMENTATION PANEL">
+        <h3 data-swarm-item="CONTENT HEADING">Project Documentation</h3>
+        <div class="network-image-grid" data-swarm-item="PROJECT PHOTO GRID">
+          <img data-swarm-item="PROJECT PHOTO CONFIGURATION" src="IMG-20261202-WA0083.jpg" alt="Dokumentasi pekerjaan konfigurasi perangkat">
+          <img data-swarm-item="PROJECT PHOTO LAYOUT" src="IMG-20261202-WA0081.jpg" alt="Dokumentasi design layout">
+          <img data-swarm-item="PROJECT PHOTO INSTALLATION" src="nama-foto-3.jpg" alt="Dokumentasi instalasi perangkat jaringan">
+        </div>
+        <div class="project-work-notes" data-swarm-item="PROJECT WORK EXPLANATION">
+          <span class="notes-kicker" data-swarm-item="CONTENT DETAIL">FIELD WORK / PROJECT NOTES</span>
+          <h4 data-swarm-item="CONTENT HEADING">Rangkaian Pekerjaan Infrastruktur Jaringan</h4>
+          <p data-swarm-item="CONTENT DETAIL">Saya memulai pekerjaan dengan memahami kebutuhan lokasi, memeriksa kondisi infrastruktur, dan menentukan titik perangkat yang perlu ditangani.</p>
+          <p data-swarm-item="CONTENT DETAIL">Pada tahap instalasi dan konfigurasi, saya menyiapkan perangkat, memastikan jalur koneksi, lalu melakukan penyesuaian sesuai rancangan teknis.</p>
+          <p data-swarm-item="CONTENT DETAIL">Setelah perangkat terpasang, saya memeriksa status link, konektivitas antarperangkat, dan fungsi layanan untuk memastikan hasil pekerjaan berjalan baik.</p>
+          <p data-swarm-item="CONTENT DETAIL">Dokumentasi foto dan catatan teknis membantu merekam proses pekerjaan, memudahkan evaluasi, serta menjadi referensi untuk maintenance berikutnya.</p>
+        </div>
       </div>
-    </div>
-
-    <div id="network-gallery" class="documentation-gallery">
-      <h3>Network Diagram Design</h3>
-      <div class="network-image-grid">
-        <img class="image-potrait1" src="IMG-20261202-WA0071.jpg" alt="Layout Network Diagram 1">
-        <img class="image-portrait" src="IMG-20261202-WA0084.jpg" alt="Layout Network Diagram 2">
-        <img class="image-two" src="IMG-20261202-WA0086.jpg" alt="Layout Network Diagram 3">
+      <div id="network-gallery" class="documentation-gallery" data-swarm-item="NETWORK LAYOUT DESIGN PANEL">
+        <h3 data-swarm-item="CONTENT HEADING">Layout Network Diagram</h3>
+        <div class="network-image-grid" data-swarm-item="NETWORK DIAGRAM GRID">
+          <img class="image-potrait1" data-swarm-item="NETWORK DIAGRAM ONE" src="IMG-20261202-WA0071.jpg" alt="Layout Network Diagram 1">
+          <img class="image-portrait" data-swarm-item="NETWORK DIAGRAM TWO" src="IMG-20261202-WA0084.jpg" alt="Layout Network Diagram 2">
+          <img class="image-two" data-swarm-item="NETWORK DIAGRAM THREE" src="IMG-20261202-WA0086.jpg" alt="Layout Network Diagram 3">
+        </div>
+        <div class="project-work-notes" data-swarm-item="NETWORK DESIGN EXPLANATION">
+          <span class="notes-kicker" data-swarm-item="CONTENT DETAIL">NETWORK PLANNING / DESIGN NOTES</span>
+          <h4 data-swarm-item="CONTENT HEADING">Perencanaan Topologi dan Layout</h4>
+          <p data-swarm-item="CONTENT DETAIL">Diagram jaringan menggambarkan hubungan perangkat, jalur backbone, titik distribusi, dan koneksi menuju area layanan.</p>
+          <p data-swarm-item="CONTENT DETAIL">Layout membantu membaca alur koneksi, memperkirakan kebutuhan kabel dan perangkat, serta menentukan jalur instalasi yang lebih terstruktur.</p>
+          <p data-swarm-item="CONTENT DETAIL">Dokumen desain menjadi acuan teknisi saat implementasi, troubleshooting, pengembangan kapasitas, dan proses serah terima pekerjaan.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -3517,23 +3545,10 @@ window.addEventListener("scroll", () => {
 
 /* 5. DOCUMENTATION GALLERY */
 function showDocumentation(galleryId, button) {
+  // Both documentation panels remain visible together; no tab-style swapping.
   document.querySelectorAll(".documentation-gallery").forEach(gallery => {
-    gallery.classList.remove("active");
+    gallery.classList.add("active");
   });
-
-  document.querySelectorAll(".documentation-category").forEach(item => {
-    item.classList.remove("active");
-  });
-
-  const selectedGallery = document.getElementById(galleryId);
-
-  if (selectedGallery) {
-    selectedGallery.classList.add("active");
-  }
-
-  if (button) {
-    button.classList.add("active");
-  }
 }
 
 /* 6. NETWORK BACKGROUND ANIMATION */
