@@ -3022,7 +3022,7 @@ async function enterWebsite() {
 async function startMultiCursorBuild() {
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const pause = ms => wait(reduced ? Math.min(ms, 60) : ms);
+  const pause = ms => wait(reduced ? Math.min(ms, 45) : ms * 0.62);
   document.body.classList.add("portfolio-building");
 
   const loader = document.createElement("div");
@@ -3058,12 +3058,12 @@ async function startMultiCursorBuild() {
     #leo-swarm-hud{position:fixed;z-index:1000005;top:16px;left:16px;max-width:min(330px,calc(100vw - 32px));padding:11px 14px;border:1px solid #d6b56d70;border-radius:7px;background:rgba(8,8,8,.9);color:#f5f0e5;font:10px/1.6 Arial,sans-serif;letter-spacing:1px;box-shadow:0 8px 28px #0009;pointer-events:none;backdrop-filter:blur(12px)}
     #leo-swarm-hud strong{display:block;color:#d6b56d;font-size:9px;margin-bottom:3px}
     #leo-swarm-hud span{color:#c9c1b2}
-    .leo-swarm-cursor{position:fixed;z-index:1000004;left:0;top:0;width:20px;height:28px;pointer-events:none;opacity:0;transform:translate3d(-60px,-60px,0);transition:transform .62s cubic-bezier(.2,.8,.2,1),opacity .2s;filter:drop-shadow(0 2px 5px #000)}
+    .leo-swarm-cursor{position:fixed;z-index:1000004;left:0;top:0;width:20px;height:28px;pointer-events:none;opacity:0;transform:translate3d(-60px,-60px,0);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .14s;filter:drop-shadow(0 2px 5px #000)}
     .leo-swarm-cursor svg{width:20px;height:28px;display:block}
     .leo-swarm-cursor span{position:absolute;left:17px;top:17px;padding:4px 7px;border-radius:3px;color:#080808;background:var(--agent-color);font:700 8px Arial,sans-serif;white-space:nowrap;letter-spacing:.5px}
     .leo-swarm-select{position:fixed;z-index:1000003;border:1px solid var(--agent-color);background:rgba(214,181,109,.07);box-shadow:0 0 18px rgba(214,181,109,.16);pointer-events:none;opacity:0;transition:opacity .18s}
     .leo-swarm-select.active{opacity:1}
-    .leo-swarm-ghost{position:fixed;z-index:1000006;min-width:112px;min-height:54px;max-width:190px;padding:10px 12px;border:1px solid var(--agent-color);border-radius:5px;background:linear-gradient(135deg,rgba(214,181,109,.18),rgba(23,20,15,.96));color:#f0d99c;font:9px Arial,sans-serif;letter-spacing:1px;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 10px 28px #0009,0 0 18px color-mix(in srgb,var(--agent-color) 35%,transparent);pointer-events:none;transition:left .7s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1),width .35s,height .35s}
+    .leo-swarm-ghost{position:fixed;z-index:1000006;min-width:112px;min-height:54px;max-width:190px;padding:10px 12px;border:1px solid var(--agent-color);border-radius:5px;background:linear-gradient(135deg,rgba(214,181,109,.18),rgba(23,20,15,.96));color:#f0d99c;font:9px Arial,sans-serif;letter-spacing:1px;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 10px 28px #0009,0 0 18px color-mix(in srgb,var(--agent-color) 35%,transparent);pointer-events:none;transition:left .34s cubic-bezier(.2,.8,.2,1),top .34s cubic-bezier(.2,.8,.2,1),width .22s,height .22s}
     #leo-build-loading{position:fixed;inset:0;z-index:1000002;background:radial-gradient(ellipse at center,#211a10,#080808 72%);display:grid;place-items:center;color:#f5f0e5;opacity:1;transition:opacity .5s}
     #leo-build-loading.leo-load-exit{opacity:0}
     .leo-load-content{position:relative;z-index:2;width:min(520px,82vw);text-align:center}
@@ -3194,7 +3194,7 @@ async function startMultiCursorBuild() {
     const sketch = document.createElement("div");
     sketch.className = "leo-swarm-select active";
     sketch.style.setProperty("--agent-color", agents[agent].color);
-    Object.assign(sketch.style,{left:x+"px",top:y+"px",width:"0px",height:"0px",opacity:"1",transition:"width .65s ease,height .65s ease"});
+    Object.assign(sketch.style,{left:x+"px",top:y+"px",width:"0px",height:"0px",opacity:"1",transition:"width .32s ease,height .32s ease"});
     document.body.appendChild(sketch);
     await pause(70);
     sketch.style.width = Math.max(0,Math.min(r.width,window.innerWidth-x)-4)+"px";
@@ -3229,6 +3229,32 @@ async function startMultiCursorBuild() {
     await pause(420);
     ghost.remove();
     await reveal(agent, target, label);
+  };
+
+  const scrollWithSwarm = async target => {
+    if (!target) return;
+    const startY = window.scrollY;
+    const targetY = Math.max(0, startY + target.getBoundingClientRect().top - 105);
+    const distance = targetY - startY;
+    const duration = reduced ? 1 : Math.max(260, Math.min(620, Math.abs(distance) * 0.42));
+    const started = performance.now();
+    await new Promise(resolve => {
+      const tick = now => {
+        const raw = Math.min(1, (now - started) / duration);
+        const eased = raw < .5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+        window.scrollTo(0, startY + distance * eased);
+        cursors.forEach((cursor, i) => {
+          cursor.style.opacity = "1";
+          const x = 28 + ((i * 19 + raw * 310) % Math.max(80, window.innerWidth - 55));
+          const y = 72 + ((i * 47 + raw * (window.innerHeight - 110)) % Math.max(90, window.innerHeight - 95));
+          cursor.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+        });
+        if (raw < 1) requestAnimationFrame(tick);
+        else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+    await pause(90);
   };
 
   try {
@@ -3287,8 +3313,7 @@ async function startMultiCursorBuild() {
     for (const block of blocks) {
       const section = document.querySelector(block.selector);
       if (!section) continue;
-      section.scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});
-      await pause(360);
+      await scrollWithSwarm(section);
 
       const architect = nextAgent();
       await assignTask(architect, "map " + block.name, () => drawFrame(architect, section, block.name));
