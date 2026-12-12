@@ -283,7 +283,7 @@
     await move(st, agentIndex, clamp(x + w, 5, innerWidth - 5), clamp(y + h, 5, innerHeight - 5));
     box.remove();
 
-    const isText = task.el.matches(".section-heading,h1,h2,h3,p,.tagline,.logo,.card-number,.closing-label,.closing-role");
+    const isText = task.el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,.tagline,.logo,.card-number,.closing-label,.closing-role");
     if (isText) await typeLayer(st, task, x, y, w, h, a.color);
 
     task.el.classList.add("swarm-built");
@@ -316,10 +316,10 @@
     const firstTop = first.el.getBoundingClientRect().top;
     const batch = [];
     // Keep a small working zone so every agent is operating on visible targets.
-    while (cursor < st.tasks.length && batch.length < 24) {
+    while (cursor < st.tasks.length && batch.length < 18) {
       const task = st.tasks[cursor];
       const top = task.el.getBoundingClientRect().top;
-      if (batch.length && top - firstTop > innerHeight * 0.68) break;
+      if (batch.length && top - firstTop > innerHeight * 0.38) break;
       batch.push(task);
       cursor++;
     }
