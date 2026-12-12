@@ -871,6 +871,18 @@
     }
 
     const a = st.agents[agentIndex];
+    // Aktifkan cursor pembuat pada setiap tugas baru. Ia mendatangi komponen
+    // sumber terlebih dahulu; setelah itu cursor pasangannya mengambil salinan.
+    const sourceNode = st.sourceFor && st.sourceFor.get(el);
+    const pickupRect = sourceNode ? sourceNode.getBoundingClientRect() : rect;
+    const pickupX = clamp(pickupRect.left + Math.min(16, pickupRect.width * .12), 4, innerWidth - 4);
+    const pickupY = clamp(pickupRect.top + Math.min(18, pickupRect.height * .18), 4, innerHeight - 4);
+    a.el.style.transition = "none";
+    a.el.style.opacity = "1";
+    status(st, "Cursor " + (agentIndex + 1) + " mengambil komponen dari sumber.");
+    await move(st, agentIndex, pickupX, pickupY);
+    if (!st.running) return;
+
     // Salin komponen utuh dari sumber aslinya, lalu cursor pasangan
     // memindahkan salinan itu ke slot tujuan. Tidak ada outline/kotak kerja.
     await animateComponentPaste(st, el, agentIndex);
