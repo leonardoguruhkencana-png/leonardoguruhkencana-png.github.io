@@ -250,7 +250,7 @@
 
   async function demonstrateThemeSwitch(st) {
     // Uses the real portrait click handler from index.html.
-    const target = document.querySelector(".swarm-root .hero-photo, .swarm-root .about-photo");
+    const target = document.querySelector(".hero-photo, .about-photo");
     if (!target || !st.agents.length) return;
 
     const root = document.documentElement;
