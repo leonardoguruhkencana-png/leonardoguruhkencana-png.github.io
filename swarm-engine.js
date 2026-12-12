@@ -35,6 +35,7 @@
       ".leo-swarm-cursor{position:absolute;left:0;top:0;width:20px;height:28px;will-change:transform;filter:drop-shadow(0 2px 4px #000);opacity:0}",
       ".leo-swarm-cursor svg{width:20px;height:28px;display:block}",
       ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.18);box-shadow:0 0 0 1px #fff1,0 8px 30px #0008;pointer-events:none}",
+      ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;box-shadow:0 0 22px #d6b56d88,0 12px 32px #000b;border-radius:5px;background:#111;will-change:left,top,width,height,opacity}",
       ".leo-swarm-ghost:after{content:attr(data-size);position:absolute;right:0;top:-19px;padding:3px 5px;background:var(--cursor-color);color:#080808;font:700 9px Arial;white-space:nowrap}",
       ".leo-swarm-typing{position:fixed;z-index:2147482601;white-space:pre-wrap;overflow:hidden;pointer-events:none;padding:1px 3px;background:rgba(8,8,8,.94);border-left:1px solid var(--cursor-color)}",
       ".leo-swarm-typing:after{content:'';display:inline-block;height:1em;border-left:1px solid var(--cursor-color);animation:leo-swarm-blink .7s steps(2) infinite;vertical-align:-2px}",
@@ -380,12 +381,83 @@
     await wait(160);
     copy.remove();
   }
+  async function copyDocumentationImage(st, task, agentIndex) {
+    const img = task.el;
+    const src = img.currentSrc || img.src || img.getAttribute("src");
+    if (!src) return false;
+
+    const rect = img.getBoundingClientRect();
+    if (rect.width < 3 || rect.height < 3) return false;
+
+    const agent = st.agents[agentIndex % st.agents.length];
+    const startX = clamp(agent.x + 12, 4, Math.max(4, innerWidth - 52));
+    const startY = clamp(agent.y + 12, 4, Math.max(4, innerHeight - 40));
+    const copy = document.createElement("img");
+    copy.className = "leo-swarm-image-copy";
+    copy.alt = img.alt || "Project documentation image";
+    copy.src = src;
+    Object.assign(copy.style, {
+      left:startX+"px", top:startY+"px", width:"46px", height:"34px",
+      opacity:"0", transition:"none"
+    });
+    st.agentLayer.appendChild(copy);
+
+    status(st, "AI Agent "+(agentIndex+1)+" menyalin foto asli dari index: "+(img.getAttribute("src") || src));
+    await move(st, agentIndex, startX, startY);
+    copy.style.opacity = "1";
+
+    try {
+      if (copy.decode) await copy.decode();
+      else if (!copy.complete) await new Promise(resolve => {
+        copy.onload = resolve;
+        copy.onerror = resolve;
+      });
+    } catch (_) {
+      // Keep the original index path; the portfolio image itself will expose
+      // a missing-file issue rather than silently substituting another photo.
+    }
+
+    const target = img.getBoundingClientRect();
+    const width = Math.max(24, target.width);
+    const height = Math.max(24, target.height);
+    await move(st, agentIndex, target.left + Math.min(26, width * .25), target.top + Math.min(20, height * .25));
+    copy.style.transition = "left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),height "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),opacity .18s ease";
+    copy.style.left = target.left+"px";
+    copy.style.top = target.top+"px";
+    copy.style.width = width+"px";
+    copy.style.height = height+"px";
+    await wait(590/st.speed);
+
+    // Reveal the actual cloned <img> element, retaining the exact src/alt
+    // authored in index.html; the moving copy is only the build animation.
+    img.classList.add("swarm-built");
+    copy.style.opacity = "0";
+    await wait(150);
+    copy.remove();
+    return true;
+  }
+
   async function build(st, task, agentIndex) {
     if (!st.running) return;
     const docPanel = task.el.closest && task.el.closest(".documentation-gallery");
     if (docPanel && task.el !== docPanel) {
       await replicateDocumentationPanel(st, docPanel, agentIndex);
       if (!st.running) return;
+      if (task.el.matches && task.el.matches("img")) {
+        const copied = await copyDocumentationImage(st, task, agentIndex);
+        if (copied) {
+          st.done++;
+          const bar = st.hud.querySelector(".swarm-bar i");
+          if (bar) bar.style.width = (st.done / st.total * 100) + "%";
+          status(st, "Foto asli berhasil ditempatkan dari index.html · "+Math.round(st.done / st.total * 100)+"% selesai");
+          const agent = st.agents[agentIndex % st.agents.length];
+          agent.el.style.transition = "opacity .24s ease";
+          agent.el.style.opacity = "0";
+          if (st.sound) beep(st);
+          await wait(150);
+          return;
+        }
+      }
     }
     const rect = task.el.getBoundingClientRect();
     if (rect.width < 3 || rect.height < 3) {
