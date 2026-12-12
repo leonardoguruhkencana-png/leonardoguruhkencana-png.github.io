@@ -148,6 +148,20 @@
       wrap.appendChild(clone);
       st.stage.appendChild(wrap);
 
+
+      // Break each major card/module into visible sub-jobs. The outer card is
+      // assembled first; its own image, heading, labels and copy then become
+      // separate tasks in the same shared swarm queue.
+      const moduleSelector = ".card,.skill-item,.timeline-item,.engineering-card,.workflow-step,.toolkit-item,.documentation-category,.project-box,.instagram-profile,.contact-buttons .btn";
+      const detailSelector = "h3,h4,p,small,strong,span,img,button,figcaption,.card-number,.card-hint,.card-detail,.engineering-copy,.instagram-cover,.instagram-details";
+      clone.querySelectorAll(moduleSelector).forEach(module => {
+        module.querySelectorAll(detailSelector).forEach(part => {
+          if (!part.hasAttribute("data-swarm-item")) {
+            part.setAttribute("data-swarm-item", "CARD DETAIL");
+          }
+        });
+      });
+
       const items = Array.from(clone.querySelectorAll("[data-swarm-item]"));
       items.forEach((el, itemIndex) => {
         const rect = el.getBoundingClientRect();
