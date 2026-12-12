@@ -11,7 +11,7 @@
   function run() {
     if (active && active.running) return active.promise;
     const st = active = {
-      running:true, speed:1, auto:true, sound:false, agents:[], tasks:[],
+      running:true, speed:2, auto:true, sound:false, agents:[], tasks:[],
       done:0, total:0, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
@@ -74,7 +74,7 @@
 
     const hud = document.createElement("div");
     hud.id = "leo-swarm-hud";
-    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="3">3×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
+    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="2" class="on">2×</button><button data-speed="3">3×</button><button data-speed="4">4×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
     document.body.appendChild(hud);
     st.hud = hud;
 
@@ -177,7 +177,7 @@
     const a = st.agents[index % st.agents.length];
     const sx = a.x, sy = a.y;
     const distance = Math.hypot(x - sx, y - sy);
-    const duration = clamp(distance / (st.speed * 2.5), 90, 520);
+    const duration = clamp(distance / (st.speed * 4.6), 58, 340);
     a.el.style.opacity = "1";
     const start = performance.now();
     return new Promise(resolve => {
@@ -205,7 +205,7 @@
 
     const from = window.scrollY;
     const delta = target - from;
-    const duration = clamp(Math.abs(delta) * 0.45, 220, 650) / st.speed;
+    const duration = clamp(Math.abs(delta) * 0.34, 180, 480) / st.speed;
     const start = performance.now();
     return new Promise(resolve => {
       function frame(now) {
@@ -228,7 +228,7 @@
     el.dataset.size = "0 × 0";
     st.agentLayer.appendChild(el);
     requestAnimationFrame(() => {
-      el.style.transition = "width " + (250 / st.speed) + "ms cubic-bezier(.2,.8,.2,1),height " + (250 / st.speed) + "ms cubic-bezier(.2,.8,.2,1)";
+      el.style.transition = "width " + (175 / st.speed) + "ms cubic-bezier(.2,.8,.2,1),height " + (250 / st.speed) + "ms cubic-bezier(.2,.8,.2,1)";
       el.style.width = w + "px";
       el.style.height = h + "px";
       el.dataset.size = Math.round(w) + " × " + Math.round(h);
@@ -252,10 +252,10 @@
     const stride = Math.max(1, Math.ceil(text.length / 34));
     for (let i = stride; i <= text.length && st.running; i += stride) {
       typing.textContent = text.slice(0, i);
-      await wait(11 / st.speed);
+      await wait(6 / st.speed);
     }
     typing.textContent = text;
-    await wait(45 / st.speed);
+    await wait(25 / st.speed);
     typing.remove();
   }
 
@@ -276,7 +276,7 @@
     await move(st, agentIndex, x, y);
     if (!st.running) return;
     const box = ghost(st, x, y, w, h, a.color);
-    await wait(270 / st.speed);
+    await wait(175 / st.speed);
     await move(st, agentIndex, clamp(x + w, 5, innerWidth - 5), clamp(y + h, 5, innerHeight - 5));
     box.remove();
 
@@ -312,7 +312,7 @@
     const first = st.tasks[cursor];
     const firstTop = first.el.getBoundingClientRect().top;
     const batch = [];
-    while (cursor < st.tasks.length && batch.length < 6) {
+    while (cursor < st.tasks.length && batch.length < 7) {
       const task = st.tasks[cursor];
       const top = task.el.getBoundingClientRect().top;
       if (batch.length && top - firstTop > innerHeight * 0.72) break;
@@ -333,7 +333,7 @@
       return;
     }
     status(st, "12 cursor aktif · " + st.total + " modul siap dirakit.");
-    await wait(350);
+    await wait(220);
 
     let cursor = 0;
     while (cursor < st.tasks.length && st.running) {
@@ -343,7 +343,7 @@
       await scrollToTask(st, firstRect);
       if (!st.running) break;
       await Promise.all(group.batch.map((task, i) => build(st, task, (st.done + i) % st.agents.length)));
-      await wait(65 / st.speed);
+      await wait(38 / st.speed);
     }
 
     if (!st.running) return;
