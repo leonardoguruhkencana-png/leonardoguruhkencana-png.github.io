@@ -263,15 +263,53 @@
     frame.remove();
     await typeLayer(st, {el:name}, rect.left, rect.top, rect.width, rect.height, agent.color);
     name.classList.add("swarm-built");
+    name.querySelectorAll("[data-swarm-item]").forEach(child => child.classList.add("swarm-built"));
     st.done++;
     const bar = st.hud.querySelector(".swarm-bar i");
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
     status(st, "Nama lengkap Leonardo Guruh Kencana selesai diketik oleh cursor tersendiri.");
   }
 
+  async function animateHeroSupportingParts(st, clickCursorIndex) {
+    const selectors = [".tagline", ".gold-line", ".hero-description", ".hero .buttons"];
+    const targets = selectors.map(selector => st.stage.querySelector(selector)).filter(Boolean);
+    const reserved = new Set([clickCursorIndex, (clickCursorIndex + 1) % st.agents.length]);
+    const available = [];
+    for (let i = 0; i < st.agents.length && available.length < targets.length; i++) {
+      if (!reserved.has(i)) available.push(i);
+    }
+    await Promise.all(targets.map(async (el, index) => {
+      if (el.classList.contains("swarm-built")) return;
+      const agentIndex = available[index] ?? ((clickCursorIndex + index + 2) % st.agents.length);
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 3 || rect.height < 3) { el.classList.add("swarm-built"); return; }
+      const left = clamp(rect.left, 8, Math.max(8, innerWidth - 8));
+      const top = clamp(rect.top, 8, Math.max(8, innerHeight - 8));
+      const right = clamp(rect.right, 8, Math.max(8, innerWidth - 8));
+      const bottom = clamp(rect.bottom, 8, Math.max(8, innerHeight - 8));
+      const worker = st.agents[agentIndex];
+      worker.el.style.opacity = "1";
+      await move(st, agentIndex, left, top);
+      if (!st.running) return;
+      const frame = ghost(st, left, top, Math.max(3,Math.abs(right-left)), Math.max(3,Math.abs(bottom-top)), worker.color);
+      await move(st, agentIndex, right, bottom);
+      await wait(65/st.speed);
+      frame.remove();
+      if (el.matches(".tagline,.hero-description")) {
+        await typeLayer(st, {el}, rect.left, rect.top, rect.width, rect.height, worker.color);
+      }
+      el.classList.add("swarm-built");
+      st.done++;
+      const bar = st.hud.querySelector(".swarm-bar i");
+      if (bar) bar.style.width = (st.done / st.total * 100) + "%";
+      status(st, "Cursor tambahan menyusun "+(el.classList.contains("tagline") ? "tagline" : el.classList.contains("gold-line") ? "aksen identitas" : el.classList.contains("hero-description") ? "deskripsi profil" : "tombol navigasi")+" secara bersamaan.");
+      worker.el.style.opacity = "0";
+    }));
+  }
+
   async function demonstrateThemeSwitch(st, agentIndex = 0) {
     // Reserve separate agents: one dedicated to clicking the theme control, another to typing the name.
-    growSwarm(st, 3);
+    growSwarm(st, 8);
     const clickCursorIndex = (agentIndex + 2) % st.agents.length;
     // Uses the first portrait in the hero section; the page click handler switches theme for this image too.
     const target = st.stage.querySelector(".hero-photo") || document.querySelector(".hero-photo");
@@ -305,6 +343,7 @@
       await wait(250);
     };
     const nameWork = animateAboutNameAlongsideTheme(st, clickCursorIndex);
+    const supportingWork = animateHeroSupportingParts(st, clickCursorIndex);
     const clickPhoto = async () => {
       agent.el.style.transition = "transform .16s ease, opacity .18s ease";
       agent.el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(.82)";
@@ -406,7 +445,7 @@
     await wait(850);
     await say("KLIK 2 · MENGEMBALIKAN PORTOFOLIO KE TEMA HITAM");
     const secondTheme = await clickPhoto();
-    await nameWork;
+    await Promise.all([nameWork, supportingWork]);
     if (secondTheme !== "dark") {
       root.dataset.theme = "dark";
       if (themeColor) themeColor.setAttribute("content", "#080808");
@@ -557,6 +596,44 @@
     await wait(160);
     copy.remove();
   }
+  async function animateColumnPaste(st, panel, agentIndex) {
+    const rect = panel.getBoundingClientRect();
+    if (rect.width < 4 || rect.height < 4) return;
+    const agent = st.agents[agentIndex % st.agents.length];
+    const startW = Math.min(300, Math.max(190, rect.width * .58));
+    const startH = Math.min(190, Math.max(120, rect.height * .32));
+    const startX = clamp(agent.x + 14, 6, Math.max(6, innerWidth - startW - 6));
+    const startY = clamp(agent.y + 14, 6, Math.max(6, innerHeight - startH - 6));
+    const pasted = panel.cloneNode(true);
+    pasted.removeAttribute("id");
+    pasted.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+    pasted.querySelectorAll("[data-swarm-item]").forEach(node => node.removeAttribute("data-swarm-item"));
+    Object.assign(pasted.style, {
+      position:"fixed", left:startX+"px", top:startY+"px",
+      width:startW+"px", height:startH+"px", maxHeight:"none",
+      margin:"0", boxSizing:"border-box", overflow:"hidden",
+      zIndex:"2147482620", opacity:"0",
+      transform:"scale(.96)", transformOrigin:"top left",
+      pointerEvents:"none",
+      transition:"left 620ms cubic-bezier(.2,.8,.2,1),top 620ms cubic-bezier(.2,.8,.2,1),width 620ms cubic-bezier(.2,.8,.2,1),height 620ms cubic-bezier(.2,.8,.2,1),opacity 180ms ease,transform 620ms ease"
+    });
+    st.agentLayer.appendChild(pasted);
+    status(st, "Cursor menyalin satu kolom lengkap beserta isi dan gambar, lalu menyesuaikan salinan dengan ukuran kolom tujuan.");
+    await move(st, agentIndex, startX, startY);
+    pasted.style.opacity = "1";
+    await wait(70);
+    pasted.style.left = rect.left+"px";
+    pasted.style.top = rect.top+"px";
+    pasted.style.width = rect.width+"px";
+    pasted.style.height = rect.height+"px";
+    pasted.style.transform = "scale(1)";
+    await move(st, agentIndex, clamp(rect.right,8,innerWidth-8), clamp(rect.bottom,8,innerHeight-8));
+    await wait(650/st.speed);
+    pasted.style.opacity = "0";
+    await wait(180);
+    pasted.remove();
+  }
+
   async function copyDocumentationImage(st, task, agentIndex) {
     const img = task.el;
     const src = img.currentSrc || img.src || img.getAttribute("src");
@@ -733,6 +810,13 @@
     box.remove();
 
     if (!st.running) return;
+
+    // Gallery panels are copied as a complete visual blueprint first. Their
+    // real child elements remain independently queued and are then adapted.
+    if (el.matches && el.matches(".documentation-gallery")) {
+      await animateColumnPaste(st, el, agentIndex);
+      if (!st.running) return;
+    }
 
     // Images are handled by the same assigned cursor, using the exact
     // original image source and target dimensions, anywhere in the page.
