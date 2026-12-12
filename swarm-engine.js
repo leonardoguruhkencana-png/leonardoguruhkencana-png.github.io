@@ -30,6 +30,7 @@
       "#leo-swarm-stage .swarm-root>*{pointer-events:none!important}",
       "#leo-swarm-stage [data-swarm-item]{visibility:hidden!important;opacity:0!important}",
       "#leo-swarm-stage [data-swarm-item].swarm-built{visibility:visible!important;opacity:1!important;transition:opacity .2s ease!important}",
+      "#leo-swarm-stage [data-swarm-item].swarm-focus-outline{outline:1px solid var(--swarm-focus-color,#d6b56d)!important;outline-offset:3px!important;border-radius:2px;transition:outline-color .12s ease,outline-offset .12s ease!important;}",
       "body.leo-swarm-running>[data-swarm-root]{visibility:hidden!important}",
       "#leo-swarm-agents{position:fixed;inset:0;z-index:2147482500;pointer-events:none;overflow:hidden}",
       ".leo-swarm-cursor{position:absolute;left:0;top:0;width:20px;height:28px;will-change:transform;filter:drop-shadow(0 2px 4px #000);opacity:0}",
@@ -939,10 +940,12 @@
     await move(st, agentIndex, x, y);
     if (!st.running) return;
     if (shouldDrawOutline) {
-      const box = await traceComponentOutline(st, agentIndex, frameLeft, frameTop, w, h, a.color);
-      await wait(80 / st.speed);
-      box.remove();
-      el.classList.add("swarm-directed");
+      // Match the browser's native focus/selection treatment: apply a real
+      // CSS outline to the text element itself instead of drawing a frame
+      // with a cursor or creating a separate overlay box.
+      el.style.setProperty("--swarm-focus-color", a.color);
+      el.classList.add("swarm-focus-outline");
+      await wait(45 / st.speed);
     } else {
       // About paragraphs 2 and 3 follow immediately after the previous
       // paragraph, with only a tiny pause; cursor movement stays eased.
@@ -987,7 +990,12 @@
     // sized cursor pass after its parent column has been framed.
     const isText = isTextTarget;
     if (isText) {
+      // Reveal the actual text while it is being typed so its outline hugs
+      // the paragraph/line box exactly like a focused element.
+      el.classList.add("swarm-built");
       await typeLayer(st, task, rect.left, rect.top, rect.width, rect.height, a.color);
+      el.classList.remove("swarm-focus-outline");
+      el.style.removeProperty("--swarm-focus-color");
     }
 
     el.classList.add("swarm-built");
