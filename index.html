@@ -2797,6 +2797,32 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
 }
 </script>
 
+
+<style id="leo-multi-cursor-trail">
+/* LEO MULTI-CURSOR TRAIL — inspired by the supplied reference */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  body, body a, body button, body [role="button"] { cursor: none !important; }
+  #leo-cursor-layer {
+    position: fixed; inset: 0; z-index: 2147483000;
+    pointer-events: none; overflow: hidden;
+  }
+  .leo-trail-pointer {
+    position: absolute; left: 0; top: 0; width: 17px; height: 23px;
+    opacity: 0; will-change: transform, opacity;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,.8));
+    transition: opacity .18s ease;
+  }
+  .leo-trail-pointer svg { display:block; width:100%; height:100%; }
+  #leo-cursor-core {
+    position: absolute; left:0; top:0; width:19px; height:26px;
+    opacity:0; will-change:transform; filter:drop-shadow(0 1px 4px #000);
+  }
+  #leo-cursor-core svg { width:100%;height:100%;display:block; }
+}
+@media (hover:none), (pointer:coarse), (prefers-reduced-motion:reduce) {
+  #leo-cursor-layer { display:none !important; }
+}
+</style>
 </head>
 
 
@@ -3915,5 +3941,55 @@ console.log("Leonardo Guruh Kencana Portfolio Ready.");
 })();
 </script>
 
+
+<script id="leo-multi-cursor-trail-script">
+(() => {
+  const finePointer = window.matchMedia('(hover:hover) and (pointer:fine)');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!finePointer.matches || reduced.matches) return;
+  const colors = ['#d6b56d','#65b8ff','#b58aff','#66d6a3','#ff8290','#f2a65a','#8bd3dd','#e6a8d7','#a7d889','#f0d77a','#9da8ff','#ff9f9f'];
+  const layer = document.createElement('div');
+  layer.id = 'leo-cursor-layer';
+  layer.setAttribute('aria-hidden','true');
+  const pointerSvg = color => '<svg viewBox="0 0 24 32" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="'+color+'" stroke="#080808" stroke-width="1.45" stroke-linejoin="round"/></svg>';
+  const agents = colors.map((color, i) => {
+    const el = document.createElement('div');
+    el.className = 'leo-trail-pointer';
+    el.innerHTML = pointerSvg(color);
+    layer.appendChild(el);
+    return {el, x: innerWidth/2, y: innerHeight/2, color, delay: i};
+  });
+  const core = document.createElement('div');
+  core.id = 'leo-cursor-core';
+  core.innerHTML = pointerSvg('#f5f0e5');
+  layer.appendChild(core);
+  document.body.appendChild(layer);
+  let mouseX = innerWidth/2, mouseY = innerHeight/2, active = false, raf = 0;
+  const history = Array.from({length: 90}, () => ({x:mouseX,y:mouseY}));
+  function onMove(e) { mouseX=e.clientX; mouseY=e.clientY; active=true; }
+  function animate() {
+    history.unshift({x:mouseX,y:mouseY});
+    history.length = 90;
+    agents.forEach((agent,i) => {
+      const point = history[Math.min(history.length-1, (i+1)*5)];
+      agent.x += (point.x-agent.x)*.34;
+      agent.y += (point.y-agent.y)*.34;
+      agent.el.style.transform = 'translate3d('+agent.x+'px,'+agent.y+'px,0)';
+      agent.el.style.opacity = active ? String(Math.max(.12,.78-i*.047)) : '0';
+    });
+    core.style.transform = 'translate3d('+mouseX+'px,'+mouseY+'px,0)';
+    core.style.opacity = active ? '1' : '0';
+    raf = requestAnimationFrame(animate);
+  }
+  window.addEventListener('pointermove', onMove, {passive:true});
+  window.addEventListener('pointerleave', () => { active=false; }, {passive:true});
+  window.addEventListener('blur', () => { active=false; });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { cancelAnimationFrame(raf); }
+    else if (!reduced.matches) animate();
+  });
+  animate();
+})();
+</script>
 </body>
 </html>
