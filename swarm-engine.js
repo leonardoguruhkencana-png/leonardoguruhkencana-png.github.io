@@ -711,10 +711,10 @@
     });
     st.agentLayer.appendChild(copy);
 
-    status(st,"Cursor mengambil elemen yang tepat dari sumber. Isi di dalamnya akan disalin oleh cursor terpisah.");
+    status(st,"Cursor "+(agentIndex+1)+" selesai menyusun komponen. Cursor "+(((agentIndex+1)%st.agents.length)+1)+" mengambil hasilnya dan memindahkannya ke posisi akhir.");
     const grabX = sourceRect.left + Math.min(18, sourceRect.width * .15);
     const grabY = sourceRect.top + Math.min(16, sourceRect.height * .2);
-    await move(st, agentIndex, grabX, grabY);
+    await move(st, (agentIndex + 1) % st.agents.length, grabX, grabY);
     if (!st.running) { copy.remove(); return; }
     await wait(100 / st.speed);
 
@@ -725,7 +725,7 @@
     copy.style.width = targetRect.width+"px";
     copy.style.height = targetRect.height+"px";
     await Promise.all([
-      move(st, agentIndex, targetRect.left + Math.min(18,targetRect.width*.15), targetRect.top + Math.min(16,targetRect.height*.2)),
+      move(st, (agentIndex + 1) % st.agents.length, targetRect.left + Math.min(18,targetRect.width*.15), targetRect.top + Math.min(16,targetRect.height*.2)),
       wait(duration + 30)
     ]);
     copy.remove();
@@ -753,8 +753,8 @@
     });
     st.agentLayer.appendChild(copy);
 
-    status(st,"Cursor mengambil foto asli dari posisi sumber, lalu membawanya ke kotak foto tujuan.");
-    await move(st, agentIndex,
+    status(st,"Cursor "+(agentIndex+1)+" menyiapkan foto. Cursor "+(((agentIndex+1)%st.agents.length)+1)+" memindahkan foto ke kotak tujuan.");
+    await move(st, (agentIndex + 1) % st.agents.length,
       sourceRect.left + Math.min(18,sourceRect.width*.15),
       sourceRect.top + Math.min(16,sourceRect.height*.2));
     try {
@@ -772,7 +772,7 @@
     copy.style.width = targetRect.width+"px";
     copy.style.height = targetRect.height+"px";
     await Promise.all([
-      move(st, agentIndex,
+      move(st, (agentIndex + 1) % st.agents.length,
         targetRect.left + Math.min(18,targetRect.width*.15),
         targetRect.top + Math.min(16,targetRect.height*.2)),
       wait(duration + 30)
