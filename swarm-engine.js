@@ -11,7 +11,7 @@
   function run() {
     if (active && active.running) return active.promise;
     const st = active = {
-      running:true, speed:2, auto:true, sound:false, agents:[], tasks:[],
+      running:true, speed:1.6, auto:true, sound:false, agents:[], tasks:[],
       done:0, total:0, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
@@ -74,7 +74,7 @@
 
     const hud = document.createElement("div");
     hud.id = "leo-swarm-hud";
-    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="2" class="on">2×</button><button data-speed="3">3×</button><button data-speed="4">4×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
+    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="1.6" class="on">1.6×</button><button data-speed="2">2×</button><button data-speed="3">3×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
     document.body.appendChild(hud);
     st.hud = hud;
 
