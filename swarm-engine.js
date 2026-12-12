@@ -562,17 +562,26 @@
     return el;
   }
 
-  async function typeLayer(st, task, x, y, width, height, color) {
+  async function typeLayer(st, task, x, y, width, height, color, writerIndex) {
     const text = (task.el.innerText || task.el.textContent || "").trim().replace(/\s+/g, " ");
     if (!text || text.length > 420) return;
     const cs = getComputedStyle(task.el);
+    const target = task.el;
+    const targetVisibility = target.style.visibility;
+    target.style.setProperty("visibility","hidden","important");
+
+    // Cursor 1 writes the finished sentence on a nearby work surface.
     const typing = document.createElement("div");
     typing.className = "leo-swarm-typing";
     typing.style.setProperty("--cursor-color", color);
+    const stageLeft = clamp(x, 8, Math.max(8, innerWidth - Math.min(width, innerWidth-16)-8));
+    const stageTop = clamp(y + Math.min(Math.max(height,28),46), 8, Math.max(8, innerHeight-32));
     Object.assign(typing.style, {
-      left:x+"px", top:y+"px", width:Math.max(50, Math.min(width, innerWidth-x))+"px",
+      left:stageLeft+"px", top:stageTop+"px", width:Math.max(50, Math.min(width, innerWidth-stageLeft-8))+"px",
       maxHeight:Math.max(24,height)+"px", color:cs.color, font:cs.font,
-      lineHeight:cs.lineHeight, letterSpacing:cs.letterSpacing
+      lineHeight:cs.lineHeight, letterSpacing:cs.letterSpacing,
+      background:"transparent", borderLeft:"none", padding:"0",
+      textShadow:"none", filter:"none", boxShadow:"none", opacity:"1"
     });
     st.agentLayer.appendChild(typing);
     const stride = Math.max(1, Math.ceil(text.length / 48));
@@ -581,8 +590,25 @@
       await wait(6 / st.speed);
     }
     typing.textContent = text;
-    await wait(25 / st.speed);
+    await wait(35 / st.speed);
+    if (!st.running) { typing.remove(); target.style.visibility=targetVisibility; return; }
+
+    // Cursor 2 takes the completed sentence and moves it into its final slot.
+    const moverIndex = (writerIndex + 1) % st.agents.length;
+    const mover = st.agents[moverIndex];
+    status(st,"Cursor "+(writerIndex+1)+" selesai menulis. Cursor "+(moverIndex+1)+" mengambil kalimat dan memindahkannya ke posisi akhir.");
+    await move(st,moverIndex,stageLeft+Math.min(20,width*.15),stageTop+8);
+    if (!st.running) { typing.remove(); target.style.visibility=targetVisibility; return; }
+    const duration=560/st.speed;
+    typing.style.transition="left "+duration+"ms cubic-bezier(.22,.72,.18,1),top "+duration+"ms cubic-bezier(.22,.72,.18,1)";
+    typing.style.left=x+"px";
+    typing.style.top=y+"px";
+    await Promise.all([
+      move(st,moverIndex,x+Math.min(20,width*.15),y+8),
+      wait(duration+25)
+    ]);
     typing.remove();
+    target.style.visibility=targetVisibility;
   }
 
   async function replicateDocumentationPanel(st, panel, agentIndex) {
@@ -915,7 +941,7 @@
     const isText = el.matches &&
       el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
     if (isText) {
-      await typeLayer(st, task, rect.left, rect.top, rect.width, rect.height, a.color);
+      await typeLayer(st, task, rect.left, rect.top, rect.width, rect.height, a.color, agentIndex);
     }
 
     el.classList.add("swarm-built");
