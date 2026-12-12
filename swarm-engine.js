@@ -873,7 +873,9 @@
       box.remove();
       el.classList.add("swarm-directed");
     } else {
-      await wait(45 / st.speed);
+      // About paragraphs 2 and 3 follow immediately after the previous
+      // paragraph, with only a tiny pause; cursor movement stays eased.
+      await wait(isAboutParagraph ? 18 / st.speed : 45 / st.speed);
     }
 
     if (!st.running) return;
@@ -930,7 +932,7 @@
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
     status(st, "AI Agent " + (agentIndex + 1) + " menyelesaikan komponen " + Math.round(st.done / st.total * 100) + "%");
     if (st.sound) beep(st);
-    await wait(150);
+    await wait(isAboutParagraph ? 32 : 150);
   }
 
   function beep(st) {
