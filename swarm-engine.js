@@ -930,7 +930,11 @@
       ancestor = ancestor.parentElement;
     }
     const skipNestedOutline = insideDirectedColumn;
-    const shouldDrawOutline = !skipAboutOutline && !skipNestedOutline;
+    const isTextTarget = el.matches &&
+      el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
+    // Border tracing is reserved for actual text/sentences only. Structural
+    // cards, columns, images and other visual components are never framed.
+    const shouldDrawOutline = isTextTarget && !skipAboutOutline && !skipNestedOutline;
 
     await move(st, agentIndex, x, y);
     if (!st.running) return;
@@ -952,7 +956,7 @@
     // other cursors inside the now-visible, solid column.
     const isStructural = !el.matches ||
       !el.matches("img,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
-    if (shouldDrawOutline && isStructural) {
+    if (isStructural) {
       el.classList.add("swarm-built");
     }
 
@@ -981,8 +985,7 @@
     // Type only on actual text-bearing elements. Their own bounding box
     // determines the typing area, so nested text gets its own correctly
     // sized cursor pass after its parent column has been framed.
-    const isText = el.matches &&
-      el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
+    const isText = isTextTarget;
     if (isText) {
       await typeLayer(st, task, rect.left, rect.top, rect.width, rect.height, a.color);
     }
