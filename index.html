@@ -3063,7 +3063,7 @@ async function startMultiCursorBuild(){
     #leo-live-build{position:fixed;inset:0;z-index:999990;overflow:hidden;background:rgba(7,8,9,.80);color:#f5f0e5;font-family:Arial,sans-serif;opacity:0;transition:opacity .7s}
     #leo-live-build.visible{opacity:1}
     #leo-live-build .lb-top{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 5vw;border-bottom:1px solid rgba(214,181,109,.22);background:rgba(8,8,8,.72);font-size:10px;letter-spacing:2px}
-    #leo-live-build .lb-brand{color:#d6b56d;font-weight:700}
+    #leo-live-build .lb-brand{color:#d6b56d;font-weight:700}#leo-live-build .lb-sources{display:flex;gap:8px}.lb-source{padding:6px 9px;border:1px dashed #8c7447;border-radius:4px;color:#d6b56d;font-size:8px;letter-spacing:1px;background:#17140f;white-space:nowrap}.lb-drag-ghost{position:fixed;z-index:1000002;width:116px;height:38px;display:grid;place-items:center;border:1px solid #d6b56d;border-radius:5px;background:#211d15;color:#f0d99c;font:9px Arial;pointer-events:none;box-shadow:0 8px 25px #0009;transition:left .75s cubic-bezier(.2,.8,.2,1),top .75s cubic-bezier(.2,.8,.2,1)}
     #leo-live-build .lb-state{color:#aaa;letter-spacing:1px}
     #leo-live-build .lb-canvas{position:absolute;inset:54px 0 0;display:flex;align-items:center;justify-content:center;padding:24px 5vw 5vh}
     #leo-live-build .lb-artboard{position:relative;width:min(1050px,94vw);height:min(650px,82vh);border:1px solid rgba(214,181,109,.17);border-radius:12px;background:linear-gradient(135deg,rgba(15,15,15,.92),rgba(10,10,10,.86));box-shadow:0 25px 90px #0008;overflow:hidden}
@@ -3096,7 +3096,7 @@ async function startMultiCursorBuild(){
     .leo-load-orbit{position:absolute;width:min(65vw,480px);aspect-ratio:1;border:1px solid #d6b56d20;border-radius:50%;animation:leoOrbit 5s ease-in-out infinite}
     .leo-load-orbit:after{content:"";position:absolute;inset:13%;border:1px dashed #d6b56d26;border-radius:50%}
     @keyframes leoOrbit{50%{transform:scale(1.08) rotate(22deg);opacity:.45}}
-    @media(max-width:600px){#leo-live-build .lb-top{height:46px;padding:0 15px;font-size:8px}#leo-live-build .lb-canvas{inset:46px 0 0;padding:12px 10px 5vh}#leo-live-build .lb-artboard{width:96vw;height:72vh}#leo-live-build .lb-nav{left:5%;right:5%;top:7%;height:38px;padding:0 8px;font-size:8px}#leo-live-build .lb-nav-links{gap:7px;font-size:7px}#leo-live-build .lb-copy{left:7%;top:29%;width:66%}#leo-live-build .lb-profile{right:6%;top:24%;width:76px}#leo-live-build .lb-cards{left:7%;right:7%;bottom:13%;gap:5px}#leo-live-build .lb-card{height:54px;padding:6px;font-size:7px}#leo-live-build .lb-caption{font-size:7px}}
+    @media(max-width:600px){#leo-live-build .lb-top{height:46px;padding:0 8px;font-size:8px}#leo-live-build .lb-sources{gap:4px}.lb-source{font-size:6px;padding:5px 4px}#leo-live-build .lb-state{max-width:90px;text-align:right;font-size:6px}#leo-live-build .lb-canvas{inset:46px 0 0;padding:12px 10px 5vh}#leo-live-build .lb-artboard{width:96vw;height:72vh}#leo-live-build .lb-nav{left:5%;right:5%;top:7%;height:38px;padding:0 8px;font-size:8px}#leo-live-build .lb-nav-links{gap:7px;font-size:7px}#leo-live-build .lb-copy{left:7%;top:29%;width:66%}#leo-live-build .lb-profile{right:6%;top:24%;width:76px}#leo-live-build .lb-cards{left:7%;right:7%;bottom:13%;gap:5px}#leo-live-build .lb-card{height:54px;padding:6px;font-size:7px}#leo-live-build .lb-caption{font-size:7px}}
     @media(prefers-reduced-motion:reduce){#leo-live-build *,#leo-build-loading *{animation:none!important;transition-duration:.01ms!important}}
   `;
   document.head.appendChild(style);
@@ -3104,7 +3104,7 @@ async function startMultiCursorBuild(){
   const stage = document.createElement("div");
   stage.id = "leo-live-build";
   stage.innerHTML = `
-    <div class="lb-top"><span class="lb-brand">LEO / PORTFOLIO</span><span class="lb-state" id="lb-state">EMPTY CANVAS · WAITING FOR AGENTS</span></div>
+    <div class="lb-top"><span class="lb-brand">LEO / PORTFOLIO</span><div class="lb-sources"><span class="lb-source" id="lb-nav-source">☰ NAV MODULE</span><span class="lb-source" id="lb-card-source">▦ CARD MODULE</span></div><span class="lb-state" id="lb-state">EMPTY CANVAS · WAITING FOR AGENTS</span></div>
     <div class="lb-canvas"><div class="lb-artboard" id="lb-artboard">
       <div class="lb-grid"></div>
       <div class="lb-nav" id="lb-nav"><b>LEO.</b><div class="lb-nav-links"><span>HOME</span><span>ABOUT</span><span>SKILLS</span><span>PROJECTS</span><span>CONTACT</span></div></div>
@@ -3186,13 +3186,21 @@ async function startMultiCursorBuild(){
       await wait(reducedMotion ? 1 : 35);
     }
   }
-  async function dragTo(index,element,target) {
-    const a = await move(index,element);
+  async function dragTo(index,source,target) {
+    const a = await move(index,source);
     const b = center(target);
+    const ghost = document.createElement("div");
+    ghost.className = "lb-drag-ghost";
+    ghost.textContent = source.textContent.trim();
+    Object.assign(ghost.style,{left:(a.x-58)+"px",top:(a.y-19)+"px"});
+    document.body.appendChild(ghost);
     cursors[index].style.transform = "translate3d("+a.x+"px,"+a.y+"px,0) scale(.85)";
-    await wait(150);
+    await wait(140);
+    ghost.style.left = (b.x-58)+"px";
+    ghost.style.top = (b.y-19)+"px";
     cursors[index].style.transform = "translate3d("+b.x+"px,"+b.y+"px,0)";
-    await wait(reducedMotion ? 40 : 700);
+    await wait(reducedMotion ? 40 : 760);
+    ghost.remove();
     target.style.opacity = "1";
     target.style.transform = "translateY(0)";
   }
@@ -3202,14 +3210,14 @@ async function startMultiCursorBuild(){
   profile.style.opacity = "1";
   await wait(180);
   state.textContent = "AGENT 02 · DRAGGING NAVIGATION INTO POSITION";
-  await dragTo(1,nav,nav);
+  await dragTo(1,stage.querySelector("#lb-nav-source"),nav);
   nav.style.opacity = "1";
   state.textContent = "AGENT 03 · CREATING TEXT LAYERS";
   await typeText(2,kicker,"NETWORK ENGINEER · TECHNOLOGY ENTHUSIAST");
   await typeText(2,heading,"LEONARDO GURUH KENCANA");
   await typeText(2,role,"Building Connections. Creating Solutions.");
   state.textContent = "AGENTS 04–05 · BUILDING CONTENT COLUMNS IN PARALLEL";
-  await Promise.all(cards.map((card,index)=>dragTo(index===1?4:3,card,card)));
+  await Promise.all(cards.map((card,index)=>dragTo(index===1?4:3,stage.querySelector("#lb-card-source"),card)));
   state.textContent = "VISUAL DESIGNER · FINAL ALIGNMENT AND POLISH";
   await Promise.all([
     click(4,artboard),
