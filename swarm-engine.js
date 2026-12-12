@@ -3,6 +3,20 @@
   "use strict";
 
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  async function withSwarmActionLock(st, action) {
+    // Typing and drag-copy share one exclusive queue across every cursor,
+    // including special animations that run outside the main task scheduler.
+    const previous = st.actionQueue || Promise.resolve();
+    let release;
+    st.actionQueue = new Promise(resolve => { release = resolve; });
+    await previous;
+    try {
+      return await action();
+    } finally {
+      release();
+    }
+  }
+
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const colors = ["#d6b56d","#65b8ff","#b58aff","#66d6a3","#ff8290","#f2a65a","#8bd3dd","#e6a8d7","#a7d889","#f0d77a","#9da8ff","#ff9f9f"];
   let active = null;
@@ -575,6 +589,12 @@
   }
 
   async function typeLayer(st, task, x, y, width, height, color) {
+    return withSwarmActionLock(st, () =>
+      performTypeLayer(st, task, x, y, width, height, color)
+    );
+  }
+
+  async function performTypeLayer(st, task, x, y, width, height, color) {
     const text = (task.el.innerText || task.el.textContent || "").trim().replace(/\s+/g, " ");
     if (!text || text.length > 420) return;
     const cs = getComputedStyle(task.el);
@@ -856,6 +876,12 @@
   }
 
   async function replicateLayoutFromPrevious(st, target, agentIndex) {
+    return withSwarmActionLock(st, () =>
+      performLayoutCopy(st, target, agentIndex)
+    );
+  }
+
+  async function performLayoutCopy(st, target, agentIndex) {
     if (!target || !st.agents[agentIndex]) return;
     let source = null;
     let label = "COMPONENT";
