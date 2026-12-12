@@ -3691,7 +3691,7 @@ footer{background:#030711;border-top-color:rgba(36,217,255,.2)}
 </div>
 
 
-<script src="swarm-engine.js?v=agents-visible-20261213-05"></script>
+<script src="swarm-engine.js?v=agents-visible-fix-20261213-06"></script>
 <script>
 /* =========================================
    LEONARDO GURUH KENCANA
@@ -3972,17 +3972,14 @@ async function enterWebsite() {
     const watchdog = setTimeout(() => {
       document.body.classList.remove("leo-init-loading", "leo-swarm-running");
       document.getElementById("swarm-init-loader")?.remove();
-      document.getElementById("leo-swarm-stage")?.remove();
-      document.getElementById("leo-swarm-agents")?.remove();
-      document.getElementById("leo-swarm-hud")?.remove();
-      document.querySelectorAll("[data-leo-swarm-hidden]").forEach(el => el.removeAttribute("data-leo-swarm-hidden"));
+            document.querySelectorAll("[data-leo-swarm-hidden]").forEach(el => el.removeAttribute("data-leo-swarm-hidden"));
       document.querySelectorAll("[data-swarm-root]").forEach(el => {
         el.style.removeProperty("visibility");
         el.style.removeProperty("opacity");
         el.style.removeProperty("pointer-events");
       });
       console.warn("Leo Swarm watchdog: portfolio restored after animation timeout.");
-    }, 18000);
+    }, 120000);
     Promise.resolve(buildTask).catch(err => {
       console.error("Swarm build failed:", err);
       document.body.classList.remove("leo-init-loading", "leo-swarm-running");
