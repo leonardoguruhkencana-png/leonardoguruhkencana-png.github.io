@@ -139,8 +139,9 @@
       wrap.style.top = (r.top + window.scrollY) + "px";
       wrap.style.width = Math.max(r.width, document.documentElement.clientWidth) + "px";
       if (original.tagName === "HEADER") {
-        clone.style.setProperty("position", "relative", "important");
-        clone.style.setProperty("top", "auto", "important");
+        clone.style.setProperty("position", "fixed", "important");
+        clone.style.setProperty("top", "0", "important");
+        clone.style.setProperty("left", "0", "important");
       }
       clone.style.setProperty("width", "100%", "important");
       wrap.appendChild(clone);
