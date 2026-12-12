@@ -250,7 +250,7 @@
 
   async function demonstrateThemeSwitch(st) {
     // Uses the real portrait click handler from index.html.
-    const target = document.querySelector(".hero-photo, .about-photo");
+    const target = (st.stage && st.stage.querySelector(".hero-photo, .about-photo")) || document.querySelector(".hero-photo, .about-photo");
     if (!target || !st.agents.length) return;
 
     const root = document.documentElement;
@@ -286,21 +286,30 @@
       agent.el.style.transition = "transform .16s ease, opacity .18s ease";
       agent.el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(.82)";
       await wait(170);
-      target.dispatchEvent(new MouseEvent("click", {bubbles:true, cancelable:true, view:window}));
+      target.click();
       agent.el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(1)";
       await wait(250);
+      return root.dataset.theme;
     };
 
     agent.el.style.opacity = "1";
     await say("TEMA HITAM AKTIF · AGENT MENDEKATI FOTO PROFIL");
     await move(st, 0, x, y);
     await say("KLIK 1 · MENGUBAH PORTOFOLIO KE TEMA PUTIH");
-    await clickPhoto();
+    const firstTheme = await clickPhoto();
+    if (firstTheme !== "light") {
+      root.dataset.theme = "light";
+      if (themeColor) themeColor.setAttribute("content", "#f4f4f1");
+    }
     await wait(1050);
     await say("TEMA PUTIH AKTIF · TAMPILAN BERUBAH SECARA MENYELURUH");
     await wait(850);
     await say("KLIK 2 · MENGEMBALIKAN PORTOFOLIO KE TEMA HITAM");
-    await clickPhoto();
+    const secondTheme = await clickPhoto();
+    if (secondTheme !== "dark") {
+      root.dataset.theme = "dark";
+      if (themeColor) themeColor.setAttribute("content", "#080808");
+    }
     await wait(850);
     note.style.opacity = "0";
     await wait(300);
