@@ -186,6 +186,7 @@ async function buildLayer(st,layer,index){
  await cursorMove(st,agent,clamp(r.right,10,innerWidth-10),clamp(r.bottom,80,innerHeight-8),100);
  box.remove();
  mirror.classList.add("built");
+ mirror.querySelectorAll("*").forEach(child=>{if(!child.classList.contains("layer"))child.style.setProperty("visibility","visible","important");});
  // Text is progressively typed on a transient editor-like layer before the exact clone appears.
  if(layer.kind==="text"){
   const txt=(el.innerText||el.textContent||"").trim();
