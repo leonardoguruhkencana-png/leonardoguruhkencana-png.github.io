@@ -248,6 +248,68 @@
     }
   }
 
+  async function demonstrateThemeSwitch(st) {
+    // Uses the real portrait click handler from index.html.
+    const target = document.querySelector(".swarm-root .hero-photo, .swarm-root .about-photo");
+    if (!target || !st.agents.length) return;
+
+    const root = document.documentElement;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    root.dataset.theme = "dark";
+    if (themeColor) themeColor.setAttribute("content", "#080808");
+    const rect = target.getBoundingClientRect();
+    const x = rect.left + rect.width * 0.52;
+    const y = rect.top + rect.height * 0.52;
+    const agent = st.agents[0];
+
+    const note = document.createElement("div");
+    note.className = "leo-theme-tutorial-note";
+    note.textContent = "TUTORIAL TEMA · KLIK FOTO UNTUK MENGUBAH TAMPILAN";
+    Object.assign(note.style, {
+      position:"fixed", left:"50%", bottom:"22px", transform:"translateX(-50%)",
+      zIndex:"1000002", padding:"11px 16px",
+      border:"1px solid rgba(214,181,109,.65)", borderRadius:"999px",
+      background:"rgba(8,8,8,.92)", color:"#f0d99c",
+      font:"600 11px/1.4 Arial,sans-serif", letterSpacing:".12em",
+      textAlign:"center", boxShadow:"0 8px 30px rgba(0,0,0,.38)",
+      maxWidth:"calc(100vw - 32px)", pointerEvents:"none",
+      opacity:"0", transition:"opacity .25s ease"
+    });
+    document.body.appendChild(note);
+    const say = async message => {
+      note.textContent = message;
+      note.style.opacity = "1";
+      status(st, message);
+      await wait(250);
+    };
+    const clickPhoto = async () => {
+      agent.el.style.transition = "transform .16s ease, opacity .18s ease";
+      agent.el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(.82)";
+      await wait(170);
+      target.dispatchEvent(new MouseEvent("click", {bubbles:true, cancelable:true, view:window}));
+      agent.el.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(1)";
+      await wait(250);
+    };
+
+    agent.el.style.opacity = "1";
+    await say("TEMA HITAM AKTIF · AGENT MENDEKATI FOTO PROFIL");
+    await move(st, 0, x, y);
+    await say("KLIK 1 · MENGUBAH PORTOFOLIO KE TEMA PUTIH");
+    await clickPhoto();
+    await wait(1050);
+    await say("TEMA PUTIH AKTIF · TAMPILAN BERUBAH SECARA MENYELURUH");
+    await wait(850);
+    await say("KLIK 2 · MENGEMBALIKAN PORTOFOLIO KE TEMA HITAM");
+    await clickPhoto();
+    await wait(850);
+    note.style.opacity = "0";
+    await wait(300);
+    note.remove();
+    agent.el.style.opacity = "0";
+    status(st, "Tutorial tema selesai · klik foto profil untuk mengganti tema kapan saja.");
+    await wait(300);
+  }
+
   function move(st, index, x, y) {
     const a = st.agents[index % st.agents.length];
     const sx = a.x, sy = a.y;
@@ -536,6 +598,7 @@
     status(st, "Membuat blueprint layout portfolio…");
     snapshot(st);
     createAgents(st);
+    await demonstrateThemeSwitch(st);
     st.total = st.tasks.length;
     if (!st.total) {
       status(st, "Komponen belum ditandai untuk rebuild.");
