@@ -1292,9 +1292,11 @@
         await build(st, task, 0);
         continue;
       }
-      // Scale the visible swarm to the number of independent components.
-      // More separate components in the viewport means more active cursors.
-      growSwarm(st, Math.min(st.maxAgentCount, batch.length));
+      // Keep only agents with an actual task. Surplus cursors fade away over
+      // one second; the next batch grows a fresh worker pool for its own tasks.
+      const workerTarget = Math.min(st.maxAgentCount, batch.length);
+      await retireIdleAgents(st, workerTarget);
+      growSwarm(st, workerTarget);
       const workers = Math.min(st.agents.length, batch.length);
       const isTextTask = task => isSwarmTextTarget(task.el);
       const isGridCardTask = task => {
@@ -1334,6 +1336,19 @@
     startLiveAgents(st);
   }
 
+
+  async function retireIdleAgents(st, keepCount) {
+    if (st.agents.length <= keepCount) return;
+    const retiring = st.agents.splice(keepCount);
+    retiring.forEach(agent => {
+      if (agent.currentTarget) agent.currentTarget.classList.remove("leo-agent-target");
+      agent.el.style.transition = "opacity 1s ease, transform 1s ease";
+      agent.el.style.opacity = "0";
+      agent.el.style.transform += " scale(.72)";
+    });
+    await wait(1000);
+    retiring.forEach(agent => agent.el.remove());
+  }
 
   function startLiveAgents(st) {
     st.live = true;
