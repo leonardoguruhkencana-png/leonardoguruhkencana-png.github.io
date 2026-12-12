@@ -3018,15 +3018,29 @@ async function enterWebsite() {
   await startMultiCursorBuild();
 }
 
-/* 9. FIVE SPECIALIST AI CURSOR BUILDER */
+/* 9. LEO AI SWARM — IDENTICAL CURSORS, INDEPENDENT TASKS */
 async function startMultiCursorBuild() {
-  const team = [
-    { name: "PROFILE BUILDER", color: "#d6b56d", selectors: ["h1", ".hero-photo", ".about-photo", ".closing-content h2"] },
-    { name: "UI DESIGNER", color: "#73c7ff", selectors: [".btn", ".card", ".documentation-category", "nav a"] },
-    { name: "CONTENT DESIGNER", color: "#b9e58a", selectors: ["p", ".timeline-item", ".project-box h3", ".quote h2"] },
-    { name: "NETWORK ENGINEER", color: "#d99cff", selectors: [".skill-item", ".network-image-grid img", ".hero-photo-frame", ".timeline"] },
-    { name: "VISUAL DESIGNER", color: "#ffad7a", selectors: ["img", ".skill-item", ".documentation-category", ".closing-content"] }
+  const jobs = [
+    { task: "PAGE STRUCTURE", selectors: [".hero", ".about", ".journey", ".skills", ".experience", ".projects", ".contact"] },
+    { task: "PROFILE & IDENTITY", selectors: [".hero h1", ".tagline", ".about-content h3", ".closing-content h3"] },
+    { task: "IMAGE ASSEMBLY", selectors: [".hero-photo", ".about-photo", ".network-image-grid img"] },
+    { task: "NAVIGATION", selectors: ["header", "nav a", ".back-top"] },
+    { task: "LAYOUT DESIGN", selectors: [".hero-content", ".about-content", ".cards", ".skill-grid"] },
+    { task: "INTERFACE COMPONENTS", selectors: [".btn", ".card", ".skill-item", ".documentation-category"] },
+    { task: "CAREER CONTENT", selectors: [".timeline", ".timeline-item", ".project-box"] },
+    { task: "NETWORK PORTFOLIO", selectors: [".skill-item", ".network-image-grid", ".documentation-gallery"] },
+    { task: "VISUAL POLISH", selectors: [".section-heading", ".quote", ".closing-section"] },
+    { task: "CONTACT SYSTEM", selectors: [".contact-buttons", ".contact-description", "footer"] },
+    { task: "RESPONSIVE LAYOUT", selectors: [".navbar", ".hero-photo-wrap", ".cards", ".skill-grid"] },
+    { task: "FINAL COMPOSITION", selectors: [".hero", ".closing-section", "footer"] }
   ];
+
+  const isMobile = window.matchMedia("(max-width: 600px)").matches;
+  const cursorCount = isMobile ? 12 : 20;
+  const agents = Array.from({ length: cursorCount }, (_, index) => ({
+    id: index + 1,
+    job: jobs[index % jobs.length]
+  }));
 
   document.body.classList.add("portfolio-building");
 
@@ -3034,168 +3048,166 @@ async function startMultiCursorBuild() {
   consolePanel.id = "portfolio-build-console";
   Object.assign(consolePanel.style, {
     position: "fixed", left: "50%", bottom: "22px",
-    transform: "translateX(-50%)", width: "min(90%, 440px)",
+    transform: "translateX(-50%)", width: "min(90%, 460px)",
     padding: "14px 18px", background: "rgba(10,10,10,.94)",
     border: "1px solid rgba(214,181,109,.55)", borderRadius: "10px",
     color: "#f5f0e5", zIndex: "1000001", fontFamily: "monospace",
     fontSize: "11px", lineHeight: "1.7",
-    boxShadow: "0 8px 35px rgba(0,0,0,.45)"
+    boxShadow: "0 8px 35px rgba(0,0,0,.45)",
+    backdropFilter: "blur(12px)"
   });
   consolePanel.innerHTML = `
     <div style="color:#d6b56d;letter-spacing:2px;margin-bottom:5px">
-      LEONARDO // AI DESIGN TEAM
+      LEO AI SWARM // ${cursorCount} ACTIVE CURSORS
     </div>
-    <div id="portfolio-build-status">Connecting five independent agents...</div>
+    <div id="portfolio-build-status">Initializing independent design agents...</div>
     <div style="height:4px;background:#292929;margin-top:10px;border-radius:5px;overflow:hidden">
-      <div id="portfolio-build-progress" style="height:100%;width:0%;background:#d6b56d;transition:width .5s"></div>
+      <div id="portfolio-build-progress" style="height:100%;width:0%;background:#d6b56d;transition:width .45s"></div>
     </div>`;
   document.body.appendChild(consolePanel);
 
   const status = document.getElementById("portfolio-build-status");
   const progress = document.getElementById("portfolio-build-progress");
 
-  const cursors = team.map(person => {
+  /* Every agent uses exactly the same neutral desktop-pointer artwork. */
+  const pointerSvg = '<svg viewBox="0 0 24 32" width="23" height="30" aria-hidden="true"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#ffffff" stroke="#111111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+
+  const cursors = agents.map((agent, index) => {
     const cursor = document.createElement("div");
-    cursor.className = "portfolio-team-cursor";
+    cursor.className = "portfolio-team-cursor leo-swarm-cursor";
+    cursor.setAttribute("aria-hidden", "true");
     Object.assign(cursor.style, {
-      position: "fixed", left: "20px", top: "20px", zIndex: "1000000",
+      position: "fixed", left: "0", top: "0", zIndex: String(1000000 + index),
       pointerEvents: "none", opacity: "0",
-      transition: "left .55s cubic-bezier(.2,.8,.2,1), top .55s cubic-bezier(.2,.8,.2,1), opacity .3s",
-      color: person.color, fontFamily: "monospace", fontSize: "10px",
-      fontWeight: "bold", textShadow: "0 0 10px rgba(0,0,0,.9)"
+      transform: "translate(-2px,-2px)",
+      transition: "left .42s cubic-bezier(.2,.8,.2,1), top .42s cubic-bezier(.2,.8,.2,1), opacity .25s",
+      width: "25px", height: "33px", filter: "drop-shadow(0 1px 2px rgba(0,0,0,.9))"
     });
-    cursor.innerHTML = `
-      <span style="font-size:22px;color:${person.color};text-shadow:0 0 12px ${person.color}">➤</span>
-      <span style="display:block;background:rgba(10,10,10,.94);border:1px solid ${person.color};border-radius:4px;padding:4px 6px;white-space:nowrap;margin:2px 0 0 10px">
-        ${person.name}
-      </span>`;
+    cursor.innerHTML = pointerSvg;
     document.body.appendChild(cursor);
     return cursor;
   });
 
-  const selections = team.map(person => {
-    const box = document.createElement("div");
-    box.className = "build-selection";
-    Object.assign(box.style, {
+  const highlights = agents.map(() => {
+    const frame = document.createElement("div");
+    frame.className = "leo-swarm-selection";
+    Object.assign(frame.style, {
       position: "fixed", zIndex: "999997", pointerEvents: "none",
-      border: "1px solid " + person.color,
-      boxShadow: "0 0 18px " + person.color + "55",
-      borderRadius: "5px", opacity: "0",
-      transition: "left .45s ease, top .45s ease, width .45s ease, height .45s ease, opacity .25s"
+      border: "1px solid rgba(214,181,109,.82)",
+      boxShadow: "0 0 16px rgba(214,181,109,.2)",
+      borderRadius: "4px", opacity: "0",
+      transition: "left .35s ease, top .35s ease, width .35s ease, height .35s ease, opacity .2s"
     });
-    document.body.appendChild(box);
-    return box;
+    document.body.appendChild(frame);
+    return frame;
   });
 
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-  function moveAgent(index, target, step) {
-    if (!target) return;
+  function moveCursor(index, target, step) {
+    if (!target || !target.getClientRects().length) return;
     const rect = target.getBoundingClientRect();
     const cursor = cursors[index];
-    const selection = selections[index];
-    const offsets = [
-      [0.18, 0.22], [0.78, 0.24], [0.5, 0.72], [0.25, 0.78], [0.82, 0.72]
+    const frame = highlights[index];
+    const spread = [
+      [0.12, 0.18], [0.82, 0.18], [0.5, 0.5], [0.18, 0.82],
+      [0.82, 0.78], [0.5, 0.22], [0.28, 0.55], [0.72, 0.48]
     ];
-    const offset = offsets[(index + step) % offsets.length];
-    const x = Math.max(8, Math.min(window.innerWidth - 150, rect.left + rect.width * offset[0]));
-    const y = Math.max(8, Math.min(window.innerHeight - 85, rect.top + rect.height * offset[1]));
+    const offset = spread[(index + step) % spread.length];
+    const x = Math.max(2, Math.min(window.innerWidth - 28, rect.left + rect.width * offset[0]));
+    const y = Math.max(2, Math.min(window.innerHeight - 36, rect.top + rect.height * offset[1]));
     cursor.style.left = x + "px";
     cursor.style.top = y + "px";
     cursor.style.opacity = "1";
 
-    const pad = 3 + (step % 3) * 2;
-    selection.style.left = Math.max(0, rect.left - pad) + "px";
-    selection.style.top = Math.max(0, rect.top - pad) + "px";
-    selection.style.width = Math.max(12, rect.width + pad * 2) + "px";
-    selection.style.height = Math.max(12, rect.height + pad * 2) + "px";
-    selection.style.opacity = "1";
-    target.classList.add("builder-highlight");
+    frame.style.left = Math.max(0, rect.left - 3) + "px";
+    frame.style.top = Math.max(0, rect.top - 3) + "px";
+    frame.style.width = Math.max(8, rect.width + 6) + "px";
+    frame.style.height = Math.max(8, rect.height + 6) + "px";
+    frame.style.opacity = ".8";
   }
 
-  async function agentWork(index, section) {
-    const person = team[index];
+  async function runAgent(index, section) {
+    const agent = agents[index];
     const found = [];
-    person.selectors.forEach(selector => {
-      section.querySelectorAll(selector).forEach(node => {
-        if (!found.includes(node) && node.getClientRects().length) found.push(node);
-      });
+    agent.job.selectors.forEach(selector => {
+      try {
+        section.querySelectorAll(selector).forEach(node => {
+          if (!found.includes(node) && node.getClientRects().length) found.push(node);
+        });
+      } catch (_) {}
     });
-    const targets = found.length ? found.slice(0, 4) : [section];
 
-    for (let step = 0; step < Math.min(4, targets.length); step++) {
-      const target = targets[step];
-      moveAgent(index, target, step);
-      await wait(380 + index * 35);
+    const targets = found.length ? found : [section];
+    const selected = targets.slice(0, 3);
+    for (let step = 0; step < selected.length; step++) {
+      moveCursor(index, selected[step], step);
+      await pause(260 + (index % 5) * 35);
     }
-
-    targets.forEach(target => target.classList.remove("builder-highlight"));
-    selections[index].style.opacity = "0";
     cursors[index].style.opacity = "0";
+    highlights[index].style.opacity = "0";
   }
 
-  const sections = [
-    [".hero", "PROFILE BUILDER — Designing the opening identity...", 12],
-    [".about", "CONTENT DESIGNER — Arranging the professional profile...", 24],
-    [".journey", "UI DESIGNER — Building interactive profile cards...", 36],
-    [".skills", "NETWORK ENGINEER — Mapping technical capabilities...", 48],
-    [".experience", "CONTENT DESIGNER — Organizing career experience...", 60],
-    [".projects", "VISUAL DESIGNER — Composing project documentation...", 72],
-    [".quote", "CONTENT DESIGNER — Refining the portfolio statement...", 82],
-    [".contact", "PROFILE BUILDER — Preparing contact elements...", 92],
-    ["footer", "UI DESIGNER — Finishing the footer...", 96],
-    [".closing-section", "ALL AGENTS — Completing the final presentation...", 100]
+  const buildStages = [
+    [".hero", "ASSEMBLING HERO STRUCTURE, PROFILE IMAGE & INTRODUCTION", 12],
+    [".about", "BUILDING ABOUT SECTION & PROFESSIONAL PROFILE", 23],
+    [".journey", "CONSTRUCTING PROFILE CARDS & INTERACTIVE DETAILS", 35],
+    [".skills", "MAPPING NETWORK ENGINEERING SKILLS & TECHNOLOGIES", 48],
+    [".experience", "ASSEMBLING EXPERIENCE TIMELINE & CAREER CONTENT", 60],
+    [".projects", "PLACING PROJECT PHOTOS & NETWORK DIAGRAM GALLERY", 73],
+    [".quote", "REFINING VISUAL IDENTITY & PORTFOLIO STATEMENT", 82],
+    [".contact", "BUILDING CONTACT LINKS & COMMUNICATION SECTION", 91],
+    ["footer", "FINALIZING FOOTER, LINKS & PAGE DETAILS", 96],
+    [".closing-section", "ALL AGENTS: FINAL QUALITY CHECK & PRESENTATION", 100]
   ];
 
-  status.textContent = "Five specialist agents connected — working independently.";
-  await wait(500);
+  status.textContent = cursorCount + " identical cursors connected — tasks running in parallel.";
+  const header = document.querySelector("header");
+  if (header) header.classList.add("build-visible");
+  await pause(450);
 
-  for (const [selector, message, percent] of sections) {
+  for (const [selector, message, percent] of buildStages) {
     const section = document.querySelector(selector);
+    status.textContent = message;
     if (!section) {
       progress.style.width = percent + "%";
       continue;
     }
 
-    status.textContent = message;
-
-    /* Keep the original automatic section-to-section scroll. */
+    /* Keep the original automatic section-to-section presentation scroll. */
     section.scrollIntoView({ behavior: "smooth", block: "center" });
-    await wait(650);
-    section.classList.add("build-visible");
+    await pause(620);
+    section.classList.add("build-visible", "build-highlight");
 
-    /* Each agent follows its own element list at the same time. */
-    await Promise.all(team.map((person, index) => agentWork(index, section)));
+    /* Many independent cursors work at once, each following its own task list. */
+    await Promise.all(agents.map((agent, index) => runAgent(index, section)));
 
-    section.classList.add("builder-highlight");
-    await wait(220);
-    section.classList.remove("builder-highlight");
+    section.classList.remove("build-highlight");
     progress.style.width = percent + "%";
-    status.textContent = message + " — Completed";
-    await wait(180);
+    await pause(220);
   }
 
   const closing = document.querySelector(".closing-section");
   if (closing) closing.classList.add("closing-ready");
 
-  status.textContent = "All systems operational. Portfolio completed.";
+  status.textContent = "All agents completed. Portfolio assembly successful.";
   progress.style.width = "100%";
-  await wait(900);
+  await pause(850);
 
   cursors.forEach(cursor => cursor.remove());
-  selections.forEach(selection => selection.remove());
-  consolePanel.style.transition = "opacity .6s ease";
+  highlights.forEach(frame => frame.remove());
+  consolePanel.style.transition = "opacity .5s ease";
   consolePanel.style.opacity = "0";
-  await wait(650);
+  await pause(550);
   consolePanel.remove();
 
   document.body.classList.remove("portfolio-building");
   document.querySelectorAll(".reveal").forEach(element => element.classList.add("visible"));
   document.querySelectorAll("section, header, footer").forEach(element => element.classList.add("build-visible"));
 
-  await wait(900);
+  await pause(700);
   window.scrollTo({ top: 0, behavior: "smooth" });
-  await wait(650);
+  await pause(650);
   showPortfolioOutro();
 }
 
