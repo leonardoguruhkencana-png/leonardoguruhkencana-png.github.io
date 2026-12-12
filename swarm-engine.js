@@ -844,16 +844,24 @@
     const frameTop = Math.min(y, bottom);
     const w = Math.max(3, Math.abs(right - x));
     const h = Math.max(3, Math.abs(bottom - y));
+    const aboutParagraphs = isAboutParagraph
+      ? Array.from(st.stage.querySelectorAll(".about-content p")) : [];
+    const aboutParagraphIndex = isAboutParagraph ? aboutParagraphs.indexOf(el) : -1;
+    const skipAboutOutline = isAboutParagraph && aboutParagraphIndex > 0;
 
+    // Paragraph 1 gets the initial directing outline. Paragraphs 2 and 3
+    // continue on the same cursor: move down to the next line and type,
+    // without drawing another box or guide line.
     await move(st, agentIndex, x, y);
     if (!st.running) return;
-    const box = ghost(st, frameLeft, frameTop, w, h, a.color);
-
-    // The cursor draws the target boundary from the top-left corner to
-    // the bottom-right; the border expands automatically with that gesture.
-    await move(st, agentIndex, right, bottom);
-    await wait(80 / st.speed);
-    box.remove();
+    if (!skipAboutOutline) {
+      const box = ghost(st, frameLeft, frameTop, w, h, a.color);
+      await move(st, agentIndex, right, bottom);
+      await wait(80 / st.speed);
+      box.remove();
+    } else {
+      await wait(45 / st.speed);
+    }
 
     if (!st.running) return;
 
