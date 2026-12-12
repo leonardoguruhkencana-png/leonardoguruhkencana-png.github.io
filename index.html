@@ -3147,6 +3147,8 @@ async function startMultiCursorBuild() {
     const p = await arrive(agent, el);
     if (!p) return;
     el.classList.add("swarm-reveal");
+    el.classList.add("visible");
+    el.querySelectorAll(".reveal").forEach(child => child.classList.add("visible"));
     el.style.opacity = "0";
     el.style.transition = "opacity .22s ease, clip-path .55s cubic-bezier(.2,.7,.2,1), transform .35s ease";
     el.style.clipPath = "inset(0 100% 0 0)";
