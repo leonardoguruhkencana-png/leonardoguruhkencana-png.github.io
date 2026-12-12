@@ -3513,7 +3513,7 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
 </div>
 
 
-<script src="swarm-engine.js?v=swarm-20261212-22"></script>
+<script src="swarm-engine.js?v=swarm-20261212-23"></script>
 <script>
 /* =========================================
    LEONARDO GURUH KENCANA
@@ -3742,6 +3742,10 @@ async function enterWebsite() {
 
   websiteStarted = true;
 
+  // Mount the initialization overlay immediately on the same click,
+  // before the intro exits, so the profile page is never exposed in between.
+  const initialization = playSwarmInitialization();
+
   if (introScreen) {
     introScreen.classList.add("intro-exit");
   }
@@ -3758,8 +3762,7 @@ async function enterWebsite() {
     });
   }
 
-  await wait(650);
-  await playSwarmInitialization();
+  await initialization;
 
   if (introScreen) {
     introScreen.style.display = "none";
