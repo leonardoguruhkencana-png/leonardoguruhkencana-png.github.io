@@ -3052,7 +3052,7 @@ async function startMultiCursorBuild() {
   style.textContent = `
     body.portfolio-building header,body.portfolio-building section,body.portfolio-building footer{visibility:hidden}
     body.portfolio-building header *,body.portfolio-building section *,body.portfolio-building footer *{visibility:hidden}
-    body.portfolio-building .swarm-reveal{visibility:visible!important;opacity:1!important;filter:none!important}
+    body.portfolio-building .swarm-reveal,body.portfolio-building .swarm-reveal *{visibility:visible!important;opacity:1!important;filter:none!important}
     .swarm-reveal.swarm-sweep{clip-path:inset(0 0 0 0)!important}
     #leo-swarm-hud{position:fixed;z-index:1000005;top:16px;left:16px;max-width:min(330px,calc(100vw - 32px));padding:11px 14px;border:1px solid #d6b56d70;border-radius:7px;background:rgba(8,8,8,.9);color:#f5f0e5;font:10px/1.6 Arial,sans-serif;letter-spacing:1px;box-shadow:0 8px 28px #0009;pointer-events:none;backdrop-filter:blur(12px)}
     #leo-swarm-hud strong{display:block;color:#d6b56d;font-size:9px;margin-bottom:3px}
@@ -3147,7 +3147,6 @@ async function startMultiCursorBuild() {
     const p = await arrive(agent, el);
     if (!p) return;
     el.classList.add("swarm-reveal");
-    el.querySelectorAll("*").forEach(child => child.classList.add("swarm-reveal"));
     el.style.opacity = "0";
     el.style.transition = "opacity .22s ease, clip-path .55s cubic-bezier(.2,.7,.2,1), transform .35s ease";
     el.style.clipPath = "inset(0 100% 0 0)";
@@ -3162,6 +3161,26 @@ async function startMultiCursorBuild() {
     el.style.transition = "";
     await pause(90);
   };
+  const drawFrame = async (agent, target, label) => {
+    if (!target) return;
+    const r = rectOf(target);
+    if (!r || r.width < 2 || r.height < 2) return;
+    const x = Math.max(8, r.left), y = Math.max(70, r.top);
+    await move(agent, x, y);
+    const sketch = document.createElement("div");
+    sketch.className = "leo-swarm-select active";
+    sketch.style.setProperty("--agent-color", agents[agent].color);
+    Object.assign(sketch.style,{left:x+"px",top:y+"px",width:"0px",height:"0px",opacity:"1",transition:"width .65s ease,height .65s ease"});
+    document.body.appendChild(sketch);
+    await pause(70);
+    sketch.style.width = Math.max(0,Math.min(r.width,window.innerWidth-x)-4)+"px";
+    sketch.style.height = Math.max(0,Math.min(r.height,window.innerHeight-y)-4)+"px";
+    await move(agent, Math.min(window.innerWidth-10,r.right), Math.min(window.innerHeight-10,r.bottom));
+    await pause(450);
+    sketch.remove();
+    status.textContent = label + " wireframe mapped. Placing components...";
+  };
+
   const dragComponent = async (agent, target, label) => {
     if (!target) return;
     const r = rectOf(target);
@@ -3188,8 +3207,8 @@ async function startMultiCursorBuild() {
     const header = document.querySelector("header");
     const logo = header && header.querySelector(".logo");
     const nav = header && header.querySelector("nav");
-    status.textContent = "NAV BUILDER is assembling the navigation bar.";
-    await reveal(1, header, "NAVIGATION");
+    status.textContent = "NAV BUILDER is sketching the navigation layout.";
+    await drawFrame(1, header, "NAVIGATION");
     await Promise.all([reveal(1, logo, "BRAND MARK"), reveal(0, nav, "NAVIGATION LINKS")]);
 
     window.scrollTo({top:0,behavior:"instant"});
@@ -3202,7 +3221,7 @@ async function startMultiCursorBuild() {
     const buttons = hero && hero.querySelector(".buttons");
     const photo = hero && hero.querySelector(".hero-photo-frame");
     status.textContent = "LAYOUT, TYPOGRAPHY and PROFILE agents are building the hero.";
-    await reveal(0, hero, "HERO CANVAS");
+    await drawFrame(0, hero, "HERO CANVAS");
     await reveal(3, photo, "PROFILE FRAME");
     await reveal(2, tagline, "ROLE LABEL");
     await reveal(2, title, "MAIN HEADLINE");
@@ -3228,7 +3247,7 @@ async function startMultiCursorBuild() {
       status.textContent = agents[block.agent].name + " is constructing " + block.name + ".";
       section.scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});
       await pause(360);
-      await reveal(block.agent, section, block.name);
+      await drawFrame(block.agent, section, block.name);
       for (const selector of block.parts) {
         const el = section.matches(selector) ? section : section.querySelector(selector);
         if (el) await dragComponent(block.agent, el, block.name);
