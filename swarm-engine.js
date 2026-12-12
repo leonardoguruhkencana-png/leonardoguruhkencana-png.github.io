@@ -170,15 +170,39 @@
   }
 
   function createAgents(st) {
+    const handoff = window.__leoSwarmCursorPool;
     for (let i = 0; i < st.agentCount; i++) {
-      const el = document.createElement("div");
-      el.className = "leo-swarm-cursor";
-      el.style.setProperty("--cursor-color", colors[i]);
-      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-      st.agentLayer.appendChild(el);
-      const x = innerWidth * (0.08 + (i % 4) * 0.27);
-      const y = innerHeight * (0.18 + Math.floor(i / 4) * 0.25);
+      let el, x, y;
+      if (handoff && handoff.cursors && handoff.cursors[i]) {
+        const cursor = handoff.cursors[i];
+        el = cursor.el;
+        const rect = el.getBoundingClientRect();
+        x = rect.left;
+        y = rect.top;
+        el.className = "leo-swarm-cursor";
+        el.style.setProperty("--cursor-color", cursor.color || colors[i]);
+        el.style.left = "0px";
+        el.style.top = "0px";
+        el.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+        el.style.opacity = "1";
+        st.agentLayer.appendChild(el);
+      } else {
+        el = document.createElement("div");
+        el.className = "leo-swarm-cursor";
+        el.style.setProperty("--cursor-color", colors[i]);
+        el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+        st.agentLayer.appendChild(el);
+        x = innerWidth * (0.08 + (i % 4) * 0.27);
+        y = innerHeight * (0.18 + Math.floor(i / 4) * 0.25);
+        el.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+      }
       st.agents.push({el, x, y, color:colors[i]});
+    }
+    if (handoff && handoff.overlay) {
+      handoff.cursors.slice(st.agentCount).forEach(cursor => cursor.el.remove());
+      handoff.overlay.classList.add("swarm-handoff");
+      setTimeout(() => handoff.overlay.remove(), 520);
+      delete window.__leoSwarmCursorPool;
     }
   }
 
