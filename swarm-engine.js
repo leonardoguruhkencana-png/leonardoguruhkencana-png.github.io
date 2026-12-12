@@ -792,7 +792,7 @@
       await replicateAboutParagraph(st, el, agentIndex);
       if (!st.running) return;
     }
-    // Frame the visible portion of the real component. This prevents the
+    // Draw a temporary guide line around the target without exposing the component. This prevents the
     // lead cursor from being clamped to the bottom of the screen while the
     // outline still represents a much taller off-screen element.
     const x = clamp(rect.left, 8, Math.max(8, innerWidth - 8));
@@ -808,7 +808,7 @@
     if (!st.running) return;
     const box = ghost(st, frameLeft, frameTop, w, h, a.color);
 
-    // The cursor grabs the top-left corner and drags diagonally to
+    // The cursor draws the target boundary from the top-left corner to
     // the bottom-right; the border expands automatically with that gesture.
     await move(st, agentIndex, right, bottom);
     await wait(80 / st.speed);
@@ -816,33 +816,30 @@
 
     if (!st.running) return;
 
-    // Every assigned component gets the same copy-paste treatment:
-    // the cursor duplicates its current/original appearance, carries it to
-    // the exact target bounds, then the real component is built below.
-    await animateComponentPaste(st, el, agentIndex);
+    // The cursor designs only the outline first. The real authored element
+    // stays hidden until the cursor reaches and directs that exact target.
     if (!st.running) return;
 
-    // Images are handled by the same assigned cursor, using the exact
-    // original image source and target dimensions, anywhere in the page.
     if (el.matches && el.matches("img")) {
-      const copied = await copyDocumentationImage(st, task, agentIndex);
-      if (copied) {
-        el.classList.add("swarm-built");
-        st.done++;
-        const bar = st.hud.querySelector(".swarm-bar i");
-        if (bar) bar.style.width = (st.done / st.total * 100) + "%";
-        status(st, "AI Agent " + (agentIndex + 1) + " menempatkan foto asli sesuai ukuran komponennya.");
-        // Start the B/W tutorial immediately after the FIRST hero portrait is placed.
-        if (el.matches(".hero-photo") && !st.themeTutorialDone) {
-          st.themeTutorialDone = true;
-          await demonstrateThemeSwitch(st, agentIndex);
-        }
-        a.el.style.transition = "opacity .24s ease";
-        a.el.style.opacity = "0";
-        if (st.sound) beep(st);
-        await wait(150);
-        return;
+      const target = el.getBoundingClientRect();
+      await move(st, agentIndex,
+        clamp(target.left + target.width * .5, 8, innerWidth - 8),
+        clamp(target.top + target.height * .5, 8, innerHeight - 8));
+      await wait(120 / st.speed);
+      el.classList.add("swarm-built");
+      st.done++;
+      const bar = st.hud.querySelector(".swarm-bar i");
+      if (bar) bar.style.width = (st.done / st.total * 100) + "%";
+      status(st, "AI Agent " + (agentIndex + 1) + " menyelesaikan garis pengarahan dan menampilkan foto asli pada posisi target.");
+      if (el.matches(".hero-photo") && !st.themeTutorialDone) {
+        st.themeTutorialDone = true;
+        await demonstrateThemeSwitch(st, agentIndex);
       }
+      a.el.style.transition = "opacity .24s ease";
+      a.el.style.opacity = "0";
+      if (st.sound) beep(st);
+      await wait(150);
+      return;
     }
 
     // Type only on actual text-bearing elements. Their own bounding box
