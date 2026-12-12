@@ -273,8 +273,8 @@
     // Reserve separate agents: one dedicated to clicking the theme control, another to typing the name.
     growSwarm(st, 3);
     const clickCursorIndex = (agentIndex + 2) % st.agents.length;
-    // Uses the real portrait click handler from index.html.
-    const target = st.stage.querySelector(".about-photo") || document.querySelector(".about-photo");
+    // Uses the first portrait in the hero section; the page click handler switches theme for this image too.
+    const target = st.stage.querySelector(".hero-photo") || document.querySelector(".hero-photo");
     if (!target || !st.agents.length) return;
 
     const root = document.documentElement;
