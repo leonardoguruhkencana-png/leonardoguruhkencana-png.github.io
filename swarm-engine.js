@@ -104,7 +104,7 @@ function snapshot(st){
   const candidates=[original,...original.querySelectorAll("h1,h2,h3,p,a,button,img,li,.card,.skill-item,.timeline-item,.section-heading,.hero-photo-frame,.logo,nav,.gold-line,.skill-icon,.documentation-category,.quote")];
   const seen=new Set();
   for(const target of candidates){
-   if(seen.has(target))continue;seen.add(target);
+   if(seen.has(target)||target===original)continue;seen.add(target);
    const tr=target.getBoundingClientRect();
    if(tr.width<3||tr.height<3||tr.bottom<0||tr.top>innerHeight*2)continue;
    if(target.closest("script,style"))continue;
