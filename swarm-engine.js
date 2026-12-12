@@ -821,8 +821,15 @@
       return;
     }
 
+    const isAboutParagraph = el.matches && el.matches(".about-content p");
+    // Keep one cursor for the complete About paragraph sequence. It finishes
+    // paragraph 1, travels downward, then types paragraph 2 and paragraph 3.
+    if (isAboutParagraph) {
+      if (Number.isInteger(st.aboutCursorIndex)) agentIndex = st.aboutCursorIndex;
+      else st.aboutCursorIndex = agentIndex;
+    }
     const a = st.agents[agentIndex];
-    if (el.matches && el.matches(".about-content p, .card, .documentation-gallery")) {
+    if (!isAboutParagraph && el.matches && el.matches(".card, .documentation-gallery")) {
       await replicateLayoutFromPrevious(st, el, agentIndex);
       if (!st.running) return;
     }
@@ -887,8 +894,12 @@
 
     el.classList.add("swarm-built");
     st.done++;
-    a.el.style.transition = "opacity .24s ease";
-    a.el.style.opacity = "0";
+    // Keep the same cursor visible between About paragraphs so its downward
+    // travel is continuous instead of appearing as a new worker each time.
+    if (!isAboutParagraph) {
+      a.el.style.transition = "opacity .24s ease";
+      a.el.style.opacity = "0";
+    }
     const bar = st.hud.querySelector(".swarm-bar i");
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
     status(st, "AI Agent " + (agentIndex + 1) + " menyelesaikan komponen " + Math.round(st.done / st.total * 100) + "%");
@@ -962,8 +973,8 @@
         const task = pending[i];
         if (task.el.classList.contains("swarm-built")) { pending.splice(i, 1); continue; }
 
-        // About paragraphs are a hand-off chain: paragraph 2 waits for 1,
-        // and paragraph 3 waits for 2, so each next cursor copies a finished layout.
+        // About paragraphs are built in order. The same cursor continues
+        // downward and types each next paragraph after the previous one ends.
         if (task.el.matches && task.el.matches(".about-content p")) {
           const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
           const paragraphIndex = paragraphs.indexOf(task.el);
