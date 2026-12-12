@@ -3147,6 +3147,7 @@ async function startMultiCursorBuild() {
     const p = await arrive(agent, el);
     if (!p) return;
     el.classList.add("swarm-reveal");
+    el.querySelectorAll("*").forEach(child => child.classList.add("swarm-reveal"));
     el.style.opacity = "0";
     el.style.transition = "opacity .22s ease, clip-path .55s cubic-bezier(.2,.7,.2,1), transform .35s ease";
     el.style.clipPath = "inset(0 100% 0 0)";
@@ -3202,7 +3203,7 @@ async function startMultiCursorBuild() {
     const photo = hero && hero.querySelector(".hero-photo-frame");
     status.textContent = "LAYOUT, TYPOGRAPHY and PROFILE agents are building the hero.";
     await reveal(0, hero, "HERO CANVAS");
-    await Promise.all([reveal(0, heroText, "TEXT COLUMN"), reveal(3, photo, "PROFILE FRAME")]);
+    await reveal(3, photo, "PROFILE FRAME");
     await reveal(2, tagline, "ROLE LABEL");
     await reveal(2, title, "MAIN HEADLINE");
     await reveal(0, line, "GOLD ACCENT");
