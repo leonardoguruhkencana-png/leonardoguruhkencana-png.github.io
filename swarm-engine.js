@@ -743,16 +743,17 @@
     if (!target || !st.agents[agentIndex]) return;
     let source = null;
     let label = "COMPONENT";
+    const isAboutParagraph = target.matches(".about-content p");
 
-    if (target.matches(".about-content p")) {
+    if (isAboutParagraph) {
       const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
       const index = paragraphs.indexOf(target);
       if (index <= 0) return;
+      // Strict hand-off chain: paragraph 2 copies paragraph 1,
+      // paragraph 3 copies paragraph 2, using the same alignment anchors.
       source = paragraphs[index - 1];
       label = "PARAGRAPH " + (index + 1);
     } else {
-      // Reuse the same smooth hand-off used by About paragraphs for
-      // neighboring cards/columns, without cloning or revealing their content.
       const parent = target.parentElement;
       if (!parent) return;
       const siblings = Array.from(parent.children).filter(el =>
@@ -760,14 +761,8 @@
         (el.classList.contains("card") === target.classList.contains("card")) &&
         (el.classList.contains("documentation-gallery") === target.classList.contains("documentation-gallery"))
       );
-      const targetIndex = siblings.filter(el => {
-        const all = Array.from(parent.children);
-        return all.indexOf(el) < all.indexOf(target);
-      }).length;
-      source = siblings[targetIndex - 1] || null;
-      if (!source) {
-        source = target.previousElementSibling;
-      }
+      const targetPosition = Array.from(parent.children).indexOf(target);
+      source = siblings.filter(el => Array.from(parent.children).indexOf(el) < targetPosition).slice(-1)[0] || target.previousElementSibling;
       label = target.classList.contains("documentation-gallery") ? "DOCUMENTATION COLUMN" :
         target.classList.contains("card") ? "PROFILE CARD" : "LAYOUT COLUMN";
     }
@@ -781,24 +776,34 @@
     const copy = document.createElement("div");
     copy.className = "leo-swarm-ghost";
     copy.style.setProperty("--cursor-color", agent.color);
+
+    // Use the exact top-left anchor for both source and destination.
+    // This keeps paragraph 3 on the same track as paragraph 1 → 2.
+    const sourceX = from.left;
+    const sourceY = from.top;
+    const targetX = to.left;
+    const targetY = to.top;
     Object.assign(copy.style, {
-      left:from.left+"px", top:from.top+"px",
+      left:sourceX+"px", top:sourceY+"px",
       width:from.width+"px", height:from.height+"px",
       opacity:"0.88", borderStyle:"dashed",
       transition:"left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms ease,height "+(560/st.speed)+"ms ease,opacity .24s ease"
     });
     copy.dataset.size = label + " · COPY LAYOUT";
     st.agentLayer.appendChild(copy);
-    status(st, "Cursor menyalin pola layout dari komponen sebelumnya, lalu mengarahkannya ke komponen berikutnya.");
-    await move(st, agentIndex, from.left+Math.min(28,from.width*.15), from.top+Math.min(22,from.height*.3));
+
+    status(st, "Cursor menyalin layout " + label + " dengan titik awal dan titik tujuan yang sejajar.");
+    await move(st, agentIndex, sourceX, sourceY);
     await wait(100/st.speed);
-    copy.style.left=to.left+"px";
-    copy.style.top=to.top+"px";
-    copy.style.width=to.width+"px";
-    copy.style.height=to.height+"px";
-    await move(st, agentIndex, to.left+Math.min(28,to.width*.15), to.top+Math.min(22,to.height*.3));
-    await wait(460/st.speed);
-    copy.style.opacity="0";
+
+    copy.style.left = targetX+"px";
+    copy.style.top = targetY+"px";
+    copy.style.width = to.width+"px";
+    copy.style.height = to.height+"px";
+    await move(st, agentIndex, targetX, targetY);
+    await move(st, agentIndex, targetX + to.width, targetY + to.height);
+    await wait(90/st.speed);
+    copy.style.opacity = "0";
     await wait(140);
     copy.remove();
   }
