@@ -719,7 +719,32 @@ footer span {
 }
 .documentation-gallery h3 { color: #c9a45c; margin-bottom: 20px; }
 .documentation-gallery .network-image-grid { grid-template-columns: 1fr; gap: 16px; }
-.documentation-gallery .network-image-grid img { height: 300px; }
+.documentation-gallery .network-image-grid img {
+  display: block;
+  width: 100%;
+  height: 300px;
+  max-width: 100%;
+  min-width: 0;
+  object-fit: contain;
+  object-position: center;
+  padding: 12px;
+  box-sizing: border-box;
+}
+#project-gallery .network-image-grid,
+#network-gallery .network-image-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+#project-gallery .network-image-grid img,
+#network-gallery .network-image-grid img {
+  width: 100%;
+  height: 300px;
+  min-width: 0;
+  object-fit: contain;
+  object-position: center;
+}
 .project-work-notes {
   margin-top: 20px;
   padding: 20px;
@@ -3530,7 +3555,7 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
 </div>
 
 
-<script src="swarm-engine.js?v=swarm-20261212-38"></script>
+<script src="swarm-engine.js?v=swarm-20261212-39"></script>
 <script>
 /* =========================================
    LEONARDO GURUH KENCANA
