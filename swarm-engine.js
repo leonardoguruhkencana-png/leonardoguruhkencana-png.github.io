@@ -5,7 +5,7 @@
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const colors = ["#d6b56d","#65b8ff","#b58aff","#66d6a3","#ff8290","#f2a65a","#8bd3dd","#e6a8d7","#a7d889","#f0d77a","#9da8ff","#ff9f9f"];
-  const names = ["ART DIRECTOR","LAYOUT DESIGNER","UI BUILDER","TYPE DESIGNER","COMPONENT BUILDER","VISUAL DESIGNER","GRID SPECIALIST","MEDIA BUILDER","DETAIL DESIGNER","INTERACTION DESIGNER","ALIGNMENT AGENT","CONTENT BUILDER"];
+  const names = Array.from({length:12}, (_, i) => "SWARM " + String(i + 1).padStart(2, "0"));
   let active = null;
 
   function run() {
@@ -159,8 +159,7 @@
           el.classList.add("swarm-built");
           return;
         }
-        const label = (el.getAttribute("data-swarm-item") || el.tagName).trim();
-        st.tasks.push({el, label, order:index * 1000 + itemIndex});
+        st.tasks.push({el, order:index * 1000 + itemIndex});
       });
     });
 
@@ -308,7 +307,7 @@
     st.done++;
     const bar = st.hud.querySelector(".swarm-bar i");
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
-    status(st, "Merakit " + task.label + " · " + st.done + " / " + st.total);
+    status(st, "Swarm sedang menyusun komposisi visual · " + st.done + " / " + st.total);
     if (st.sound) beep(st);
   }
 
@@ -354,7 +353,7 @@
       status(st, "Komponen belum ditandai untuk rebuild.");
       return;
     }
-    status(st, (st.mobile ? "4 cursor mobile" : "12 cursor desktop") + " · " + st.total + " modul siap dirakit.");
+    status(st, (st.mobile ? "4 swarm agents" : "12 swarm agents") + " · bekerja kolaboratif menyusun design.");
     await wait(220);
 
     // Mobile and desktop use separate swarm layouts. Work is grouped only
@@ -433,7 +432,7 @@
     });
     await wait(420);
     st.finish.classList.add("show");
-    status(st, "Rebuild selesai · seluruh modul portfolio telah dirakit.");
+    status(st, "Design selesai · seluruh swarm menyelesaikan komposisi bersama.");
   }
 
   function restore(st) {
