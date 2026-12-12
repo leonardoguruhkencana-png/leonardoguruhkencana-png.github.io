@@ -3,13 +3,6 @@
   "use strict";
 
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  async function waitForActiveCopies(st) {
-    // Only typing waits. Copy workers never queue behind one another.
-    while (st.running && (st.activeCopies || 0) > 0) {
-      await wait(16);
-    }
-  }
-
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const colors = ["#d6b56d","#65b8ff","#b58aff","#66d6a3","#ff8290","#f2a65a","#8bd3dd","#e6a8d7","#a7d889","#f0d77a","#9da8ff","#ff9f9f"];
   let active = null;
@@ -582,7 +575,7 @@
   }
 
   async function typeLayer(st, task, x, y, width, height, color) {
-    await waitForActiveCopies(st);
+    // Every cursor keeps typing independently; copy activity never pauses it.
     return performTypeLayer(st, task, x, y, width, height, color);
   }
 
@@ -601,12 +594,7 @@
     st.agentLayer.appendChild(typing);
     const stride = Math.max(1, Math.ceil(text.length / 48));
     for (let i = stride; i <= text.length && st.running; i += stride) {
-      // If a copy starts while this text is being typed, pause this text
-      // immediately; resume automatically after every active copy lands.
-      while (st.running && (st.activeCopies || 0) > 0) {
-        typing.style.visibility = "hidden";
-        await wait(16);
-      }
+      // Keep typing visible and active even while other cursors are copying.
       typing.style.visibility = "visible";
       typing.textContent = text.slice(0, i);
       await wait(6 / st.speed);
@@ -875,14 +863,8 @@
   }
 
   async function replicateLayoutFromPrevious(st, target, agentIndex) {
-    // Multiple cursors may copy text/cards at the same time.
-    // The counter blocks typing only while at least one copy is in motion.
-    st.activeCopies = (st.activeCopies || 0) + 1;
-    try {
-      return await performLayoutCopy(st, target, agentIndex);
-    } finally {
-      st.activeCopies = Math.max(0, (st.activeCopies || 1) - 1);
-    }
+    // Copy workers and typing workers all run independently without a shared lock.
+    return performLayoutCopy(st, target, agentIndex);
   }
 
   async function performLayoutCopy(st, target, agentIndex) {
