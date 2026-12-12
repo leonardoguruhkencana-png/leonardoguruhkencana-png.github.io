@@ -791,7 +791,9 @@
 
   function swarmTextScope(el) {
     if (!el || !el.closest) return null;
-    return el.closest(".fiber-ftth,.fiber-importance,.fiber-fieldwork,.engineering-card,.skill-item,.card-detail,.card,.timeline-item,.about-content,.hero-content,.project-work-notes,.project-box,.documentation-gallery,.instagram-profile,.contact-buttons .btn,.section-heading");
+    // Keep every copy lineage inside its own visible column/card. Text in a
+    // boxed area is copied from the preceding completed text in that same box.
+    return el.closest(".fiber-ftth,.fiber-importance,.fiber-fieldwork,.engineering-card,.skill-item,.card-detail,.card,.timeline-item,.about-content,.hero-content,.project-work-notes,.project-box,.documentation-gallery,.documentation-category,.network-image-grid,.instagram-profile,.contact-buttons .btn,.section-heading");
   }
 
   function previousBuiltTextInScope(st, target) {
@@ -912,8 +914,17 @@
     copy.style.top = targetY+"px";
     copy.style.width = to.width+"px";
     copy.style.height = to.height+"px";
-    await move(st, copyAgentIndex, targetX, targetY);
-    await move(st, copyAgentIndex, targetX + to.width, targetY + to.height);
+
+    // The copied panel can settle into the next text slot, while its cursor
+    // stays working locally: cap the cursor's travel to 120px so it never
+    // races across the page just to follow a long paragraph/column.
+    const dx = targetX - sourceX;
+    const dy = targetY - sourceY;
+    const distance = Math.hypot(dx, dy);
+    const travel = Math.min(1, 120 / Math.max(1, distance));
+    const cursorTargetX = sourceX + dx * travel;
+    const cursorTargetY = sourceY + dy * travel;
+    await move(st, copyAgentIndex, cursorTargetX, cursorTargetY);
     await wait(70/st.speed);
     copy.style.opacity = "0";
     await wait(110);
