@@ -248,7 +248,7 @@
 
   async function demonstrateThemeSwitch(st, agentIndex = 0) {
     // Uses the real portrait click handler from index.html.
-    const target = (st.stage && st.stage.querySelector(".hero-photo, .about-photo")) || document.querySelector(".hero-photo, .about-photo");
+    const target = document.querySelector("[data-swarm-root] .hero-photo, [data-swarm-root] .about-photo, .hero-photo, .about-photo");
     if (!target || !st.agents.length) return;
 
     const root = document.documentElement;
@@ -327,28 +327,32 @@
         droplets.push({el:drop,dx:Math.cos(angle)*distance,dy:Math.sin(angle)*distance});
       }
 
-      const animate = (el, frames, options) => {
-        if (el.animate) el.animate(frames, options);
-      };
-      rings.forEach(({el,delay}, index) => {
-        animate(el, [
-          {opacity:0,transform:"scale(.15)",borderWidth:"3px"},
-          {opacity:index===0?.95:.72,offset:.12,transform:"scale(1.1)"},
-          {opacity:.48,offset:.62,transform:"scale(5.2)",borderWidth:"1px"},
-          {opacity:0,transform:"scale(7.4)",borderWidth:"0.5px"}
-        ], {duration:980,delay,easing:"cubic-bezier(.12,.62,.24,1)",fill:"forwards"});
+      // Start the ripples with CSS transitions so the water effect is visible
+      // consistently even when Web Animations API support is limited.
+      water.style.zIndex = "2147483600";
+      water.style.isolation = "isolate";
+      requestAnimationFrame(() => {
+        rings.forEach(({el,delay}, index) => {
+          setTimeout(() => {
+            el.style.transition = "transform 980ms cubic-bezier(.12,.62,.24,1), opacity 980ms ease-out";
+            el.style.opacity = index === 0 ? ".95" : ".72";
+            el.style.transform = "scale(7.4)";
+            setTimeout(() => { el.style.opacity = "0"; }, 620);
+          }, delay);
+        });
+        splash.style.transition = "transform 560ms ease-out, opacity 560ms ease-out";
+        splash.style.opacity = ".9";
+        splash.style.transform = "scale(2.8)";
+        setTimeout(() => { splash.style.opacity = "0"; }, 330);
+        droplets.forEach(({el,dx,dy},index) => {
+          setTimeout(() => {
+            el.style.transition = "transform 560ms cubic-bezier(.16,.7,.3,1), opacity 560ms ease-out";
+            el.style.opacity = ".95";
+            el.style.transform = "translate("+dx+"px,"+dy+"px) scale(.35)";
+            setTimeout(() => { el.style.opacity = "0"; }, 330);
+          }, index*9);
+        });
       });
-      animate(splash, [
-        {opacity:0,transform:"scale(.2)"},
-        {opacity:.9,transform:"scale(1.25)",offset:.22},
-        {opacity:.24,transform:"scale(2.1)",offset:.58},
-        {opacity:0,transform:"scale(2.8)"}
-      ], {duration:560,easing:"ease-out",fill:"forwards"});
-      droplets.forEach(({el,dx,dy},index) => animate(el, [
-        {opacity:0,transform:"translate(0,0) scale(.25)"},
-        {opacity:.95,offset:.18,transform:"translate("+dx*.55+"px,"+dy*.55+"px) scale(1)"},
-        {opacity:0,transform:"translate("+dx+"px,"+dy+"px) scale(.35)"}
-      ], {duration:560,delay:index*9,easing:"cubic-bezier(.16,.7,.3,1)",fill:"forwards"}));
 
       await wait(85);
       target.click();
@@ -363,7 +367,7 @@
 
     agent.el.style.opacity = "1";
     await say("TEMA HITAM AKTIF · AGENT MENDEKATI FOTO PROFIL");
-    await move(st, 0, x, y);
+    await move(st, agentIndex, x, y);
     await say("KLIK 1 · MENGUBAH PORTOFOLIO KE TEMA PUTIH");
     const firstTheme = await clickPhoto();
     if (firstTheme !== "light") {
@@ -443,16 +447,17 @@
     el.className = "leo-swarm-ghost";
     el.style.setProperty("--cursor-color", color);
     Object.assign(el.style, {
-      left:x+"px", top:y+"px", width:w+"px", height:h+"px",
-      clipPath:"inset(0 0 100% 0)",
-      background:"linear-gradient(180deg,rgba(130,130,130,.16),rgba(130,130,130,.06))"
+      left:x+"px", top:y+"px", width:"1px", height:"1px",
+      background:"linear-gradient(135deg,rgba(130,130,130,.18),rgba(130,130,130,.07))",
+      transformOrigin:"top left"
     });
-    el.dataset.size = Math.round(w) + " × " + Math.round(h);
+    el.dataset.size = "0 × 0";
     st.agentLayer.appendChild(el);
-    const duration = clamp(h / (st.speed * 2.2), 220, 780);
     requestAnimationFrame(() => {
-      el.style.transition = "clip-path " + duration + "ms cubic-bezier(.2,.65,.25,1)";
-      el.style.clipPath = "inset(0 0 0 0)";
+      el.style.transition = "width "+(190/st.speed)+"ms cubic-bezier(.2,.8,.2,1),height "+(260/st.speed)+"ms cubic-bezier(.2,.8,.2,1)";
+      el.style.width = w+"px";
+      el.style.height = h+"px";
+      el.dataset.size = Math.round(w)+" × "+Math.round(h);
     });
     return el;
   }
@@ -651,9 +656,9 @@
     if (!st.running) return;
     const box = ghost(st, x, y, w, h, a.color);
 
-    // A single downward directing gesture reveals the complete frame from
-    // top to bottom; the cursor does not orbit or trace all four corners.
-    await move(st, agentIndex, x, clamp(bottom, 2, innerHeight - 2));
+    // The cursor grabs the top-left corner and drags diagonally to
+    // the bottom-right; the border expands automatically with that gesture.
+    await move(st, agentIndex, clamp(right, 2, innerWidth - 2), clamp(bottom, 2, innerHeight - 2));
     await wait(80 / st.speed);
     box.remove();
 
