@@ -46,6 +46,10 @@
       ".leo-swarm-cursor:before{content:"";position:absolute;left:8px;top:8px;width:34px;height:34px;border:1px solid var(--cursor-color);border-radius:50%;opacity:.45;transform:translate(-50%,-50%);animation:leo-agent-pulse 1.8s ease-out infinite;pointer-events:none}",
       "@keyframes leo-agent-pulse{0%{transform:translate(-50%,-50%) scale(.25);opacity:.7}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}",
       ".leo-agent-target{outline:1px solid rgba(36,217,255,.78)!important;outline-offset:4px!important;box-shadow:0 0 0 3px rgba(36,217,255,.09),0 0 24px rgba(36,217,255,.22)!important;transition:outline .2s ease,box-shadow .2s ease!important}",
+      ".leo-swarm-live-selection{position:fixed;z-index:2147482615;border:2px dashed #54e5ff;background:#24d9ff18;box-shadow:0 0 20px #24d9ff55;pointer-events:none;animation:leo-live-select .7s ease-in-out infinite alternate}",
+      ".leo-swarm-live-object{position:fixed;z-index:2147482625;overflow:hidden;pointer-events:none;opacity:.82;border:1px solid #54e5ff;border-radius:8px;box-shadow:0 0 28px #24d9ff99,0 14px 40px #000b;transform:scale(.97);transform-origin:top left;transition:left .76s cubic-bezier(.2,.8,.2,1),top .76s cubic-bezier(.2,.8,.2,1),width .76s ease,height .76s ease,opacity .2s ease}",
+      ".leo-swarm-live-typing{position:fixed;z-index:2147482630;min-height:1.2em;max-height:3.6em;overflow:hidden;white-space:pre-wrap;background:rgba(2,12,25,.96);border-left:2px solid #54e5ff;padding:3px 5px;box-shadow:0 0 18px #24d9ff66;pointer-events:none}",
+      "@keyframes leo-live-select{from{box-shadow:0 0 8px #24d9ff44}to{box-shadow:0 0 24px #24d9ffbb}}",
       ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.18);box-shadow:0 0 0 1px #fff1,0 8px 30px #0008;pointer-events:none}",
       ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;box-shadow:0 0 22px #d6b56d88,0 12px 32px #000b;border-radius:5px;background:#111;will-change:left,top,width,height,opacity}",
       ".leo-swarm-drag-copy{display:block!important;visibility:visible!important;opacity:1!important;filter:none!important;will-change:left,top,width,height,opacity;pointer-events:none!important;}",
@@ -1327,11 +1331,14 @@
       el.dataset.agent = "AGENT-" + String(i + 1).padStart(2, "0");
       el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + color + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
       st.agentLayer.appendChild(el);
-      st.agents.push({el, x:innerWidth*(.1+Math.random()*.8), y:innerHeight*(.1+Math.random()*.8), tx:innerWidth*(.1+Math.random()*.8), ty:innerHeight*(.1+Math.random()*.8), color, pause:i*7, pace:.012+Math.random()*.018});
+      st.agents.push({el, x:innerWidth*(.1+Math.random()*.8), y:innerHeight*(.1+Math.random()*.8), tx:innerWidth*(.1+Math.random()*.8), ty:innerHeight*(.1+Math.random()*.8), color, pause:i*7, pace:.025+Math.random()*.018});
     }
+    const visibleTargets = selector => Array.from(document.querySelectorAll(selector))
+      .filter(el => !el.closest("#leo-swarm-hud,#leo-swarm-agents") && el.getClientRects().length &&
+        getComputedStyle(el).visibility !== "hidden" && el.getBoundingClientRect().width > 45 &&
+        el.getBoundingClientRect().height > 18);
     const pickTarget = (a, i) => {
-      const targets = Array.from(document.querySelectorAll("a,button,.card,.skill-item,.timeline-item,.documentation-category,.project-box,.hero-photo,.about-photo,h1,h2,h3"))
-        .filter(el => !el.closest("#leo-swarm-hud,#leo-swarm-agents") && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+      const targets = visibleTargets("a,button,.card,.skill-item,.timeline-item,.documentation-category,.project-box,.hero-photo,.about-photo,h1,h2,h3");
       if (a.currentTarget) a.currentTarget.classList.remove("leo-agent-target");
       if (targets.length) {
         const el = targets[(i*11+Math.floor(Math.random()*targets.length))%targets.length], r=el.getBoundingClientRect();
@@ -1340,23 +1347,98 @@
         a.tx=clamp(r.left+r.width*(.18+Math.random()*.64),14,innerWidth-20);
         a.ty=clamp(r.top+r.height*(.2+Math.random()*.6),14,innerHeight-24);
       } else { a.currentTarget=null; a.tx=innerWidth*(.08+Math.random()*.84); a.ty=innerHeight*(.12+Math.random()*.76); }
-      a.pause=45+Math.random()*100;
+      a.pause=35+Math.random()*65;
+    };
+    const travelCursor = (agent, x, y) => {
+      agent.tx = clamp(x, 8, innerWidth - 12);
+      agent.ty = clamp(y, 8, innerHeight - 12);
+      agent.pause = 0;
+      agent.teamBusyUntil = performance.now() + 1700;
+    };
+    const liveTeamCycle = async () => {
+      if (!st.live || !st.agentLayer?.isConnected) return;
+      const sources = visibleTargets(".card,.skill-item,.timeline-item,.documentation-category,.project-box,.engineering-card,.hero-content,.about-content");
+      const texts = visibleTargets("h1,h2,h3,h4,p,.tagline,.hero-description");
+      if (sources.length > 1) {
+        const source = sources[Math.floor(Math.random()*sources.length)];
+        let target = sources[(sources.indexOf(source)+1+Math.floor(Math.random()*(sources.length-1)))%sources.length];
+        const from = source.getBoundingClientRect(), to = target.getBoundingClientRect();
+        const a = st.agents[0], b = st.agents[1], c = st.agents[2];
+        // Agent 01 selects and copies the source; Agent 02 receives the object;
+        // Agent 03 types/checks the destination after the hand-off.
+        travelCursor(a, from.left+Math.min(24,from.width*.2), from.top+Math.min(22,from.height*.25));
+        travelCursor(b, to.left+Math.min(24,to.width*.2), to.top+Math.min(22,to.height*.25));
+        const outline = document.createElement("div");
+        outline.className = "leo-swarm-live-selection";
+        Object.assign(outline.style,{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"});
+        st.agentLayer.appendChild(outline);
+        const copy = source.cloneNode(true);
+        copy.removeAttribute("id");
+        copy.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));
+        copy.querySelectorAll("video,audio,iframe,button,a").forEach(node=>node.remove());
+        copy.querySelectorAll("[data-swarm-item]").forEach(node=>node.removeAttribute("data-swarm-item"));
+        copy.className = "leo-swarm-live-object";
+        Object.assign(copy.style,{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"});
+        st.agentLayer.appendChild(copy);
+        if(st.hud) status(st,"AGENT-01 copies component · AGENT-02 menerima dan menempatkan salinan · AGENT-03 menyiapkan teks.");
+        await wait(420/st.speed);
+        if (!st.live) { outline.remove(); copy.remove(); return; }
+        copy.style.left=to.left+"px";
+        copy.style.top=to.top+"px";
+        copy.style.width=to.width+"px";
+        copy.style.height=to.height+"px";
+        travelCursor(a, from.right-5, from.bottom-5);
+        travelCursor(b, to.left+to.width*.5, to.top+to.height*.5);
+        await wait(760/st.speed);
+        outline.remove();
+        copy.style.opacity="0";
+        await wait(180);
+        copy.remove();
+        const textTarget = texts.find(el => el !== source && el !== target && !target.contains(el)) || texts[0];
+        if (textTarget) {
+          const r=textTarget.getBoundingClientRect(), worker=c;
+          travelCursor(worker,r.left+Math.min(10,r.width*.12),r.top+r.height*.55);
+          const text=(textTarget.innerText||textTarget.textContent||"").trim().replace(/\\s+/g," ").slice(0,150);
+          if(text){
+            const typing=document.createElement("div");
+            typing.className="leo-swarm-live-typing";
+            Object.assign(typing.style,{left:r.left+"px",top:r.top+"px",width:Math.max(60,Math.min(r.width,innerWidth-r.left))+"px",color:getComputedStyle(textTarget).color,font:getComputedStyle(textTarget).font});
+            st.agentLayer.appendChild(typing);
+            for(let i=0;i<text.length&&st.live;i+=Math.max(1,Math.ceil(text.length/32))){
+              typing.textContent=text.slice(0,i+Math.max(1,Math.ceil(text.length/32)));
+              travelCursor(worker,r.left+Math.min(r.width-4,(i/text.length)*r.width),r.top+r.height*.6);
+              await wait(18/st.speed);
+            }
+            typing.remove();
+          }
+          if(st.hud) status(st,"AGENT-03 mengetik dan memeriksa teks · tim menyiapkan salinan komponen berikutnya.");
+        }
+      }
+      if (st.live) st.liveTimer = setTimeout(liveTeamCycle, 900);
     };
     st.agents.forEach((a,i)=>{ a.el.style.opacity=".94"; a.el.dataset.agent="AGENT-"+String(i+1).padStart(2,"0"); pickTarget(a,i); });
-    if(st.hud){ const controls=st.hud.querySelector(".swarm-controls"); if(controls) controls.innerHTML='<button data-live="1" class="on">AI AGENTS ONLINE</button><button data-speed="0.8">SLOW</button><button data-speed="1" class="on">NORMAL</button><button data-speed="1.35">FAST</button>'; status(st,minimum+" AI AGENTS ONLINE · setiap agent memindai, menyusun, dan memeriksa elemen portfolio."); }
+    if(st.hud){ const controls=st.hud.querySelector(".swarm-controls"); if(controls) controls.innerHTML='<button data-live="1" class="on">AI AGENTS ONLINE</button><button data-speed="0.8">SLOW</button><button data-speed="1" class="on">NORMAL</button><button data-speed="1.35">FAST</button>'; status(st,minimum+" AI AGENTS ONLINE · tim melakukan copy, hand-off, typing, dan quality check."); }
     const frame=()=>{
       if(!st.live||!st.agentLayer||!st.agentLayer.isConnected)return;
+      const now=performance.now();
       st.agents.forEach((a,i)=>{
-        if(a.pause>0)a.pause--;
-        else if(Math.hypot(a.tx-a.x,a.ty-a.y)<9)pickTarget(a,i);
-        const v=(a.pace||.018)*st.speed;
-        a.x+=(a.tx-a.x)*v; a.y+=(a.ty-a.y)*v;
+        if(a.teamBusyUntil && now < a.teamBusyUntil) {
+          const v=(a.pace||.025)*st.speed;
+          a.x+=(a.tx-a.x)*v; a.y+=(a.ty-a.y)*v;
+        } else {
+          if(a.pause>0)a.pause--;
+          else if(Math.hypot(a.tx-a.x,a.ty-a.y)<9)pickTarget(a,i);
+          const v=(a.pace||.025)*st.speed;
+          a.x+=(a.tx-a.x)*v; a.y+=(a.ty-a.y)*v;
+        }
         a.el.style.transform="translate3d("+a.x+"px,"+a.y+"px,0)";
         a.el.style.opacity=".94";
       });
       st.liveRaf=requestAnimationFrame(frame);
     };
-    cancelAnimationFrame(st.liveRaf); st.liveRaf=requestAnimationFrame(frame);
+    cancelAnimationFrame(st.liveRaf);
+    st.liveRaf=requestAnimationFrame(frame);
+    st.liveTimer=setTimeout(liveTeamCycle,1200);
   }
 
   function restore(st) {
