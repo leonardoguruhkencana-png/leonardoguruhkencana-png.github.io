@@ -12,7 +12,7 @@
     if (active && active.running) return active.promise;
     const st = active = {
       running:true, speed:1.2, auto:true, sound:false, agents:[], tasks:[],
-      done:0, total:0, stage:null, agentLayer:null, hud:null, finish:null
+      done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 4 : 12, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
       console.error("Leo Swarm:", err);
@@ -137,7 +137,7 @@
       const wrap = document.createElement("div");
       wrap.className = "swarm-root";
       wrap.style.top = (r.top + window.scrollY) + "px";
-      wrap.style.width = Math.max(r.width, document.documentElement.clientWidth) + "px";
+      wrap.style.width = document.documentElement.clientWidth + "px";
       if (original.tagName === "HEADER") {
         clone.style.setProperty("position", "fixed", "important");
         clone.style.setProperty("top", "0", "important");
@@ -161,7 +161,7 @@
   }
 
   function createAgents(st) {
-    for (let i = 0; i < colors.length; i++) {
+    for (let i = 0; i < st.agentCount; i++) {
       const el = document.createElement("div");
       el.className = "leo-swarm-cursor";
       el.style.setProperty("--cursor-color", colors[i]);
@@ -272,7 +272,7 @@
     }
     const x = clamp(rect.left, 3, Math.max(3, innerWidth - 5));
     const y = clamp(rect.top, 3, Math.max(3, innerHeight - 5));
-    const w = clamp(rect.width, 3, Math.max(3, innerWidth - x));
+    const w = clamp(rect.width, 3, Math.max(3, document.documentElement.clientWidth - x));
     const h = clamp(rect.height, 3, Math.max(3, innerHeight - y));
     const a = st.agents[agentIndex % st.agents.length];
 
@@ -336,26 +336,45 @@
       status(st, "Komponen belum ditandai untuk rebuild.");
       return;
     }
-    status(st, "12 cursor aktif · " + st.total + " modul siap dirakit.");
+    status(st, (st.mobile ? "4 cursor mobile" : "12 cursor desktop") + " · " + st.total + " modul siap dirakit.");
     await wait(220);
 
-    // Give every cursor a continuous private queue for the entire rebuild.
-    // No batch barrier: an agent starts its next component as soon as the
-    // current one is revealed, without waiting for the other agents.
-    const queues = st.agents.map((_, i) =>
-      st.tasks.filter((_, taskIndex) => taskIndex % st.agents.length === i)
-    );
-    await Promise.all(queues.map(async (queue, agentIndex) => {
-      for (const task of queue) {
-        if (!st.running) break;
-        if (agentIndex === 0) {
-          const rect = task.el.getBoundingClientRect();
-          await scrollToTask(st, rect);
+    // Mobile and desktop use separate swarm layouts. Work is grouped only
+    // by the current viewport so no cursor is sent to an off-screen target
+    // and clamped to the bottom edge.
+    const pending = st.tasks.slice();
+    while (pending.length && st.running) {
+      const first = pending[0];
+      await scrollToTask(st, first.el.getBoundingClientRect());
+      if (!st.running) break;
+
+      const topLimit = Math.max(18, innerHeight * 0.08);
+      const bottomLimit = innerHeight * (st.mobile ? 0.82 : 0.88);
+      const firstDocTop = first.el.getBoundingClientRect().top + window.scrollY;
+      const batch = [];
+      for (let i = 0; i < pending.length && batch.length < st.agentCount;) {
+        const task = pending[i];
+        const rect = task.el.getBoundingClientRect();
+        const docTop = rect.top + window.scrollY;
+        if (batch.length && docTop - firstDocTop > innerHeight * (st.mobile ? 0.62 : 0.76)) break;
+        if (rect.bottom >= topLimit && rect.top <= bottomLimit) {
+          batch.push(task);
+          pending.splice(i, 1);
+        } else {
+          i++;
         }
-        if (!st.running) break;
-        await build(st, task, agentIndex);
       }
-    }));
+      if (!batch.length) {
+        // A tall gap or unusually large component: bring the next target
+        // into the real viewport before assigning it to a cursor.
+        const task = pending.shift();
+        await scrollToTask(st, task.el.getBoundingClientRect());
+        if (!st.running) break;
+        await build(st, task, 0);
+        continue;
+      }
+      await Promise.all(batch.map((task, i) => build(st, task, i)));
+    }
 
     if (!st.running) return;
     st.agents.forEach((a, i) => {
