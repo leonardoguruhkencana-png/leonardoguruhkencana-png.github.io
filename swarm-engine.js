@@ -773,28 +773,48 @@
     if (from.width < 3 || from.height < 3 || to.width < 3 || to.height < 3) return;
 
     const agent = st.agents[agentIndex];
-    const copy = document.createElement("div");
-    copy.className = "leo-swarm-ghost";
-    copy.style.setProperty("--cursor-color", agent.color);
-
-    // Use the exact top-left anchor for both source and destination.
-    // This keeps paragraph 3 on the same track as paragraph 1 → 2.
     const sourceX = from.left;
     const sourceY = from.top;
     const targetX = to.left;
     const targetY = to.top;
-    Object.assign(copy.style, {
-      left:sourceX+"px", top:sourceY+"px",
-      width:from.width+"px", height:from.height+"px",
-      opacity:"0.88", borderStyle:"dashed",
-      transition:"left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms ease,height "+(560/st.speed)+"ms ease,opacity .24s ease"
-    });
-    copy.dataset.size = label + " · COPY LAYOUT";
+    const copy = isAboutParagraph ? source.cloneNode(true) : document.createElement("div");
+    copy.className = isAboutParagraph ? "leo-swarm-about-copy" : "leo-swarm-ghost";
+    copy.style.setProperty("--cursor-color", agent.color);
+
+    if (isAboutParagraph) {
+      // Carry the complete previous paragraph as a visible text layer.
+      // It travels from paragraph 1 to 2, then 2 to 3, before the
+      // destination paragraph is typed in its own original position.
+      const computed = getComputedStyle(source);
+      Object.assign(copy.style, {
+        position:"fixed", left:sourceX+"px", top:sourceY+"px",
+        width:from.width+"px", height:from.height+"px",
+        margin:"0", padding:computed.padding, boxSizing:"border-box",
+        color:computed.color, font:computed.font, lineHeight:computed.lineHeight,
+        letterSpacing:computed.letterSpacing, textAlign:computed.textAlign,
+        whiteSpace:"pre-wrap", overflow:"hidden", zIndex:"2147482620",
+        opacity:"0.96", pointerEvents:"none",
+        textShadow:"0 0 12px "+agent.color+"66",
+        transition:"left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms ease,height "+(560/st.speed)+"ms ease,opacity .2s ease"
+      });
+      copy.querySelectorAll("[data-swarm-item]").forEach(node => node.removeAttribute("data-swarm-item"));
+      copy.setAttribute("aria-hidden","true");
+    } else {
+      Object.assign(copy.style, {
+        left:sourceX+"px", top:sourceY+"px",
+        width:from.width+"px", height:from.height+"px",
+        opacity:"0.88", borderStyle:"dashed",
+        transition:"left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms ease,height "+(560/st.speed)+"ms ease,opacity .24s ease"
+      });
+      copy.dataset.size = label + " · COPY LAYOUT";
+    }
     st.agentLayer.appendChild(copy);
 
-    status(st, "Cursor menyalin layout " + label + " dengan titik awal dan titik tujuan yang sejajar.");
+    status(st, isAboutParagraph
+      ? "Cursor menahan seluruh teks paragraf sebelumnya, lalu memindahkannya tepat ke posisi paragraf berikutnya."
+      : "Cursor menyalin layout " + label + " dengan titik awal dan titik tujuan yang sejajar.");
     await move(st, agentIndex, sourceX, sourceY);
-    await wait(100/st.speed);
+    await wait(65/st.speed);
 
     copy.style.left = targetX+"px";
     copy.style.top = targetY+"px";
@@ -802,9 +822,9 @@
     copy.style.height = to.height+"px";
     await move(st, agentIndex, targetX, targetY);
     await move(st, agentIndex, targetX + to.width, targetY + to.height);
-    await wait(90/st.speed);
+    await wait(70/st.speed);
     copy.style.opacity = "0";
-    await wait(140);
+    await wait(110);
     copy.remove();
   }
 
@@ -829,7 +849,13 @@
       else st.aboutCursorIndex = agentIndex;
     }
     const a = st.agents[agentIndex];
-    if (!isAboutParagraph && el.matches && el.matches(".card, .documentation-gallery")) {
+    if (isAboutParagraph) {
+      const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
+      if (paragraphs.indexOf(el) > 0) {
+        await replicateLayoutFromPrevious(st, el, agentIndex);
+        if (!st.running) return;
+      }
+    } else if (el.matches && el.matches(".card, .documentation-gallery")) {
       await replicateLayoutFromPrevious(st, el, agentIndex);
       if (!st.running) return;
     }
@@ -932,7 +958,7 @@
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
     status(st, "AI Agent " + (agentIndex + 1) + " menyelesaikan komponen " + Math.round(st.done / st.total * 100) + "%");
     if (st.sound) beep(st);
-    await wait(isAboutParagraph ? 32 : 150);
+    await wait(150);
   }
 
   function beep(st) {
