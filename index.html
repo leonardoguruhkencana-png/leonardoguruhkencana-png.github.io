@@ -3156,10 +3156,11 @@ async function startMultiCursorBuild() {
     // A hidden .container.reveal parent otherwise keeps every child invisible.
     let ancestor = el;
     const canvas = el.closest("header, section, footer");
-    while (ancestor && ancestor !== canvas) {
+    while (ancestor) {
       ancestor.classList.add("swarm-reveal", "swarm-content-live", "visible");
       ancestor.style.setProperty("visibility", "visible", "important");
       ancestor.style.setProperty("opacity", "1", "important");
+      if (ancestor === canvas) break;
       ancestor = ancestor.parentElement;
     }
     el.classList.add("swarm-reveal", "swarm-content-live", "visible");
