@@ -948,19 +948,23 @@
     copy.style.width = to.width+"px";
     copy.style.height = to.height+"px";
 
-    // The copied panel can settle into the next text slot, while its cursor
-    // stays working locally: cap the cursor's travel to 120px so it never
-    // races across the page just to follow a long paragraph/column.
+    // The copied panel itself must finish its full CSS transition before
+    // this handoff resolves. Descendant typing is held until this promise
+    // completes, so no text cursor can start while the panel is still moving.
     const dx = targetX - sourceX;
     const dy = targetY - sourceY;
     const distance = Math.hypot(dx, dy);
     const travel = Math.min(1, 120 / Math.max(1, distance));
     const cursorTargetX = sourceX + dx * travel;
     const cursorTargetY = sourceY + dy * travel;
-    await move(st, copyAgentIndex, cursorTargetX, cursorTargetY);
-    await wait(70/st.speed);
+    await Promise.all([
+      move(st, copyAgentIndex, cursorTargetX, cursorTargetY),
+      wait(590 / st.speed)
+    ]);
+    // Let the clone visibly settle at the exact destination before fading it.
+    await wait(90 / st.speed);
     copy.style.opacity = "0";
-    await wait(110);
+    await wait(210);
     copy.remove();
   }
 
