@@ -808,6 +808,38 @@
     return candidates[candidates.length - 1] || null;
   }
 
+  function gridCardScope(el) {
+    return el && el.closest ? el.closest(".skill-item,.toolkit-item,.card,.engineering-card,.timeline-item,.project-box,.documentation-category,.fiber-importance,.fiber-ftth,.fiber-fieldwork,.card-detail") : null;
+  }
+
+  function sameVisualRow(a, b) {
+    if (!a || !b) return false;
+    const ar = a.getBoundingClientRect();
+    const br = b.getBoundingClientRect();
+    return Math.abs(ar.top - br.top) <= Math.max(18, Math.min(ar.height, br.height) * 0.22);
+  }
+
+  function previousGridCardInRow(target) {
+    const card = gridCardScope(target);
+    if (!card || !card.parentElement) return null;
+    const siblings = Array.from(card.parentElement.children).filter(node => gridCardScope(node) === node);
+    const index = siblings.indexOf(card);
+    if (index <= 0) return null;
+    const previous = siblings[index - 1];
+    return sameVisualRow(previous, card) ? previous : null;
+  }
+
+  function previousTextSiblingInCard(target) {
+    const card = gridCardScope(target);
+    if (!card) return null;
+    const nodes = Array.from(card.querySelectorAll("h3,h4,p,small,strong,span,li"));
+    const index = nodes.indexOf(target);
+    for (let i = index - 1; i >= 0; i--) {
+      if (nodes[i].classList.contains("swarm-built")) return nodes[i];
+    }
+    return null;
+  }
+
   function previousBuiltComponentInColumn(target) {
     const parent = target && target.parentElement;
     if (!parent) return null;
@@ -850,9 +882,10 @@
     } else {
       // Structural components copy from the preceding completed component
       // in their own column, so each column develops its own copy lineage.
-      source = previousBuiltComponentInColumn(target);
-      if (!source) return;
-      label = target.getAttribute("data-swarm-item") || "LOCAL COMPONENT";
+      const horizontalSource = previousGridCardInRow(target);
+      source = horizontalSource || previousBuiltComponentInColumn(target);
+      if (!source || (horizontalSource && !source.classList.contains("swarm-built"))) return;
+      label = horizontalSource ? "COMPLETE LEFT COLUMN" : (target.getAttribute("data-swarm-item") || "LOCAL COMPONENT");
     }
 
     if (!source || !source.classList.contains("swarm-built")) return;
@@ -1009,15 +1042,16 @@
     // other cursors inside the now-visible, solid column.
     const isStructural = !el.matches ||
       !el.matches("img,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
-    if (isStructural) {
-      el.classList.add("swarm-built");
+    // Build a left-hand card completely before its horizontal peers are allowed
+    // to receive a whole-card drag copy. A card on the next visual row starts fresh.
+    if (isStructural && el.matches && gridCardScope(el) === el) {
+      await replicateLayoutFromPrevious(st, el, agentIndex);
+    } else if (isTextTarget || (isStructural && el.hasAttribute("data-swarm-item") && !el.matches("img"))) {
+      void replicateLayoutFromPrevious(st, el, agentIndex);
     }
 
-    // Start the drag-copy only after this target's own outline is complete.
-    // Text copies stay within their nearest component; structural copies stay
-    // within the same column and never borrow a source from another section.
-    if (isTextTarget || (isStructural && el.hasAttribute("data-swarm-item") && !el.matches("img"))) {
-      void replicateLayoutFromPrevious(st, el, agentIndex);
+    if (isStructural) {
+      el.classList.add("swarm-built");
     }
 
     if (el.matches && el.matches("img")) {
@@ -1145,6 +1179,20 @@
             i++;
             continue;
           }
+        }
+
+        // A boxed grid is constructed from left to right. The next card in
+        // the same visual row waits until the complete previous card is finished.
+        const gridCard = gridCardScope(task.el);
+        if (gridCard && gridCard === task.el) {
+          const previousCard = previousGridCardInRow(task.el);
+          if (previousCard && !previousCard.classList.contains("swarm-built")) { i++; continue; }
+        }
+        // Inside each box, the gold heading is completed before its white
+        // explanatory text. This keeps the title/body sequence deterministic.
+        if (gridCard && task.el.matches && task.el.matches("h3,h4,p,small,strong,span,li")) {
+          const previousText = previousTextSiblingInCard(task.el);
+          if (previousText && !previousText.classList.contains("swarm-built")) { i++; continue; }
         }
 
         // Never build a marked child while one of its marked parents is
