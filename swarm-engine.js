@@ -940,14 +940,13 @@
       // Assign every visible cursor to a distinct component in this work round.
       // Cursors without a task are parked out of sight instead of hovering idle.
       growSwarm(st, Math.min(st.maxAgentCount, batch.length * 2));
-      const workers = Math.min(batch.length, Math.floor(st.agents.length / 2));
+      const workers = Math.min(batch.length, st.agents.length);
       st.agents.forEach((agent, index) => {
         agent.el.style.transition = "opacity .18s ease";
         agent.el.style.opacity = index < workers ? "1" : "0";
       });
-      // Each task owns a non-overlapping pair: builder at 2n, mover at 2n+1.
-      // Both cursors are hidden after that task and reused in the next round.
-      await Promise.all(batch.slice(0, workers).map((task, index) => build(st, task, index * 2)));
+      // Satu cursor mendapat satu komponen sendiri; tidak ada pasangan copy/mover.
+      await Promise.all(batch.slice(0, workers).map((task, index) => build(st, task, index)));
     }
 
     if (!st.running) return;
