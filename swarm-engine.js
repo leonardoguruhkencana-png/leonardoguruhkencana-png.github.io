@@ -71,6 +71,8 @@ function makeHost(st){
 }
 function status(st,msg){const n=st.hud&&st.hud.querySelector("#status");if(n)n.textContent=msg;}
 function snapshot(st){
+ st.previousScrollBehavior=document.documentElement.style.scrollBehavior;
+ document.documentElement.style.scrollBehavior="auto";
  const selectors=["header",".hero",".about",".journey",".skills",".experience",".projects",".quote",".contact",".closing-section","footer"];
  const originals=[];
  for(const sel of selectors){const el=$(sel);if(el&&!originals.includes(el))originals.push(el);}
@@ -106,7 +108,7 @@ function snapshot(st){
   for(const target of candidates){
    if(seen.has(target)||target===original)continue;seen.add(target);
    const tr=target.getBoundingClientRect();
-   if(tr.width<3||tr.height<3||tr.bottom<0||tr.top>innerHeight*2)continue;
+   if(tr.width<3||tr.height<3)continue;
    if(target.closest("script,style"))continue;
    const idx=a.indexOf(target);if(idx<0||!b[idx])continue;
    const mirror=b[idx];
@@ -129,7 +131,8 @@ function makeAgents(st){
   const n=document.createElement("div");n.className="cursor";n.style.setProperty("--c",colors[i%colors.length]);
   n.innerHTML='<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="tag">'+names[i]+'</span>';
   root.appendChild(n);
-  st.agents.push({el:n,x:innerWidth/2+(Math.random()-.5)*90,y:innerHeight/2+(Math.random()-.5)*90,vx:0,vy:0,gx:innerWidth/2,gy:innerHeight/2,phase:Math.random()*6.28,color:colors[i%colors.length],busy:false});
+  const sx=innerWidth*(.08+(i%4)*.27),sy=innerHeight*(.18+Math.floor(i/4)*.19);
+  st.agents.push({el:n,x:sx,y:sy,vx:0,vy:0,gx:sx,gy:sy,phase:Math.random()*6.28,color:colors[i%colors.length],busy:false});
  }
 }
 function startPhysics(st){
@@ -150,17 +153,17 @@ function startPhysics(st){
    const gx=orbit?cx+Math.cos(phase+i*.39)*(75+(i%4)*22):a.gx;
    const gy=orbit?cy+Math.sin(phase+i*.39)*(45+(i%5)*14):a.gy;
    const dx=gx-a.x,dy=gy-a.y;
-   let fx=dx*.95+sx*2.3+(ax-a.vx)*.55,fy=dy*.95+sy*2.3+(ay-a.vy)*.55;
+   let fx=dx*2.1+sx*1.35+(ax-a.vx)*.28,fy=dy*2.1+sy*1.35+(ay-a.vy)*.28;
    const mx=st.pointerX??-9999,my=st.pointerY??-9999,md=Math.hypot(a.x-mx,a.y-my);
    if(md<100){fx+=(a.x-mx)/Math.max(1,md)*(100-md)*2.8;fy+=(a.y-my)/Math.max(1,md)*(100-md)*2.8;}
    a.vx=(a.vx+fx*dt*8)*.88;a.vy=(a.vy+fy*dt*8)*.88;
-   const max=st.speed*850,mag=Math.hypot(a.vx,a.vy);if(mag>max){a.vx=a.vx/mag*max;a.vy=a.vy/mag*max;}
+   const max=st.speed*1150,mag=Math.hypot(a.vx,a.vy);if(mag>max){a.vx=a.vx/mag*max;a.vy=a.vy/mag*max;}
    a.x+=a.vx*dt*60;a.y+=a.vy*dt*60;
    a.el.style.opacity="1";a.el.style.transform="translate3d("+a.x+"px,"+a.y+"px,0)";
   }
   st.raf=requestAnimationFrame(tick);
  };
- st.orbiting=true;st.raf=requestAnimationFrame(tick);
+ st.orbiting=false;st.raf=requestAnimationFrame(tick);
  st.shadow.addEventListener("pointermove",e=>{st.pointerX=e.clientX;st.pointerY=e.clientY;});
 }
 function setGoal(st,agent,x,y){const a=st.agents[agent%st.agents.length];a.gx=x;a.gy=y;}
@@ -214,7 +217,7 @@ async function scrollToSection(st,section){
  st.scrolling=false;
 }
 async function buildAll(st){
- st.orbiting=true;await wait(650/st.speed);st.orbiting=false;
+ st.orbiting=false;await wait(180/st.speed);
  const groups=st.clones;
  for(const group of groups){
   const tasks=st.layers.filter(x=>x.wrap===group.wrap);
@@ -233,6 +236,7 @@ async function buildAll(st){
 }
 function restoreOriginal(st){
  document.body.classList.remove("leo-swarm-hidden");
+ if(st.previousScrollBehavior!==undefined)document.documentElement.style.scrollBehavior=st.previousScrollBehavior;
  if(st.hideStyle)st.hideStyle.remove();
  if(st.host)st.host.remove();
  st.running=false;if(st.raf)cancelAnimationFrame(st.raf);
