@@ -3044,7 +3044,7 @@ async function startMultiCursorBuild() {
 
   const style = document.createElement("style");
   style.id = "leo-swarm-live-style";
-  style.textContent = \`
+  style.textContent = `
     body.portfolio-building header,body.portfolio-building section,body.portfolio-building footer{visibility:hidden}
     body.portfolio-building .swarm-reveal{visibility:visible!important;opacity:1!important;transform:none!important;filter:none!important;animation:leoSwarmReveal .58s cubic-bezier(.2,.75,.2,1) both}
     @keyframes leoSwarmReveal{from{opacity:0;transform:translateY(13px) scale(.992);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
@@ -3070,7 +3070,7 @@ async function startMultiCursorBuild() {
     @keyframes leoOrbit{50%{transform:scale(1.08) rotate(22deg);opacity:.45}}
     @media(max-width:600px){#leo-swarm-hud{top:10px;left:10px;font-size:8px;padding:8px 10px}.leo-swarm-cursor span{font-size:7px;left:13px}}
     @media(prefers-reduced-motion:reduce){#leo-build-loading *,.leo-swarm-cursor,.leo-swarm-select,.leo-swarm-ghost{animation:none!important;transition-duration:.01ms!important}}
-  \`;
+  `;
   document.head.appendChild(style);
 
   const hud = document.createElement("div");
