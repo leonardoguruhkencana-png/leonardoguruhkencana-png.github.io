@@ -817,7 +817,10 @@
     const to = target.getBoundingClientRect();
     if (from.width < 3 || from.height < 3 || to.width < 3 || to.height < 3) return;
 
-    const agent = st.agents[agentIndex];
+    // Copying is delegated to a different worker. Never borrow the cursor
+    // assigned to the target/lead task.
+    const copyAgentIndex = (agentIndex + 1) % st.agents.length;
+    const agent = st.agents[copyAgentIndex];
     const sourceX = from.left;
     const sourceY = from.top;
     const targetX = to.left;
@@ -861,15 +864,15 @@
     status(st, isAboutParagraph
       ? "Cursor menahan seluruh teks paragraf sebelumnya, lalu memindahkannya tepat ke posisi paragraf berikutnya."
       : "Cursor menyalin layout " + label + " dengan titik awal dan titik tujuan yang sejajar.");
-    await move(st, agentIndex, sourceX, sourceY);
+    await move(st, copyAgentIndex, sourceX, sourceY);
     await wait(65/st.speed);
 
     copy.style.left = targetX+"px";
     copy.style.top = targetY+"px";
     copy.style.width = to.width+"px";
     copy.style.height = to.height+"px";
-    await move(st, agentIndex, targetX, targetY);
-    await move(st, agentIndex, targetX + to.width, targetY + to.height);
+    await move(st, copyAgentIndex, targetX, targetY);
+    await move(st, copyAgentIndex, targetX + to.width, targetY + to.height);
     await wait(70/st.speed);
     copy.style.opacity = "0";
     await wait(110);
@@ -900,12 +903,12 @@
     if (isAboutParagraph) {
       const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
       if (paragraphs.indexOf(el) > 0) {
-        await replicateLayoutFromPrevious(st, el, agentIndex);
-        if (!st.running) return;
+        // The secondary cursor carries the translucent clone while this
+        // component's assigned cursor continues its own build sequence.
+        void replicateLayoutFromPrevious(st, el, agentIndex);
       }
     } else if (el.matches && el.matches(".card, .documentation-gallery")) {
-      await replicateLayoutFromPrevious(st, el, agentIndex);
-      if (!st.running) return;
+      void replicateLayoutFromPrevious(st, el, agentIndex);
     }
     // Draw a temporary guide line around the target without exposing the component. This prevents the
     // lead cursor from being clamped to the bottom of the screen while the
