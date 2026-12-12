@@ -2650,6 +2650,23 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
 .engineering-copy .topic-takeaway b{display:block;color:var(--gold);font-size:10px;letter-spacing:1.5px;margin-bottom:6px}
 .engineering-copy .topic-takeaway p{color:#d0cbc1;font-size:12px;line-height:1.8;margin:0}
 @media(max-width:600px){.engineering-copy .topic-intro{font-size:13px}.engineering-copy .topic-detail{padding:13px 0}.engineering-copy .topic-detail p{font-size:12px}}
+
+/* PROFESSIONAL TECHNICAL SKILLS */
+.professional-technical-skills{position:relative;padding:110px 0;background:linear-gradient(180deg,rgba(255,255,255,.012),rgba(214,181,109,.025),rgba(255,255,255,.012))}
+.professional-skills-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:48px}
+.professional-skill-card{position:relative;min-width:0;padding:28px;border:1px solid rgba(214,181,109,.22);border-radius:8px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012));transition:transform .3s ease,border-color .3s ease,background .3s ease}
+.professional-skill-card:hover{transform:translateY(-5px);border-color:rgba(214,181,109,.58);background:linear-gradient(145deg,rgba(214,181,109,.075),rgba(255,255,255,.018))}
+.professional-skill-card .skill-index{display:inline-block;color:var(--gold);font-size:10px;font-weight:700;letter-spacing:1.8px;margin-bottom:15px}
+.professional-skill-card h3{font-size:clamp(19px,2vw,25px);line-height:1.35;margin:0 0 13px;color:var(--text,#f5f0e5)}
+.professional-skill-card .skill-summary{color:#c6c0b5;font-size:13px;line-height:1.85;margin:0 0 22px}
+.professional-skill-card .skill-detail{border-top:1px solid rgba(214,181,109,.2)}
+.professional-skill-card .skill-detail h4{font-size:13px;color:var(--gold);margin:18px 0 6px}
+.professional-skill-card .skill-detail p{font-size:12px;line-height:1.85;color:#aaa69e;margin:0}
+.professional-skill-card .skill-outcome{display:flex;flex-direction:column;gap:6px;margin-top:22px;padding:15px;border-left:2px solid var(--gold);background:rgba(214,181,109,.055)}
+.professional-skill-card .skill-outcome b{font-size:9px;letter-spacing:1.5px;color:var(--gold)}
+.professional-skill-card .skill-outcome span{font-size:12px;line-height:1.75;color:#d0cbc1}
+@media(max-width:800px){.professional-skills-grid{grid-template-columns:1fr;gap:16px}.professional-skill-card{padding:23px}}
+@media(max-width:600px){.professional-technical-skills{padding:76px 0}.professional-skills-grid{margin-top:30px}.professional-skill-card h3{font-size:20px}}
 </style>
   
 <script type="application/ld+json">
@@ -3232,6 +3249,87 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
       <div><span>04</span><strong>CONFIGURE</strong><small>Activate the devices</small></div>
       <b class="ne-flow-arrow">→</b>
       <div><span>05</span><strong>MAINTAIN</strong><small>Monitor & improve</small></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- PROFESSIONAL TECHNICAL SKILLS -->
+<section data-swarm-root class="professional-technical-skills" id="professional-technical-skills">
+  <div class="container">
+    <div class="section-heading" data-swarm-item="PROFESSIONAL SKILLS HEADING">
+      <small>CORE SKILLS / TECHNICAL EXECUTION</small>
+      <h2>Professional Skills & Technical Expertise</h2>
+      <p data-swarm-item="CONTENT DETAIL">Keahlian yang diterapkan langsung dalam pekerjaan Network Engineer: menganalisis gangguan, membangun infrastruktur, mengoordinasikan tim, serta memastikan sistem berfungsi dan terdokumentasi dengan baik.</p>
+    </div>
+    <div class="professional-skills-grid">
+      <article class="professional-skill-card" data-swarm-item="SKILL TROUBLESHOOTING">
+        <span class="skill-index">01 / DIAGNOSIS</span>
+        <h3 data-swarm-item="CONTENT HEADING">Network Troubleshooting & Maintenance</h3>
+        <p class="skill-summary" data-swarm-item="CONTENT DETAIL">Kemampuan mengidentifikasi, menganalisis, dan menangani gangguan pada konektivitas internet, perangkat jaringan, jalur transmisi, serta sistem CCTV agar layanan kembali berjalan stabil.</p>
+        <div class="skill-detail">
+          <h4>Analisis Gangguan</h4>
+          <p>Menelusuri masalah berdasarkan gejala dan jalur komunikasi, mulai dari sisi perangkat pengguna, kabel dan port, switch, access point, router, hingga koneksi upstream. Pemeriksaan dilakukan bertahap agar sumber gangguan tidak ditentukan hanya berdasarkan dugaan.</p>
+          <h4>Parameter dan Tools Pemeriksaan</h4>
+          <p>Memeriksa link/activity LED, status interface, IP address, subnet, default gateway, DNS, DHCP, latency, packet loss, bandwidth, serta kualitas sinyal wireless. Pengujian dapat menggunakan ping, traceroute, pemeriksaan tabel ARP/MAC, log perangkat, cable tester, dan optical power meter sesuai jenis gangguan.</p>
+          <h4>Penanganan dan Pemulihan</h4>
+          <p>Melakukan isolasi titik gangguan, pengecekan power dan PoE, penggantian patch cord atau port bila diperlukan, koreksi konfigurasi, pengetesan ulang, serta pemantauan setelah layanan pulih. Setiap perubahan harus memperhatikan dampaknya terhadap perangkat dan pengguna lain.</p>
+          <h4>Maintenance Preventif</h4>
+          <p>Memeriksa kondisi kabel, konektor, rack, suhu dan ventilasi perangkat, kapasitas port, log error, kestabilan koneksi, serta kondisi perangkat CCTV dan media penyimpanannya. Temuan dicatat untuk mencegah gangguan berulang.</p>
+        </div>
+        <div class="skill-outcome"><b>HASIL YANG DITUJU</b><span>Gangguan terlokalisasi, penyebab lebih jelas, layanan pulih, dan risiko kejadian berulang berkurang.</span></div>
+      </article>
+
+      <article class="professional-skill-card" data-swarm-item="SKILL DEPLOYMENT">
+        <span class="skill-index">02 / IMPLEMENTATION</span>
+        <h3 data-swarm-item="CONTENT HEADING">Network Deployment & Implementation</h3>
+        <p class="skill-summary" data-swarm-item="CONTENT DETAIL">Kemampuan merealisasikan desain jaringan menjadi infrastruktur yang siap digunakan, mulai dari persiapan lokasi dan material hingga pemasangan, konfigurasi, dan aktivasi perangkat.</p>
+        <div class="skill-detail">
+          <h4>Survey dan Persiapan Pekerjaan</h4>
+          <p>Memeriksa jalur penarikan, titik perangkat, ruang rack, sumber listrik, kebutuhan port, panjang kabel, kapasitas backbone, serta kondisi area kerja. Hasil survey menjadi dasar penentuan metode instalasi, kebutuhan material, dan urutan pekerjaan.</p>
+          <h4>Pembangunan Infrastruktur</h4>
+          <p>Melaksanakan penarikan dan terminasi UTP Cat6, instalasi jalur fiber optic, penempatan OTB/ODF, ODP atau titik distribusi, pemasangan rack dan switch, pemasangan access point, serta penyiapan jalur koneksi untuk perangkat CCTV sesuai ruang lingkup pekerjaan.</p>
+          <h4>Instalasi Perangkat Aktif</h4>
+          <p>Memasang dan menghubungkan router, switch, wireless access point, media converter, PoE switch, kamera IP, NVR, dan perangkat pendukung. Penempatan perangkat dan koneksi uplink mengikuti topologi serta kebutuhan layanan yang direncanakan.</p>
+          <h4>Konfigurasi dan Aktivasi</h4>
+          <p>Melakukan konfigurasi dasar maupun penyesuaian perangkat seperti IP addressing, VLAN, port, uplink, wireless, PoE, serta parameter CCTV. Setelah instalasi, konektivitas dan fungsi layanan diuji sebelum dinyatakan siap digunakan.</p>
+        </div>
+        <div class="skill-outcome"><b>HASIL YANG DITUJU</b><span>Infrastruktur terpasang sesuai desain, perangkat aktif terhubung, dan layanan siap dioperasikan.</span></div>
+      </article>
+
+      <article class="professional-skill-card" data-swarm-item="SKILL TEAM LEADERSHIP">
+        <span class="skill-index">03 / TEAM COORDINATION</span>
+        <h3 data-swarm-item="CONTENT HEADING">Technical Leadership & Team Coordination</h3>
+        <p class="skill-summary" data-swarm-item="CONTENT DETAIL">Kemampuan mengarahkan pelaksanaan pekerjaan teknis bersama tim, memastikan pembagian tugas jelas, pekerjaan mengikuti prioritas, dan hasil instalasi memenuhi kebutuhan lapangan.</p>
+        <div class="skill-detail">
+          <h4>Perencanaan dan Pembagian Tugas</h4>
+          <p>Memahami target pekerjaan, menentukan urutan aktivitas, membagi area dan tanggung jawab teknisi, menyiapkan kebutuhan alat serta material, dan memastikan setiap anggota memahami metode kerja maupun standar keselamatan.</p>
+          <h4>Koordinasi Pelaksanaan</h4>
+          <p>Menghubungkan kebutuhan lapangan dengan pihak terkait, menyampaikan progres, mengatur akses area kerja, mengoordinasikan pekerjaan lintas tim, serta menyesuaikan rencana ketika terdapat kendala teknis atau perubahan kondisi lokasi.</p>
+          <h4>Pengawasan dan Quality Control</h4>
+          <p>Memeriksa kerapian instalasi, kualitas terminasi, labeling, penempatan perangkat, hasil pengujian, dan kesesuaian pekerjaan terhadap instruksi atau gambar. Temuan diperbaiki sebelum pekerjaan dinyatakan selesai.</p>
+          <h4>Pengelolaan Kendala dan Prioritas</h4>
+          <p>Mengidentifikasi pekerjaan yang menghambat aktivitas lain, menentukan prioritas berdasarkan dampak layanan dan jadwal, mengalokasikan ulang personel bila dibutuhkan, serta memastikan informasi perubahan tersampaikan kepada tim.</p>
+        </div>
+        <div class="skill-outcome"><b>HASIL YANG DITUJU</b><span>Pekerjaan lebih terkoordinasi, progres terpantau, standar kualitas terjaga, dan tanggung jawab tim lebih jelas.</span></div>
+      </article>
+
+      <article class="professional-skill-card" data-swarm-item="SKILL COMMISSIONING">
+        <span class="skill-index">04 / VALIDATION</span>
+        <h3 data-swarm-item="CONTENT HEADING">Network Testing, Commissioning & Documentation</h3>
+        <p class="skill-summary" data-swarm-item="CONTENT DETAIL">Kemampuan memastikan hasil instalasi benar-benar berfungsi melalui pengujian teknis, aktivasi layanan, verifikasi performa, dan penyusunan dokumentasi sebagai acuan operasional.</p>
+        <div class="skill-detail">
+          <h4>Testing dan Verifikasi</h4>
+          <p>Memeriksa kontinuitas dan wiremap kabel LAN, status link port, konektivitas antarperangkat, akses gateway, jalur komunikasi, kualitas koneksi wireless, serta hasil pengukuran optik pada link fiber sesuai kebutuhan pekerjaan.</p>
+          <h4>Commissioning dan Aktivasi</h4>
+          <p>Memastikan perangkat terpasang pada port yang benar, konfigurasi sesuai rencana, layanan internet dapat diakses, kamera CCTV tampil dan merekam, serta koneksi antarsegmen berjalan sebagaimana mestinya. Pengujian dilakukan pada kondisi operasional yang relevan.</p>
+          <h4>Labeling dan Mapping</h4>
+          <p>Memberi identitas pada kabel, core fiber, patch panel, port switch, perangkat, dan titik distribusi. Port mapping mencatat hubungan sumber dan tujuan koneksi sehingga proses tracing, perawatan, dan pengembangan jaringan dapat dilakukan dengan lebih cepat.</p>
+          <h4>Dokumentasi dan Handover</h4>
+          <p>Menyusun network topology diagram, as-built drawing, daftar perangkat dan material, hasil pengujian, dokumentasi foto, catatan konfigurasi yang relevan, serta laporan progres dan penyelesaian pekerjaan untuk diserahkan kepada pihak terkait.</p>
+        </div>
+        <div class="skill-outcome"><b>HASIL YANG DITUJU</b><span>Sistem tervalidasi, hasil pekerjaan dapat ditelusuri, dan informasi teknis siap digunakan untuk operasional berikutnya.</span></div>
+      </article>
     </div>
   </div>
 </section>
