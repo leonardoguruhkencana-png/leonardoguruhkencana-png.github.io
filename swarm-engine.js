@@ -10,7 +10,7 @@
   function run() {
     if (active && active.running) return active.promise;
     const st = active = {
-      running:true, speed:1, auto:true, sound:false, agents:[], tasks:[],
+      running:true, speed:1, auto:true, sound:false, agents:[], tasks:[], replicaPanels:new Set(),
       done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 2 : 4, maxAgentCount:window.matchMedia("(max-width: 700px)").matches ? 6 : 12, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
@@ -336,8 +336,48 @@
     typing.remove();
   }
 
+  async function replicateDocumentationPanel(st, panel, agentIndex) {
+    if (!panel || st.replicaPanels.has(panel)) return;
+    st.replicaPanels.add(panel);
+    const galleries = Array.from(st.stage.querySelectorAll("#project-gallery, #network-gallery"));
+    const source = galleries.find(el => el !== panel && el.classList.contains("swarm-built"));
+    if (!source) return;
+
+    const from = source.getBoundingClientRect();
+    const to = panel.getBoundingClientRect();
+    const color = st.agents[agentIndex % st.agents.length].color;
+    const copy = document.createElement("div");
+    copy.className = "leo-swarm-ghost";
+    copy.style.setProperty("--cursor-color", color);
+    Object.assign(copy.style, {
+      left:from.left+"px", top:from.top+"px",
+      width:from.width+"px", height:from.height+"px",
+      opacity:"0.82", borderStyle:"dashed",
+      transition:"left "+(520/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(520/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(520/st.speed)+"ms ease,height "+(520/st.speed)+"ms ease,opacity .3s ease"
+    });
+    copy.dataset.size = "COPY · ADAPT LAYOUT";
+    st.agentLayer.appendChild(copy);
+    status(st, "AI Agent "+(agentIndex+1)+" menyalin struktur kolom dan menyesuaikan isi dokumentasi…");
+    await move(st, agentIndex, from.left+from.width*.5, from.top+from.height*.5);
+    await wait(90/st.speed);
+    copy.style.left=to.left+"px";
+    copy.style.top=to.top+"px";
+    copy.style.width=to.width+"px";
+    copy.style.height=to.height+"px";
+    await move(st, agentIndex, to.left+to.width*.5, to.top+Math.min(45,to.height*.25));
+    await wait(560/st.speed);
+    copy.style.opacity="0";
+    await wait(180);
+    copy.remove();
+  }
+
   async function build(st, task, agentIndex) {
     if (!st.running) return;
+    const docPanel = task.el.closest && task.el.closest(".documentation-gallery");
+    if (docPanel && task.el !== docPanel) {
+      await replicateDocumentationPanel(st, docPanel, agentIndex);
+      if (!st.running) return;
+    }
     const rect = task.el.getBoundingClientRect();
     if (rect.width < 3 || rect.height < 3) {
       task.el.classList.add("swarm-built");
