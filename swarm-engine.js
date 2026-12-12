@@ -642,7 +642,6 @@
     copy.removeAttribute("data-swarm-root");
     copy.removeAttribute("data-swarm-item");
     copy.removeAttribute("data-leo-swarm-hidden");
-    copy.querySelectorAll("[data-swarm-item]").forEach(node => node.remove());
     copy.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
     copy.querySelectorAll("video,audio,iframe,script,style").forEach(node => node.remove());
 
@@ -661,6 +660,7 @@
             prop === "animation" || prop === "will-change") continue;
         target.style.setProperty(prop, cs.getPropertyValue(prop));
       }
+      target.style.setProperty("visibility", "visible", "important");
       target.style.setProperty("filter", "none", "important");
       target.style.setProperty("backdrop-filter", "none", "important");
       target.style.setProperty("box-shadow", "none", "important");
@@ -669,6 +669,8 @@
       target.style.setProperty("transition", "none", "important");
       target.style.setProperty("animation", "none", "important");
     });
+    // Keep the parent shell only; nested items are queued for their own cursor passes.
+    copy.querySelectorAll("[data-swarm-item]").forEach(node => node.remove());
 
     Object.assign(copy.style, {
       position:"fixed", left:sourceRect.left+"px", top:sourceRect.top+"px",
