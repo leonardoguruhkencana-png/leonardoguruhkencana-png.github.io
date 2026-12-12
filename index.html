@@ -2344,6 +2344,23 @@ html {
 .engineering-copy span,.toolkit-item span{color:var(--gold);font-size:10px;letter-spacing:2px}
 .engineering-copy h3,.workflow-step h3,.toolkit-item h3{font-size:17px;margin:8px 0;color:var(--white)}
 .engineering-copy p,.workflow-step p,.toolkit-item p{font-size:13px;color:var(--muted);line-height:1.8}
+.fiber-optic-copy{display:flex;flex-direction:column;gap:12px}
+.fiber-optic-copy h3{margin:0}
+.fiber-importance,.fiber-ftth,.fiber-fieldwork{padding:15px;border:1px solid var(--border);border-radius:8px;background:rgba(214,181,109,.035)}
+.fiber-optic-copy h4{font-size:13px;letter-spacing:.4px;color:var(--gold);margin:0 0 9px}
+.fiber-optic-copy ul{padding-left:17px;display:grid;gap:7px}
+.fiber-optic-copy li{font-size:12px;line-height:1.75;color:var(--muted)}
+.fiber-optic-copy li b{color:var(--white)}
+.fiber-route{display:flex;align-items:stretch;justify-content:space-between;gap:5px;margin:14px 0 10px}
+.fiber-route>div{flex:1;min-width:0;padding:9px 5px;border:1px solid var(--border);border-radius:6px;text-align:center;background:rgba(214,181,109,.045)}
+.fiber-route>div b{display:block;color:var(--gold);font-size:11px}
+.fiber-route>div small{display:block;margin-top:3px;font-size:9px;line-height:1.35;color:var(--muted)}
+.fiber-route>i{align-self:center;color:var(--gold);font-style:normal;font-size:19px}
+.fiber-optic-copy .fiber-route-note{font-size:11px}
+.fiber-takeaway{padding:15px;border-left:2px solid var(--gold);background:rgba(214,181,109,.07)}
+.fiber-takeaway>b{display:block;color:var(--gold);font-size:9px;letter-spacing:1.8px;margin-bottom:6px}
+.fiber-optic-copy .fiber-takeaway p{font-size:12px}
+@media(max-width:600px){.fiber-route{gap:3px}.fiber-route>div{padding:8px 3px}.fiber-route>div b{font-size:10px}.fiber-route>div small{font-size:8px}.fiber-route>i{font-size:15px}}
 .field-operations{background:rgba(8,8,8,.92)}
 .workflow-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
 .workflow-step{padding:22px 17px;border:1px solid var(--border);background:#141414;border-radius:9px}
@@ -3019,7 +3036,50 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
       </article>
       <article class="engineering-card" data-swarm-item="FIBER OPTIC MODULE">
         <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=85" alt="Detail teknologi dan komponen elektronik" loading="lazy">
-        <div class="engineering-copy"><span>02 / FIBER OPTIC</span><h3 data-swarm-item="CONTENT HEADING">Fiber Optic & FTTH</h3><p data-swarm-item="CONTENT DETAIL">Penarikan kabel backbone, identifikasi core, jointing, terminasi OTB, pemasangan ODP/FAT, pengukuran jalur, dan aktivasi koneksi pelanggan.</p></div>
+        <div class="engineering-copy fiber-optic-copy">
+          <span>02 / FIBER OPTIC</span>
+          <h3 data-swarm-item="CONTENT HEADING">Fiber Optic & FTTH</h3>
+          <p data-swarm-item="CONTENT DETAIL">Fiber optic merupakan media transmisi yang membawa informasi dalam bentuk pulsa cahaya melalui serat kaca atau plastik berukuran sangat halus. Teknologi ini menjadi fondasi konektivitas modern karena mampu mengirimkan data berkapasitas besar dengan kecepatan tinggi, jangkauan jauh, dan redaman sinyal yang relatif rendah.</p>
+
+          <div class="fiber-importance" data-swarm-item="FIBER OPTIC IMPORTANCE">
+            <h4>Mengapa Fiber Optic Sangat Penting?</h4>
+            <ul>
+              <li><b>Kapasitas bandwidth besar</b> — mendukung kebutuhan internet berkecepatan tinggi, streaming resolusi tinggi, cloud, video conference, dan pertukaran data skala besar.</li>
+              <li><b>Jangkauan transmisi lebih jauh</b> — sangat efektif untuk menghubungkan backbone antar-gedung, kawasan, data center, hingga jaringan antarkota.</li>
+              <li><b>Stabil dan minim interferensi elektromagnetik</b> — transmisi berbasis cahaya tidak mudah terganggu noise listrik seperti media tembaga.</li>
+              <li><b>Infrastruktur yang siap berkembang</b> — kapasitas layanan dapat ditingkatkan melalui perangkat optik yang sesuai tanpa selalu mengganti jalur kabel yang sudah terpasang.</li>
+              <li><b>Fondasi ekosistem digital</b> — menopang jaringan operator, perusahaan, sekolah, rumah sakit, industri, layanan cloud, dan komunikasi sehari-hari.</li>
+            </ul>
+          </div>
+
+          <div class="fiber-ftth" data-swarm-item="FTTH ARCHITECTURE DETAIL">
+            <h4>FTTH — Fiber To The Home</h4>
+            <p>FTTH adalah arsitektur jaringan yang membawa jalur fiber optic hingga ke lokasi pelanggan. Dengan jalur optik sampai ke rumah, koneksi tidak lagi bergantung pada kabel tembaga di segmen akses terakhir.</p>
+            <div class="fiber-route" aria-label="Alur jaringan FTTH">
+              <div><b>OLT</b><small>Perangkat pusat</small></div><i>›</i>
+              <div><b>ODF / ODC</b><small>Terminasi & distribusi</small></div><i>›</i>
+              <div><b>ODP</b><small>Titik distribusi</small></div><i>›</i>
+              <div><b>ONT</b><small>Perangkat pelanggan</small></div>
+            </div>
+            <p class="fiber-route-note">Jalur fisik umumnya menggunakan kabel feeder dan distribusi, splitter optik pasif, kabel drop, lalu berakhir di ONT/ONU pelanggan. Susunan dan istilah titik distribusi dapat berbeda sesuai desain operator.</p>
+          </div>
+
+          <div class="fiber-fieldwork" data-swarm-item="FIBER OPTIC FIELD WORK">
+            <h4>Ruang Lingkup Pekerjaan Infrastruktur</h4>
+            <ul>
+              <li>Survey jalur, perhitungan kebutuhan core, penentuan kapasitas kabel, dan pemetaan rute backbone/distribusi.</li>
+              <li>Penarikan kabel, penataan jalur, identifikasi warna/core, jointing atau fusion splicing, serta manajemen slack kabel.</li>
+              <li>Terminasi dan penataan OTB/ODF, ODC, ODP/FAT, konektor, adaptor, dan patch cord sesuai desain jaringan.</li>
+              <li>Pengujian kualitas jalur menggunakan optical power meter dan OTDR untuk memeriksa level daya, redaman, serta indikasi gangguan.</li>
+              <li>Dokumentasi hasil pengukuran, labeling core, port mapping, as-built diagram, dan aktivasi layanan pelanggan.</li>
+            </ul>
+          </div>
+
+          <div class="fiber-takeaway" data-swarm-item="FIBER OPTIC TAKEAWAY">
+            <b>THE BACKBONE OF DIGITAL CONNECTIVITY</b>
+            <p>Tanpa infrastruktur fiber optic yang dirancang dan dipelihara dengan baik, kebutuhan konektivitas masa kini—mulai dari komunikasi real-time hingga layanan berbasis cloud—akan jauh lebih sulit dipenuhi secara cepat, stabil, dan skalabel.</p>
+          </div>
+        </div>
       </article>
       <article class="engineering-card" data-swarm-item="LAN CABLING MODULE">
         <img src="https://images.unsplash.com/photo-1551703599-6b3e8379aa8d?auto=format&fit=crop&w=1000&q=85" alt="Papan sirkuit dan jalur koneksi" loading="lazy">
