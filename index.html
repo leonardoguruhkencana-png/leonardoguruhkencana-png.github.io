@@ -4013,43 +4013,8 @@ console.log("Leonardo Guruh Kencana Portfolio Ready.");
 </script>
 
 
-<script>
-/* PORTRAIT THEME TOGGLE + EXPANDING WATER RIPPLE */
-(() => {
-  const root = document.documentElement;
-  const themeColor = document.querySelector('meta[name="theme-color"]');
+<!-- Portrait theme toggle and automatic color-switch animation disabled. -->
 
-  function createWaterRipple(x, y, nextTheme) {
-    const ripple = document.createElement("div");
-    ripple.className = "theme-water-ripple " + (nextTheme === "light" ? "to-light" : "to-dark");
-    ripple.style.left = x + "px";
-    ripple.style.top = y + "px";
-    const reach = Math.ceil(Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    ));
-    ripple.style.setProperty("--ripple-scale", String(Math.max(1, reach / 22)));
-    ripple.innerHTML = '<span class="water-ring ring-one"></span><span class="water-ring ring-two"></span><span class="water-ring ring-three"></span><span class="water-glow"></span>';
-    document.body.appendChild(ripple);
-    window.setTimeout(() => ripple.remove(), 1250);
-  }
-
-  function switchTheme(photo) {
-    const next = root.dataset.theme === "light" ? "dark" : "light";
-    const rect = photo.getBoundingClientRect();
-    createWaterRipple(rect.left + rect.width / 2, rect.top + rect.height / 2, next);
-    root.dataset.theme = next;
-    if (themeColor) themeColor.setAttribute("content", next === "light" ? "#f4f4f1" : "#080808");
-    photo.setAttribute("aria-pressed", String(next === "light"));
-  }
-
-  document.addEventListener("click", event => {
-    const photo = event.target.closest(".hero-photo, .about-photo");
-    if (photo) switchTheme(photo);
-  });
-
-})();
-</script>
 
 
 
