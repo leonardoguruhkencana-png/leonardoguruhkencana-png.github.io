@@ -10,7 +10,7 @@
   function run() {
     if (active && active.running) return active.promise;
     const st = active = {
-      running:true, live:false, liveRaf:0, speed:1, auto:true, sound:false, agents:[], tasks:[], nextTaskAgent:0, replicaPanels:new Map(),
+      running:true, live:false, liveRaf:0, speed:1.5, auto:true, sound:false, agents:[], tasks:[], nextTaskAgent:0, replicaPanels:new Map(),
       done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 7 : 16, maxAgentCount:window.matchMedia("(max-width: 700px)").matches ? 8 : 18, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
@@ -96,7 +96,7 @@
 
     const hud = document.createElement("div");
     hud.id = "leo-swarm-hud";
-    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="0.9">0.9×</button><button data-speed="1" class="on">1.0×</button><button data-speed="1.2">1.2×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
+    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="1.2">1.2×</button><button data-speed="1.5" class="on">1.5×</button><button data-speed="2">2.0×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
     document.body.appendChild(hud);
     st.hud = hud;
 
@@ -489,7 +489,7 @@
     const a = st.agents[index % st.agents.length];
     const sx = a.x, sy = a.y;
     const distance = Math.hypot(x - sx, y - sy);
-    const duration = clamp(distance / (st.speed * 2.2), 220, 780);
+    const duration = clamp(distance / (st.speed * 3.0), 140, 480);
     a.el.style.opacity = "1";
     const start = performance.now();
     return new Promise(resolve => {
@@ -511,16 +511,21 @@
     if (!st.auto) return Promise.resolve();
     const safeTop = Math.max(82, innerHeight * 0.16);
     const safeBottom = innerHeight * 0.78;
-    let target = window.scrollY;
+    const current = window.scrollY;
+    const desiredTop = Math.max(0, innerHeight * 0.27);
+    // Keep the build camera moving downward between work batches.
+    const steadyDrift = Math.max(70, innerHeight * 0.13);
+    let target = current + steadyDrift;
     if (rect.top < safeTop || rect.bottom > safeBottom) {
-      const desiredTop = Math.max(0, innerHeight * 0.27);
-      target = Math.max(0, window.scrollY + rect.top - desiredTop);
+      target = Math.max(target, current + rect.top - desiredTop);
     }
-    if (Math.abs(target - window.scrollY) < 12) return Promise.resolve();
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    target = Math.min(maxScroll, target);
+    if (Math.abs(target - current) < 12) return Promise.resolve();
 
     const from = window.scrollY;
     const delta = target - from;
-    const duration = clamp(Math.abs(delta) * 0.55, 420, 1100) / Math.max(.9, st.speed);
+    const duration = clamp(Math.abs(delta) * 0.38, 220, 680) / Math.max(1, st.speed);
     const start = performance.now();
     return new Promise(resolve => {
       function frame(now) {
@@ -1195,7 +1200,7 @@
       startLiveAgents(st);
       return;
     }
-    status(st, st.agents.length + " AI Agent mulai membangun komponen portfolio.");
+    status(st, st.agents.length + " AI Agent membangun portfolio · 1.5× SPEED · AUTO SCROLL DOWN.");
     await wait(220);
 
     // Mobile and desktop use separate swarm layouts. Work is grouped only
@@ -1428,7 +1433,7 @@
       if (st.live) st.liveTimer = setTimeout(liveTeamCycle, 900);
     };
     st.agents.forEach((a,i)=>{ a.el.style.opacity=".94"; a.el.dataset.agent="AGENT-"+String(i+1).padStart(2,"0"); pickTarget(a,i); });
-    if(st.hud){ const controls=st.hud.querySelector(".swarm-controls"); if(controls) controls.innerHTML='<button data-live="1" class="on">AI AGENTS ONLINE</button><button data-speed="0.8">SLOW</button><button data-speed="1" class="on">NORMAL</button><button data-speed="1.35">FAST</button>'; status(st,minimum+" AI AGENTS ONLINE · tim melakukan copy, hand-off, typing, dan quality check."); }
+    if(st.hud){ const controls=st.hud.querySelector(".swarm-controls"); if(controls) controls.innerHTML='<button data-live="1" class="on">AI AGENTS ONLINE</button><button data-speed="1.2">NORMAL</button><button data-speed="1.5" class="on">FAST</button><button data-speed="2">TURBO</button>'; status(st,minimum+" AI AGENTS ONLINE · tim melakukan copy, hand-off, typing, dan quality check."); }
     const frame=()=>{
       if(!st.live||!st.agentLayer||!st.agentLayer.isConnected)return;
       const now=performance.now();
