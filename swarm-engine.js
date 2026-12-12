@@ -216,7 +216,7 @@
         el = document.createElement("div");
         el.className = "leo-swarm-cursor";
         el.style.setProperty("--cursor-color", colors[i]);
-        el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + color + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+        el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + colors[i % colors.length] + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
       el.dataset.agent = "AGENT-" + String(i+1).padStart(2,"0");
         st.agentLayer.appendChild(el);
         x = innerWidth * (0.08 + (i % 4) * 0.27);
@@ -244,7 +244,8 @@
       const color = colors[i % colors.length];
       el.className = "leo-swarm-cursor";
       el.style.setProperty("--cursor-color", color);
-      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + color + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      el.dataset.agent = "AGENT-" + String(i+1).padStart(2,"0");
       el.style.opacity = "0";
       st.agentLayer.appendChild(el);
       const x = innerWidth * (0.12 + (i % 4) * 0.22);
@@ -1306,6 +1307,9 @@
     }
 
     if (!st.running) return;
+    document.body.classList.remove("leo-swarm-running");
+    document.querySelectorAll("[data-leo-swarm-hidden]").forEach(el => el.removeAttribute("data-leo-swarm-hidden"));
+    if (st.stage) { st.stage.remove(); st.stage = null; }
     status(st, "PORTFOLIO ONLINE · AI AGENTS MELANJUTKAN EKSPLORASI VISUAL.");
     if (st.finish) st.finish.remove();
     startLiveAgents(st);
