@@ -10,8 +10,8 @@
   function run() {
     if (active && active.running) return active.promise;
     const st = active = {
-      running:true, speed:1.2, auto:true, sound:false, agents:[], tasks:[],
-      done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 4 : 12, stage:null, agentLayer:null, hud:null, finish:null
+      running:true, speed:1, auto:true, sound:false, agents:[], tasks:[],
+      done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 2 : 4, maxAgentCount:window.matchMedia("(max-width: 700px)").matches ? 6 : 12, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
       console.error("Leo Swarm:", err);
@@ -72,7 +72,7 @@
 
     const hud = document.createElement("div");
     hud.id = "leo-swarm-hud";
-    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="1.2" class="on">1.2×</button><button data-speed="1.5">1.5×</button><button data-speed="2">2×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
+    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="0.9">0.9×</button><button data-speed="1" class="on">1.0×</button><button data-speed="1.2">1.2×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
     document.body.appendChild(hud);
     st.hud = hud;
 
@@ -210,7 +210,7 @@
         y = innerHeight * (0.18 + Math.floor(i / 4) * 0.25);
         el.style.transform = "translate3d(" + x + "px," + y + "px,0)";
       }
-      st.agents.push({el, x, y, color:colors[i]});
+      st.agents.push({el, x, y, color:colors[i % colors.length]});
     }
     if (handoff && handoff.overlay) {
       handoff.cursors.slice(st.agentCount).forEach(cursor => cursor.el.remove());
@@ -220,11 +220,38 @@
     }
   }
 
+  function growSwarm(st) {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const progress = clamp(window.scrollY / maxScroll, 0, 1);
+    const desired = Math.min(
+      st.maxAgentCount,
+      st.agentCount + Math.floor(progress * (st.maxAgentCount - st.agentCount) * 1.35)
+    );
+    while (st.agents.length < desired) {
+      const i = st.agents.length;
+      const el = document.createElement("div");
+      const color = colors[i % colors.length];
+      el.className = "leo-swarm-cursor";
+      el.style.setProperty("--cursor-color", color);
+      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      el.style.opacity = "0";
+      st.agentLayer.appendChild(el);
+      const x = innerWidth * (0.12 + (i % 4) * 0.22);
+      const y = innerHeight * (0.2 + Math.floor(i / 4) * 0.18);
+      el.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+      st.agents.push({el, x, y, color});
+    }
+    if (st.hud) {
+      const label = st.hud.querySelector("#leo-swarm-status");
+      if (label) label.textContent = st.agents.length + " AI Agent aktif · " + Math.round(progress * 100) + "% halaman dijelajahi";
+    }
+  }
+
   function move(st, index, x, y) {
     const a = st.agents[index % st.agents.length];
     const sx = a.x, sy = a.y;
     const distance = Math.hypot(x - sx, y - sy);
-    const duration = clamp(distance / (st.speed * 2.8), 140, 650);
+    const duration = clamp(distance / (st.speed * 2.2), 220, 780);
     a.el.style.opacity = "1";
     const start = performance.now();
     return new Promise(resolve => {
@@ -255,7 +282,7 @@
 
     const from = window.scrollY;
     const delta = target - from;
-    const duration = clamp(Math.abs(delta) * 0.42, 240, 620) / Math.max(.8, st.speed);
+    const duration = clamp(Math.abs(delta) * 0.55, 420, 1100) / Math.max(.9, st.speed);
     const start = performance.now();
     return new Promise(resolve => {
       function frame(now) {
@@ -341,10 +368,14 @@
 
     task.el.classList.add("swarm-built");
     st.done++;
+    // A completed agent leaves the canvas until it receives another component.
+    a.el.style.transition = "opacity .24s ease";
+    a.el.style.opacity = "0";
     const bar = st.hud.querySelector(".swarm-bar i");
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
-    status(st, "Swarm sedang menyusun komposisi visual · " + st.done + " / " + st.total);
+    status(st, "Swarm aktif " + st.agents.length + " AI Agent · " + Math.round(st.done / st.total * 100) + "% selesai");
     if (st.sound) beep(st);
+    await wait(190);
   }
 
   function beep(st) {
@@ -389,7 +420,7 @@
       status(st, "Komponen belum ditandai untuk rebuild.");
       return;
     }
-    status(st, (st.mobile ? "4 swarm agents" : "12 swarm agents") + " · bekerja kolaboratif menyusun design.");
+    status(st, st.agents.length + " AI Agent mulai membangun komponen portfolio.");
     await wait(220);
 
     // Mobile and desktop use separate swarm layouts. Work is grouped only
@@ -400,6 +431,7 @@
       const first = pending[0];
       await scrollToTask(st, first.el.getBoundingClientRect());
       if (!st.running) break;
+      growSwarm(st);
 
       const topLimit = Math.max(18, innerHeight * 0.08);
       const bottomLimit = innerHeight * (st.mobile ? 0.82 : 0.88);
@@ -407,7 +439,7 @@
       const batch = [];
       // Keep several rounds of work in the shared queue so fast agents can
       // claim another component immediately instead of stopping after one item.
-      const queueCapacity = st.agentCount * 6;
+      const queueCapacity = st.agents.length * 6;
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
 
@@ -451,7 +483,7 @@
       // component. A cursor that finishes immediately claims more work;
       // no fixed component ownership or role assignment is used.
       let nextIndex = 0;
-      const workers = st.agentCount;
+      const workers = st.agents.length;
       await Promise.all(Array.from({length:workers}, async (_, agentIndex) => {
         while (st.running) {
           const task = batch[nextIndex++];
