@@ -3952,10 +3952,52 @@ async function enterWebsite() {
     behavior: "instant"
   });
 
-  const rebuilding = startMultiCursorBuild();
-  // Swarm run() synchronously hides the original profile roots.
+  // Reveal the real portfolio first. The animation engine must never own
+  // the page's visibility or keep the visitor behind the loading screen.
   document.body.classList.remove("leo-init-loading");
-  await rebuilding;
+  const loader = document.getElementById("swarm-init-loader");
+  if (loader) loader.remove();
+  document.querySelectorAll("[data-leo-swarm-hidden]").forEach(el => el.removeAttribute("data-leo-swarm-hidden"));
+  document.querySelectorAll("[data-swarm-root]").forEach(el => {
+    el.style.removeProperty("visibility");
+    el.style.removeProperty("opacity");
+    el.style.removeProperty("pointer-events");
+  });
+
+  // Start the swarm after the browser has painted the portfolio. If the
+  // animation engine stalls, force-clean its temporary layers and keep the
+  // actual website usable.
+  requestAnimationFrame(() => {
+    const buildTask = startMultiCursorBuild();
+    const watchdog = setTimeout(() => {
+      document.body.classList.remove("leo-init-loading", "leo-swarm-running");
+      document.getElementById("swarm-init-loader")?.remove();
+      document.getElementById("leo-swarm-stage")?.remove();
+      document.getElementById("leo-swarm-agents")?.remove();
+      document.getElementById("leo-swarm-hud")?.remove();
+      document.querySelectorAll("[data-leo-swarm-hidden]").forEach(el => el.removeAttribute("data-leo-swarm-hidden"));
+      document.querySelectorAll("[data-swarm-root]").forEach(el => {
+        el.style.removeProperty("visibility");
+        el.style.removeProperty("opacity");
+        el.style.removeProperty("pointer-events");
+      });
+      console.warn("Leo Swarm watchdog: portfolio restored after animation timeout.");
+    }, 18000);
+    Promise.resolve(buildTask).catch(err => {
+      console.error("Swarm build failed:", err);
+      document.body.classList.remove("leo-init-loading", "leo-swarm-running");
+      document.getElementById("swarm-init-loader")?.remove();
+      document.getElementById("leo-swarm-stage")?.remove();
+      document.getElementById("leo-swarm-agents")?.remove();
+      document.getElementById("leo-swarm-hud")?.remove();
+      document.querySelectorAll("[data-leo-swarm-hidden]").forEach(el => el.removeAttribute("data-leo-swarm-hidden"));
+      document.querySelectorAll("[data-swarm-root]").forEach(el => {
+        el.style.removeProperty("visibility");
+        el.style.removeProperty("opacity");
+        el.style.removeProperty("pointer-events");
+      });
+    }).finally(() => clearTimeout(watchdog));
+  });
 }
 
 /* 9. SWARM REBUILD — responsive independent engine */
