@@ -3140,8 +3140,13 @@ async function startMultiCursorBuild() {
     await pause(260);
     frame.classList.remove("active");
   };
+  const exposeCanvas = el => {
+    const canvas = el && el.closest("header, section, footer");
+    if (canvas) canvas.classList.add("build-visible");
+  };
   const reveal = async (agent, el, label) => {
     if (!el) return;
+    exposeCanvas(el);
     const r = rectOf(el);
     if (!r || r.width < 1 || r.height < 1) return;
     const p = await arrive(agent, el);
@@ -3165,6 +3170,7 @@ async function startMultiCursorBuild() {
   };
   const drawFrame = async (agent, target, label) => {
     if (!target) return;
+    exposeCanvas(target);
     const r = rectOf(target);
     if (!r || r.width < 2 || r.height < 2) return;
     const x = Math.max(8, r.left), y = Math.max(70, r.top);
