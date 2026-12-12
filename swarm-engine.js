@@ -32,7 +32,7 @@
     style.textContent = [
       "#leo-swarm-hud{border-color:#d6b56d88;background:rgba(4,13,27,.96);box-shadow:0 10px 35px #000a,0 0 22px #d6b56d22}",
       "#leo-swarm-hud strong{color:#f0d99c}",
-      "#leo-swarm-hud button,#leo-swarm-finish button{border-color:#d6b56d88;background:#07182a;color:#8ceeff}",
+      "#leo-swarm-hud button,#leo-swarm-finish button{border-color:#d6b56d88;background:#151515;color:#f0d99c}",
       "#leo-swarm-hud button.on{background:#d6b56d;color:#04101b}",
       "#leo-swarm-hud .swarm-bar i{background:#d6b56d;box-shadow:0 0 10px #d6b56d}",
       "#leo-swarm-finish>div{border-color:#d6b56d88;background:#061326f2}",
@@ -228,7 +228,7 @@
         el = document.createElement("div");
         el.className = "leo-swarm-cursor";
         el.style.setProperty("--cursor-color", colors[i]);
-        el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + colors[i % colors.length] + '" stroke="#06111f" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+        el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="' + colors[i % colors.length] + '" stroke="#080808" stroke-width="1.5" stroke-linejoin="round"/></svg>';
         el.style.opacity = "1";
         el.dataset.agent = "AGENT-" + String(i+1).padStart(2,"0");
         st.agentLayer.appendChild(el);
@@ -489,7 +489,7 @@
     const a = st.agents[index % st.agents.length];
     const sx = a.x, sy = a.y;
     const distance = Math.hypot(x - sx, y - sy);
-    const duration = clamp(distance / (st.speed * 3.0), 140, 480);
+    const duration = clamp(distance / (st.speed * 2.45), 180, 620);
     a.el.style.opacity = "1";
     const start = performance.now();
     return new Promise(resolve => {
@@ -972,7 +972,7 @@
       outlineOffset:"2px", borderRadius:computed.borderRadius,
       boxShadow:"0 0 7px "+agent.color+"44",
       transform:"none", transformOrigin:"top left",
-      transition:"left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms ease,height "+(560/st.speed)+"ms ease,opacity .2s ease"
+      transition:"left "+(820/st.speed)+"ms cubic-bezier(.22,1,.36,1),top "+(820/st.speed)+"ms cubic-bezier(.22,1,.36,1),width "+(820/st.speed)+"ms cubic-bezier(.22,1,.36,1),height "+(820/st.speed)+"ms cubic-bezier(.22,1,.36,1),opacity .28s ease"
     });
     copy.setAttribute("aria-hidden","true");
     st.agentLayer.appendChild(copy);
@@ -999,10 +999,10 @@
     const cursorTargetY = sourceY + dy * travel;
     await Promise.all([
       move(st, copyAgentIndex, cursorTargetX, cursorTargetY),
-      wait(590 / st.speed)
+      wait(850 / st.speed)
     ]);
     // Let the clone visibly settle at the exact destination before fading it.
-    await wait(90 / st.speed);
+    await wait(120 / st.speed);
     copy.style.opacity = "0";
     await wait(210);
     copy.remove();
