@@ -35,6 +35,7 @@
       ".leo-swarm-cursor{position:absolute;left:0;top:0;width:20px;height:28px;will-change:transform;filter:none;opacity:0}",
       ".leo-swarm-cursor svg{width:20px;height:28px;display:block}",
       ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.10);box-shadow:none;filter:none;pointer-events:none}",
+      ".leo-swarm-copy-in-motion,.leo-swarm-copy-in-motion *,.leo-swarm-copy-in-motion:before,.leo-swarm-copy-in-motion:after,.leo-swarm-copy-in-motion *:before,.leo-swarm-copy-in-motion *:after{filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important;animation:none!important}",
       ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;box-shadow:none;filter:none;border-radius:0;background:transparent;will-change:left,top,width,height}",
       ".leo-swarm-ghost:after{content:attr(data-size);position:absolute;right:0;top:-19px;padding:3px 5px;background:var(--cursor-color);color:#080808;font:700 9px Arial;white-space:nowrap}",
       ".leo-swarm-typing{position:fixed;z-index:2147482601;white-space:pre-wrap;overflow:hidden;pointer-events:none;padding:1px 3px;background:rgba(8,8,8,.94);border-left:1px solid var(--cursor-color)}",
@@ -643,7 +644,6 @@
     copy.removeAttribute("data-swarm-item");
     copy.removeAttribute("data-leo-swarm-hidden");
     copy.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
-    copy.querySelectorAll("video,audio,iframe,script,style").forEach(node => node.remove());
 
     // Preserve the source's real rendered appearance while removing every
     // blur, filter, shadow and fade from the moving copy.
@@ -669,8 +669,10 @@
       target.style.setProperty("transition", "none", "important");
       target.style.setProperty("animation", "none", "important");
     });
+    // Remove non-visual/media nodes only after source/clone style pairing.
+    copy.querySelectorAll("video,audio,iframe,script,style,[data-swarm-item]").forEach(node => node.remove());
+    copy.classList.add("leo-swarm-copy-in-motion");
     // Keep the parent shell only; nested items are queued for their own cursor passes.
-    copy.querySelectorAll("[data-swarm-item]").forEach(node => node.remove());
 
     Object.assign(copy.style, {
       position:"fixed", left:sourceRect.left+"px", top:sourceRect.top+"px",
