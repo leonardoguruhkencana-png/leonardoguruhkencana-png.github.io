@@ -849,25 +849,43 @@
     const aboutParagraphIndex = isAboutParagraph ? aboutParagraphs.indexOf(el) : -1;
     const skipAboutOutline = isAboutParagraph && aboutParagraphIndex > 0;
 
-    // Paragraph 1 gets the initial directing outline. Paragraphs 2 and 3
-    // continue on the same cursor: move down to the next line and type,
-    // without drawing another box or guide line.
+    // A parent column is directed only once. After its frame is drawn, the
+    // real column becomes visible and child cursors work inside it directly.
+    // Descendant tasks never draw another outline over the same column.
+    let ancestor = el.parentElement;
+    let insideDirectedColumn = false;
+    while (ancestor && ancestor !== st.stage) {
+      if (ancestor.matches && ancestor.matches("[data-swarm-item].swarm-directed")) {
+        insideDirectedColumn = true;
+        break;
+      }
+      ancestor = ancestor.parentElement;
+    }
+    const skipNestedOutline = insideDirectedColumn;
+    const shouldDrawOutline = !skipAboutOutline && !skipNestedOutline;
+
     await move(st, agentIndex, x, y);
     if (!st.running) return;
-    if (!skipAboutOutline) {
+    if (shouldDrawOutline) {
       const box = ghost(st, frameLeft, frameTop, w, h, a.color);
       await move(st, agentIndex, right, bottom);
       await wait(80 / st.speed);
       box.remove();
+      el.classList.add("swarm-directed");
     } else {
       await wait(45 / st.speed);
     }
 
     if (!st.running) return;
 
-    // The cursor designs only the outline first. The real authored element
-    // stays hidden until the cursor reaches and directs that exact target.
-    if (!st.running) return;
+    // Reveal structural columns immediately after their one-time outline.
+    // Their child elements remain independently hidden and are built by
+    // other cursors inside the now-visible, solid column.
+    const isStructural = !el.matches ||
+      !el.matches("img,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
+    if (shouldDrawOutline && isStructural) {
+      el.classList.add("swarm-built");
+    }
 
     if (el.matches && el.matches("img")) {
       const target = el.getBoundingClientRect();
