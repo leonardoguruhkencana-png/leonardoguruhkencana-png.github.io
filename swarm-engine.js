@@ -442,14 +442,17 @@
     const el = document.createElement("div");
     el.className = "leo-swarm-ghost";
     el.style.setProperty("--cursor-color", color);
-    Object.assign(el.style, {left:x+"px",top:y+"px",width:"1px",height:"1px"});
-    el.dataset.size = "0 × 0";
+    Object.assign(el.style, {
+      left:x+"px", top:y+"px", width:w+"px", height:h+"px",
+      clipPath:"inset(0 0 100% 0)",
+      background:"linear-gradient(180deg,rgba(130,130,130,.16),rgba(130,130,130,.06))"
+    });
+    el.dataset.size = Math.round(w) + " × " + Math.round(h);
     st.agentLayer.appendChild(el);
+    const duration = clamp(h / (st.speed * 2.2), 220, 780);
     requestAnimationFrame(() => {
-      el.style.transition = "width " + (190 / st.speed) + "ms cubic-bezier(.2,.8,.2,1),height " + (270 / st.speed) + "ms cubic-bezier(.2,.8,.2,1)";
-      el.style.width = w + "px";
-      el.style.height = h + "px";
-      el.dataset.size = Math.round(w) + " × " + Math.round(h);
+      el.style.transition = "clip-path " + duration + "ms cubic-bezier(.2,.65,.25,1)";
+      el.style.clipPath = "inset(0 0 0 0)";
     });
     return el;
   }
@@ -647,14 +650,11 @@
     await move(st, agentIndex, x, y);
     if (!st.running) return;
     const box = ghost(st, x, y, w, h, a.color);
-    await wait(90 / st.speed);
 
-    // Trace the component perimeter so the cursor visibly directs the whole
-    // container, not just a diagonal line through its contents.
-    await move(st, agentIndex, clamp(right, 2, innerWidth - 2), y);
-    await move(st, agentIndex, clamp(right, 2, innerWidth - 2), clamp(bottom, 2, innerHeight - 2));
+    // A single downward directing gesture reveals the complete frame from
+    // top to bottom; the cursor does not orbit or trace all four corners.
     await move(st, agentIndex, x, clamp(bottom, 2, innerHeight - 2));
-    await move(st, agentIndex, x, y);
+    await wait(80 / st.speed);
     box.remove();
 
     if (!st.running) return;
