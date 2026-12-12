@@ -247,14 +247,14 @@
   }
 
   async function animateAboutNameAlongsideTheme(st, clickAgentIndex) {
-    const name = st.stage.querySelector(".about-content h3");
+    const name = st.stage.querySelector(".hero-text h1 .gold") || st.stage.querySelector(".hero-text h1");
     if (!name || name.classList.contains("swarm-built") || st.agents.length < 2) return;
     const nameAgentIndex = (clickAgentIndex + 1) % st.agents.length;
     const agent = st.agents[nameAgentIndex];
     const rect = name.getBoundingClientRect();
     const left = clamp(rect.left, 2, Math.max(2, innerWidth - 2));
     const top = clamp(rect.top, 2, Math.max(2, innerHeight - 2));
-    status(st, "Cursor kedua bekerja khusus pada nama Leonardo Guruh Kencana, terpisah dari cursor klik tema.");
+    status(st, "Cursor kedua sedang mengetik GURUH KENCANA pada judul utama, terpisah dari cursor klik tema.");
     await move(st, nameAgentIndex, left, top);
     if (!st.running) return;
     const frame = ghost(st, left, top, Math.max(3,rect.width), Math.max(3,rect.height), agent.color);
@@ -266,7 +266,7 @@
     st.done++;
     const bar = st.hud.querySelector(".swarm-bar i");
     if (bar) bar.style.width = (st.done / st.total * 100) + "%";
-    status(st, "Nama Leonardo Guruh Kencana selesai dikerjakan oleh cursor tersendiri.");
+    status(st, "Tulisan GURUH KENCANA selesai diketik oleh cursor tersendiri.");
   }
 
   async function demonstrateThemeSwitch(st, agentIndex = 0) {
@@ -741,8 +741,8 @@
         const bar = st.hud.querySelector(".swarm-bar i");
         if (bar) bar.style.width = (st.done / st.total * 100) + "%";
         status(st, "AI Agent " + (agentIndex + 1) + " menempatkan foto asli sesuai ukuran komponennya.");
-        // Start the B/W tutorial only after the real portrait has been placed.
-        if (el.matches(".about-photo") && !st.themeTutorialDone) {
+        // Start the B/W tutorial immediately after the FIRST hero portrait is placed.
+        if (el.matches(".hero-photo") && !st.themeTutorialDone) {
           st.themeTutorialDone = true;
           await demonstrateThemeSwitch(st, agentIndex);
         }
