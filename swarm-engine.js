@@ -789,6 +789,38 @@
       el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker"));
   }
 
+  function swarmTextScope(el) {
+    if (!el || !el.closest) return null;
+    return el.closest(".fiber-ftth,.fiber-importance,.fiber-fieldwork,.engineering-card,.skill-item,.card-detail,.card,.timeline-item,.about-content,.hero-content,.project-work-notes,.project-box,.documentation-gallery,.instagram-profile,.contact-buttons .btn,.section-heading");
+  }
+
+  function previousBuiltTextInScope(st, target) {
+    const scope = swarmTextScope(target);
+    if (!scope) return null;
+    const candidates = Array.from(scope.querySelectorAll("*")).filter(node =>
+      node !== target &&
+      isSwarmTextTarget(node) &&
+      node.classList.contains("swarm-built") &&
+      (node.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)
+    );
+    return candidates[candidates.length - 1] || null;
+  }
+
+  function previousBuiltComponentInColumn(target) {
+    const parent = target && target.parentElement;
+    if (!parent) return null;
+    const siblings = Array.from(parent.children);
+    const index = siblings.indexOf(target);
+    for (let i = index - 1; i >= 0; i--) {
+      const candidate = siblings[i];
+      if (candidate.hasAttribute("data-swarm-item") &&
+          !isSwarmTextTarget(candidate) &&
+          !candidate.matches("img") &&
+          candidate.classList.contains("swarm-built")) return candidate;
+    }
+    return null;
+  }
+
   async function replicateLayoutFromPrevious(st, target, agentIndex) {
     if (!target || !st.agents[agentIndex]) return;
     let source = null;
@@ -796,31 +828,17 @@
     const isAboutParagraph = target.matches(".about-content p");
 
     if (isSwarmTextTarget(target)) {
-      // Every text item after the first one inherits a real translucent copy
-      // from the nearest previously completed text item in visual task order.
-      // The hero name is intentionally the first text task and starts clean.
-      const targetIndex = st.tasks.findIndex(task => task.el === target);
-      for (let i = targetIndex - 1; i >= 0; i--) {
-        const candidate = st.tasks[i].el;
-        if (isSwarmTextTarget(candidate) && candidate.classList.contains("swarm-built")) {
-          source = candidate;
-          break;
-        }
-      }
+      // Text is copied only from an already-built text node inside the same
+      // nearest component/column. No cross-section or global text hand-off.
+      source = previousBuiltTextInScope(st, target);
       if (!source) return;
-      label = isAboutParagraph ? "PARAGRAPH" : "TEXT";
+      label = isAboutParagraph ? "LOCAL PARAGRAPH" : "LOCAL COMPONENT TEXT";
     } else {
-      const parent = target.parentElement;
-      if (!parent) return;
-      const siblings = Array.from(parent.children).filter(el =>
-        el !== target &&
-        (el.classList.contains("card") === target.classList.contains("card")) &&
-        (el.classList.contains("documentation-gallery") === target.classList.contains("documentation-gallery"))
-      );
-      const targetPosition = Array.from(parent.children).indexOf(target);
-      source = siblings.filter(el => Array.from(parent.children).indexOf(el) < targetPosition).slice(-1)[0] || target.previousElementSibling;
-      label = target.classList.contains("documentation-gallery") ? "DOCUMENTATION COLUMN" :
-        target.classList.contains("card") ? "PROFILE CARD" : "LAYOUT COLUMN";
+      // Structural components copy from the preceding completed component
+      // in their own column, so each column develops its own copy lineage.
+      source = previousBuiltComponentInColumn(target);
+      if (!source) return;
+      label = target.getAttribute("data-swarm-item") || "LOCAL COMPONENT";
     }
 
     if (!source || !source.classList.contains("swarm-built")) return;
@@ -912,13 +930,6 @@
     }
     const a = st.agents[agentIndex];
     const isTextTarget = isSwarmTextTarget(el);
-    if (isTextTarget) {
-      // The dedicated secondary cursor transfers the previous text object;
-      // the assigned cursor remains free to build/type the destination.
-      void replicateLayoutFromPrevious(st, el, agentIndex);
-    } else if (el.matches && el.matches(".card, .documentation-gallery")) {
-      void replicateLayoutFromPrevious(st, el, agentIndex);
-    }
     // Draw a temporary guide line around the target without exposing the component. This prevents the
     // lead cursor from being clamped to the bottom of the screen while the
     // outline still represents a much taller off-screen element.
@@ -977,6 +988,13 @@
       !el.matches("img,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
     if (isStructural) {
       el.classList.add("swarm-built");
+    }
+
+    // Start the drag-copy only after this target's own outline is complete.
+    // Text copies stay within their nearest component; structural copies stay
+    // within the same column and never borrow a source from another section.
+    if (isTextTarget || (isStructural && el.hasAttribute("data-swarm-item") && !el.matches("img"))) {
+      void replicateLayoutFromPrevious(st, el, agentIndex);
     }
 
     if (el.matches && el.matches("img")) {
