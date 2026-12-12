@@ -2423,8 +2423,10 @@ html {
 @media(max-width:600px){.engineering-grid,.toolkit-grid,.field-photo-row,.social-layout{grid-template-columns:1fr}.workflow-grid{grid-template-columns:1fr 1fr}.engineering-card img{height:170px}.field-photo-row img{height:210px}.social-photo{height:220px}.social-layout{gap:18px}}
 
 
-/* Keep the portfolio profile hidden from the Initialize click until Swarm takes ownership. */
-body.leo-init-loading>[data-swarm-root]{visibility:hidden!important;}
+/* Hard-cut every page layer during initialization: only the loader may be visible. */
+body.leo-init-loading{background:#050505!important;overflow:hidden!important;}
+body.leo-init-loading> :not(#swarm-init-loader){visibility:hidden!important;opacity:0!important;pointer-events:none!important;}
+body.leo-init-loading>#swarm-init-loader{visibility:visible!important;opacity:1!important;}
 
 /* SWARM INITIALIZATION LOADER */
 #swarm-init-loader{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#211b10 0%,#100e0b 38%,#050505 78%);color:#f5f0e5;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s;overflow:hidden;isolation:isolate}
@@ -3516,7 +3518,7 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
 </div>
 
 
-<script src="swarm-engine.js?v=swarm-20261212-25"></script>
+<script src="swarm-engine.js?v=swarm-20261212-26"></script>
 <script>
 /* =========================================
    LEONARDO GURUH KENCANA
