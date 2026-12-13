@@ -574,16 +574,16 @@
     return box;
   }
 
-  async function typeLayer(st, task, x, y, width, height, color) {
-    const text = (task.el.innerText || task.el.textContent || "").trim().replace(/\s+/g, " ");
+  async function typeTextLayer(st, text, element, rect, color) {
+    text = (text || "").trim().replace(/\s+/g, " ");
     if (!text || text.length > 420) return;
-    const cs = getComputedStyle(task.el);
+    const cs = getComputedStyle(element);
     const typing = document.createElement("div");
     typing.className = "leo-swarm-typing";
     typing.style.setProperty("--cursor-color", color);
     Object.assign(typing.style, {
-      left:x+"px", top:y+"px", width:Math.max(50, Math.min(width, innerWidth-x))+"px",
-      maxHeight:Math.max(24,height)+"px", color:cs.color, font:cs.font,
+      left:rect.left+"px", top:rect.top+"px", width:Math.max(50, Math.min(rect.width, innerWidth-rect.left))+"px",
+      maxHeight:Math.max(24,rect.height)+"px", color:cs.color, font:cs.font,
       lineHeight:cs.lineHeight, letterSpacing:cs.letterSpacing
     });
     st.agentLayer.appendChild(typing);
@@ -595,6 +595,46 @@
     typing.textContent = text;
     await wait(25 / st.speed);
     typing.remove();
+  }
+
+  async function typeLayer(st, task, x, y, width, height, color) {
+    const text = (task.el.innerText || task.el.textContent || "").trim().replace(/\\s+/g, " ");
+    await typeTextLayer(st, text, task.el, {left:x,top:y,width,height}, color);
+  }
+
+  async function buildHeroName(st, name, leadIndex) {
+    const nodes = Array.from(name.childNodes).filter(node =>
+      node.nodeType === Node.TEXT_NODE && node.textContent.trim()
+    );
+    const firstText = nodes[0];
+    const second = name.querySelector("span");
+    if (!firstText || !second || st.agents.length < 2) return false;
+    const firstRange = document.createRange();
+    firstRange.selectNodeContents(firstText);
+    const firstRect = firstRange.getBoundingClientRect();
+    const secondRect = second.getBoundingClientRect();
+    const lead = st.agents[leadIndex];
+    const copyIndex = (leadIndex + 1) % st.agents.length;
+    const copier = st.agents[copyIndex];
+
+    status(st, "Cursor pertama mengetik LEONARDO pada baris nama utama.");
+    await move(st, leadIndex, clamp(firstRect.left,8,innerWidth-8), clamp(firstRect.top,8,innerHeight-8));
+    await typeTextLayer(st, "LEONARDO", name, firstRect, lead.color);
+    if (!st.running) return true;
+
+    // Cursor kedua visibly copies the completed first line before continuing
+    // on the separate second line; other component workers remain independent.
+    status(st, "Cursor kedua menyalin teks LEONARDO, lalu melanjutkan GURUH KENCANA.");
+    await move(st, copyIndex, clamp(firstRect.left,8,innerWidth-8), clamp(firstRect.top,8,innerHeight-8));
+    const copied = ghost(st, firstRect.left, firstRect.top, Math.max(8,firstRect.width), Math.max(8,firstRect.height), copier.color);
+    await move(st, copyIndex, clamp(firstRect.right,8,innerWidth-8), clamp(firstRect.bottom,8,innerHeight-8));
+    await wait(75/st.speed);
+    copied.remove();
+    await move(st, copyIndex, clamp(secondRect.left,8,innerWidth-8), clamp(secondRect.top,8,innerHeight-8));
+    await typeTextLayer(st, "GURUH KENCANA", second, secondRect, copier.color);
+    name.classList.add("swarm-built");
+    name.querySelectorAll("[data-swarm-item]").forEach(child => child.classList.add("swarm-built"));
+    return true;
   }
 
   async function replicateDocumentationPanel(st, panel, agentIndex) {
@@ -893,6 +933,17 @@
     }
 
     const isAboutParagraph = el.matches && el.matches(".about-content p");
+    const isHeroName = el.matches && el.matches(".hero-text h1");
+    if (isHeroName) {
+      const completed = await buildHeroName(st, el, agentIndex);
+      if (completed) {
+        st.done++;
+        const bar = st.hud.querySelector(".swarm-bar i");
+        if (bar) bar.style.width = (st.done / st.total * 100) + "%";
+        status(st, "Nama utama selesai: LEONARDO disusun cursor pertama, GURUH KENCANA dilanjutkan cursor kedua.");
+        return;
+      }
+    }
     // Keep one cursor for the complete About paragraph sequence. It finishes
     // paragraph 1, travels downward, then types paragraph 2 and paragraph 3.
     if (isAboutParagraph) {
@@ -1131,11 +1182,28 @@
         await build(st, task, 0);
         continue;
       }
-      // Scale the visible swarm to the number of independent components.
-      // More separate components in the viewport means more active cursors.
-      growSwarm(st, Math.min(st.maxAgentCount, batch.length));
-      const workers = Math.min(st.agents.length, batch.length);
-      await Promise.all(batch.map((task, index) => build(st, task, index % workers)));
+      // Scale the visible swarm to the actual workload. The hero name gets
+      // one additional dedicated copier so its two-line handoff never borrows
+      // a cursor assigned to another component.
+      const heroNameIndex = batch.findIndex(task => task.el.matches && task.el.matches(".hero-text h1"));
+      const dedicated = heroNameIndex >= 0 ? 1 : 0;
+      const requested = Math.min(st.maxAgentCount, batch.length + dedicated);
+      growSwarm(st, requested);
+      const workers = Math.min(st.agents.length, requested);
+      st.agents.forEach((agent, index) => {
+        agent.el.style.transition = "opacity .18s ease";
+        agent.el.style.opacity = index < workers ? "1" : "0";
+      });
+      if (heroNameIndex >= 0 && workers >= 2) {
+        let otherWorker = 2;
+        const jobs = batch.map((task, index) => {
+          if (index === heroNameIndex) return build(st, task, 0);
+          return build(st, task, otherWorker++);
+        });
+        await Promise.all(jobs);
+      } else {
+        await Promise.all(batch.map((task, index) => build(st, task, index % workers)));
+      }
     }
 
     if (!st.running) return;
