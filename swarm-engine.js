@@ -498,6 +498,7 @@
   function startIndependentAutoScroll(st) {
     let last = 0;
     let lastScrollY = window.scrollY;
+    let copyScrollOffset = 0;
     const pixelsPerSecond = 22; // steady, uninterrupted travel from the top to the page bottom
     const tick = now => {
       if (!st.running) return;
@@ -513,11 +514,18 @@
       const currentScrollY = window.scrollY;
       const scrollDelta = currentScrollY - lastScrollY;
       if (Math.abs(scrollDelta) > 0.01) {
+        copyScrollOffset -= scrollDelta;
         st.agents.forEach(agent => {
           if (!agent.moving && agent.el && agent.el.isConnected) {
             agent.y -= scrollDelta;
             agent.el.style.transform = "translate3d(" + agent.x + "px," + agent.y + "px,0)";
           }
+        });
+        // Generic drag-copy previews use fixed positioning too; shift them by
+        // the same scroll delta. About paragraph copies already recalculate
+        // their live source/target rectangles every animation frame.
+        st.agentLayer.querySelectorAll(".leo-swarm-drag-copy:not([data-live-scroll])").forEach(copy => {
+          copy.style.transform = "translate3d(0," + copyScrollOffset + "px,0)";
         });
       }
       lastScrollY = currentScrollY;
@@ -948,6 +956,7 @@
       ? "Cursor menahan seluruh teks paragraf sebelumnya, lalu memindahkannya tepat ke posisi paragraf berikutnya."
       : "Cursor menyalin layout " + label + " dengan titik awal dan titik tujuan yang sejajar.");
     if (isAboutParagraph) {
+      copy.dataset.liveScroll = "1";
       // Keep the paragraph-copy animation inside the visible part of the About
       // section. The page may continue scrolling, so recalculate the safe
       // viewport/section intersection and both paragraph positions each frame.
