@@ -465,20 +465,31 @@
   function move(st, index, x, y) {
     const a = st.agents[index % st.agents.length];
     const sx = a.x, sy = a.y;
+    const startScrollY = window.scrollY;
     const distance = Math.hypot(x - sx, y - sy);
     const duration = clamp(distance / (st.speed * 2.2), 220, 780);
     a.el.style.opacity = "1";
+    a.moving = true;
     const start = performance.now();
     return new Promise(resolve => {
       function frame(now) {
-        if (!st.running) return resolve();
+        if (!st.running) {
+          a.moving = false;
+          return resolve();
+        }
         const p = clamp((now - start) / duration, 0, 1);
         const ease = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        // Cursor coordinates are viewport-based, so compensate continuously
+        // for page scrolling while preserving the same document-space point.
+        const scrollShift = window.scrollY - startScrollY;
         a.x = sx + (x - sx) * ease;
-        a.y = sy + (y - sy) * ease;
+        a.y = sy + (y - sy) * ease - scrollShift;
         a.el.style.transform = "translate3d(" + a.x + "px," + a.y + "px,0)";
         if (p < 1) requestAnimationFrame(frame);
-        else resolve();
+        else {
+          a.moving = false;
+          resolve();
+        }
       }
       requestAnimationFrame(frame);
     });
@@ -486,6 +497,7 @@
 
   function startIndependentAutoScroll(st) {
     let last = 0;
+    let lastScrollY = window.scrollY;
     const pixelsPerSecond = 22; // steady, uninterrupted travel from the top to the page bottom
     const tick = now => {
       if (!st.running) return;
@@ -496,6 +508,19 @@
           window.scrollBy(0, Math.min(maxScroll - window.scrollY, pixelsPerSecond * delta / 1000));
         }
       }
+      // Keep stationary cursors attached to their document positions during
+      // both automatic and manual scrolling. Moving cursors compensate in move().
+      const currentScrollY = window.scrollY;
+      const scrollDelta = currentScrollY - lastScrollY;
+      if (Math.abs(scrollDelta) > 0.01) {
+        st.agents.forEach(agent => {
+          if (!agent.moving && agent.el && agent.el.isConnected) {
+            agent.y -= scrollDelta;
+            agent.el.style.transform = "translate3d(" + agent.x + "px," + agent.y + "px,0)";
+          }
+        });
+      }
+      lastScrollY = currentScrollY;
       last = now;
       st.scrollFrame = requestAnimationFrame(tick);
     };
