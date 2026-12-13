@@ -1467,6 +1467,12 @@
     // Type only on actual text-bearing elements. Their own bounding box
     // determines the typing area, so nested text gets its own correctly
     // sized cursor pass after its parent column has been framed.
+    const isTextTarget = el.matches && el.matches(
+      "h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption," +
+      ".tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker," +
+      ".hero-description,.card-hint,.card-detail,.engineering-copy,.instagram-details," +
+      ".project-work-notes,.documentation-copy"
+    );
     const isText = isTextTarget;
     if (isText) {
       // Reveal the actual text while it is being typed so its outline hugs
