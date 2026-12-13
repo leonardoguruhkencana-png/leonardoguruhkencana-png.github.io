@@ -1124,23 +1124,24 @@
 
   async function buildWithTeam(st, task, leadIndex) {
     const isHeroName = task.el.matches && task.el.matches(".hero-text h1");
-    const helperA = (leadIndex + (isHeroName ? 2 : 1)) % st.agents.length;
-    const helperB = (leadIndex + (isHeroName ? 3 : 2)) % st.agents.length;
-    const helperC = (leadIndex + 3) % st.agents.length;
-    // Each regular component gets a lead cursor and three assistants:
-    // one transfers the component, one prepares text rows, and one verifies.
-    // The hero name already has its own second-cursor handoff, so it uses
-    // two additional assistants without borrowing another team's cursor.
+    const helperA = (leadIndex + 1) % st.agents.length;
+    const helperB = (leadIndex + 2) % st.agents.length;
+    const outlineA = (leadIndex + 3) % st.agents.length;
+    const outlineB = (leadIndex + 4) % st.agents.length;
+    const outlineC = (leadIndex + 5) % st.agents.length;
+    // Every regular component has six cursors: one builder, one copier,
+    // one text assistant, and three cursors tracing the same shape outline.
     const jobs = [build(st, task, leadIndex)];
     if (!isHeroName) {
       jobs.push(
         assistComponent(st, task, helperA, "copy"),
         assistComponent(st, task, helperB, "fill"),
-        assistComponent(st, task, helperC, "scan")
+        assistComponent(st, task, outlineA, "scan"),
+        assistComponent(st, task, outlineB, "scan"),
+        assistComponent(st, task, outlineC, "scan")
       );
     }
-    // The hero-name workflow manages its own dedicated assistants so they
-    // can join specifically during the GURUH KENCANA typing phase.
+    // The hero-name workflow keeps its own dedicated cursor handoff/team.
     await Promise.all(jobs);
   }
 
@@ -1356,7 +1357,7 @@
       const firstPendingRect = pending[0].el.getBoundingClientRect();
       const firstDocTop = firstPendingRect.top + window.scrollY;
       const batch = [];
-      const queueCapacity = Math.max(1, Math.floor(st.maxAgentCount / 4));
+      const queueCapacity = Math.max(1, Math.floor(st.maxAgentCount / 6));
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
         if (task.el.classList.contains("swarm-built")) { pending.splice(i, 1); continue; }
@@ -1406,14 +1407,14 @@
       // a cursor assigned to another component.
       const heroNameIndex = batch.findIndex(task => task.el.matches && task.el.matches(".hero-text h1"));
       const dedicated = heroNameIndex >= 0 ? 0 : 0;
-      const requested = Math.min(st.maxAgentCount, batch.length * 4 + dedicated);
+      const requested = Math.min(st.maxAgentCount, batch.length * 6 + dedicated);
       growSwarm(st, requested);
       const workers = Math.min(st.agents.length, requested);
       st.agents.forEach((agent, index) => {
         agent.el.style.transition = "opacity .18s ease";
         agent.el.style.opacity = index < workers ? "1" : "0";
       });
-      await Promise.all(batch.map((task, index) => buildWithTeam(st, task, index * 4)));
+      await Promise.all(batch.map((task, index) => buildWithTeam(st, task, index * 6)));
     }
 
     if (!st.running) return;
