@@ -1469,20 +1469,37 @@
       ".project-work-notes,.documentation-copy"
     );
     const isText = isTextTarget;
+    let typingAgentIndex = agentIndex;
+    let typingAgent = a;
     if (isText) {
-      // Reveal the actual text while it is being typed so its outline hugs
-      // the paragraph/line box exactly like a focused element.
+      // A separate cursor takes over only after the outline and one copy are
+      // complete. It goes straight to the text and starts typing; it never
+      // repeats click-and-drag or drag-and-copy for this same component.
+      typingAgentIndex = (agentIndex + (isHeroName ? 0 : 2)) % st.agents.length;
+      typingAgent = st.agents[typingAgentIndex];
+      if (typingAgentIndex !== agentIndex) {
+        typingAgent.el.style.transition = "opacity .18s ease";
+        typingAgent.el.style.opacity = "1";
+        await move(st, typingAgentIndex,
+          clamp(rect.left + 2, 6, innerWidth - 6),
+          clamp(rect.top + 2, 6, innerHeight - 6));
+      }
+      // Reveal the actual text while the dedicated typing cursor fills it.
       el.classList.add("swarm-built");
-      await typeLayer(st, task, rect.left, rect.top, rect.width, rect.height, a.color);
+      await typeLayer(st, task, rect.left, rect.top, rect.width, rect.height, typingAgent.color);
       el.classList.remove("swarm-focus-outline");
       el.style.removeProperty("--swarm-focus-color");
     }
 
     el.classList.add("swarm-built");
     st.done++;
-    // Keep the same cursor visible between About paragraphs so its downward
-    // travel is continuous instead of appearing as a new worker each time.
-    if (!isAboutParagraph) {
+    // Hide the typing cursor after its text is complete. The outline cursor
+    // has already finished its single gesture and is not reused for typing.
+    if (!isAboutParagraph || typingAgentIndex !== agentIndex) {
+      typingAgent.el.style.transition = "opacity .24s ease";
+      typingAgent.el.style.opacity = "0";
+    }
+    if (typingAgentIndex !== agentIndex) {
       a.el.style.transition = "opacity .24s ease";
       a.el.style.opacity = "0";
     }
