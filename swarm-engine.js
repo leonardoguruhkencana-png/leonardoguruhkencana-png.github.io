@@ -756,7 +756,7 @@
     }
   }
 
-  async function typeTextLayer(st, text, element, rect, color) {
+  async function typeTextLayer(st, text, element, rect, color, typingAgent) {
     text = (text || "").trim().replace(/\s+/g, " ");
     if (!text || text.length > 420) return;
     const cs = getComputedStyle(element);
@@ -769,19 +769,45 @@
       lineHeight:cs.lineHeight, letterSpacing:cs.letterSpacing
     });
     st.agentLayer.appendChild(typing);
+    // Keep the third cursor visible and let it follow the live typing caret.
+    const measure = document.createElement("canvas").getContext("2d");
+    if (measure) measure.font = cs.font;
+    if (typingAgent && typingAgent.el) {
+      typingAgent.el.style.transition = "opacity .12s ease";
+      typingAgent.el.style.opacity = "1";
+    }
     const stride = Math.max(1, Math.ceil(text.length / 48));
     for (let i = stride; i <= text.length && st.running; i += stride) {
-      typing.textContent = text.slice(0, i);
+      const partial = text.slice(0, i);
+      typing.textContent = partial;
+      if (typingAgent && typingAgent.el) {
+        const measured = measure ? measure.measureText(partial).width : rect.width * (i / text.length);
+        const caretX = clamp(rect.left + measured + 3, 6, Math.max(6, innerWidth - 6));
+        const caretY = clamp(rect.top + Math.min(rect.height - 2, Math.max(2, parseFloat(cs.fontSize) || 16)), 6, Math.max(6, innerHeight - 6));
+        typingAgent.x = caretX;
+        typingAgent.y = caretY;
+        typingAgent.el.style.opacity = "1";
+        typingAgent.el.style.transform = "translate3d(" + caretX + "px," + caretY + "px,0)";
+      }
       await wait(6 / st.speed);
     }
     typing.textContent = text;
-    await wait(25 / st.speed);
+    if (typingAgent && typingAgent.el) {
+      const measured = measure ? measure.measureText(text).width : rect.width;
+      const caretX = clamp(rect.left + measured + 3, 6, Math.max(6, innerWidth - 6));
+      const caretY = clamp(rect.top + Math.min(rect.height - 2, Math.max(2, parseFloat(cs.fontSize) || 16)), 6, Math.max(6, innerHeight - 6));
+      typingAgent.x = caretX;
+      typingAgent.y = caretY;
+      typingAgent.el.style.opacity = "1";
+      typingAgent.el.style.transform = "translate3d(" + caretX + "px," + caretY + "px,0)";
+    }
+    await wait(420 / st.speed);
     typing.remove();
   }
 
-  async function typeLayer(st, task, x, y, width, height, color) {
+  async function typeLayer(st, task, x, y, width, height, color, typingAgent) {
     const text = (task.el.innerText || task.el.textContent || "").trim().replace(/\\s+/g, " ");
-    await typeTextLayer(st, text, task.el, {left:x,top:y,width,height}, color);
+    await typeTextLayer(st, text, task.el, {left:x,top:y,width,height}, color, typingAgent);
   }
 
   async function buildHeroName(st, name, leadIndex) {
@@ -1486,7 +1512,7 @@
       }
       // Reveal the actual text while the dedicated typing cursor fills it.
       el.classList.add("swarm-built");
-      await typeLayer(st, task, rect.left, rect.top, rect.width, rect.height, typingAgent.color);
+      await typeLayer(st, task, rect.left, rect.top, rect.width, rect.height, typingAgent.color, typingAgent);
       el.classList.remove("swarm-focus-outline");
       el.style.removeProperty("--swarm-focus-color");
     }
