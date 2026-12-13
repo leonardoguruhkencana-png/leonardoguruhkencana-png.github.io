@@ -1364,12 +1364,18 @@
     const w = Math.max(3, Math.abs(right - x));
     const h = Math.max(3, Math.abs(bottom - y));
     const isPhotoFrame = el.matches && el.matches(".about-photo-frame, .hero-photo-frame");
+    const isTextTarget = el.matches && el.matches(
+      "h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption," +
+      ".tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker," +
+      ".hero-description,.card-hint,.card-detail,.engineering-copy,.instagram-details," +
+      ".project-work-notes,.documentation-copy"
+    );
     await move(st, agentIndex, x, y);
     if (!st.running) return;
-    // Every component receives the same click-and-drag frame gesture.
-    // Photo frames keep their dedicated upward-drag assistant to avoid a duplicate.
-    if (!isPhotoFrame) {
-      // Exactly one initial box gesture, followed by exactly one drag-copy.
+    // Text inside an already-built column is not a new component to frame.
+    // Its dedicated typing cursor only clicks into the text field; it must
+    // never repeat click-and-drag or drag-and-copy.
+    if (!isPhotoFrame && !isTextTarget) {
       await dragComponentOutline(st, agentIndex, el, a.color);
       if (!isHeroName && !el.matches("img")) {
         const copyIndex = (agentIndex + 1) % st.agents.length;
@@ -1467,12 +1473,6 @@
     // Type only on actual text-bearing elements. Their own bounding box
     // determines the typing area, so nested text gets its own correctly
     // sized cursor pass after its parent column has been framed.
-    const isTextTarget = el.matches && el.matches(
-      "h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption," +
-      ".tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker," +
-      ".hero-description,.card-hint,.card-detail,.engineering-copy,.instagram-details," +
-      ".project-work-notes,.documentation-copy"
-    );
     const isText = isTextTarget;
     let typingAgentIndex = agentIndex;
     let typingAgent = a;
@@ -1482,17 +1482,15 @@
       // repeats click-and-drag or drag-and-copy for this same component.
       typingAgentIndex = (agentIndex + (isHeroName ? 0 : 2)) % st.agents.length;
       typingAgent = st.agents[typingAgentIndex];
-      if (typingAgentIndex !== agentIndex) {
-        typingAgent.el.style.transition = "opacity .18s ease";
-        typingAgent.el.style.opacity = "1";
-        await move(st, typingAgentIndex,
-          clamp(rect.left + 2, 6, innerWidth - 6),
-          clamp(rect.top + 2, 6, innerHeight - 6));
-        // The pointer represents the click on the target field; hide it
-        // immediately after arrival. The blinking text caret remains visible.
-        typingAgent.el.style.transition = "opacity .12s ease";
-        typingAgent.el.style.opacity = "0";
-      }
+      typingAgent.el.style.transition = "opacity .18s ease";
+      typingAgent.el.style.opacity = "1";
+      await move(st, typingAgentIndex,
+        clamp(rect.left + 2, 6, innerWidth - 6),
+        clamp(rect.top + 2, 6, innerHeight - 6));
+      // One click into the existing text field, then hide the pointer.
+      // Only the blinking caret remains visible while the text is typed.
+      typingAgent.el.style.transition = "opacity .12s ease";
+      typingAgent.el.style.opacity = "0";
       // Reveal the actual text while the dedicated typing cursor fills it.
       el.classList.add("swarm-built");
       await typeLayer(st, task, rect.left, rect.top, rect.width, rect.height, typingAgent.color, typingAgent);
