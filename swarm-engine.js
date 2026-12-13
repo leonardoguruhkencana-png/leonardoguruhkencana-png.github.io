@@ -51,7 +51,7 @@
       ".leo-swarm-drag-copy{display:block!important;visibility:visible!important;opacity:.7!important;filter:none!important;outline:1px solid var(--cursor-color,#d6b56d)!important;outline-offset:1px!important;will-change:left,top,width,height,opacity;pointer-events:none!important;}",
       ".leo-swarm-drag-copy *{visibility:visible!important;}",
       ".leo-swarm-ghost:after{content:attr(data-size);position:absolute;right:0;top:-19px;padding:3px 5px;background:var(--cursor-color);color:#080808;font:700 9px Arial;white-space:nowrap}",
-      ".leo-swarm-typing{position:fixed;z-index:2147482601;white-space:pre-wrap;overflow:hidden;pointer-events:none;padding:1px 3px;background:rgba(8,8,8,.94);border-left:1px solid var(--cursor-color)}",
+      ".leo-swarm-typing{position:fixed;z-index:2147482601;display:block;box-sizing:border-box;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;word-break:break-word;pointer-events:none;padding:0 2px;background:rgba(8,8,8,.94);border-left:1px solid var(--cursor-color);contain:layout paint}",
       ".leo-swarm-typing:after{content:'';display:inline-block;height:1em;border-left:1px solid var(--cursor-color);animation:leo-swarm-blink .7s steps(2) infinite;vertical-align:-2px}",
       "@keyframes leo-swarm-blink{50%{opacity:0}}",
       "#leo-swarm-hud{position:fixed;z-index:2147482700;left:12px;top:12px;width:min(330px,calc(100vw - 24px));padding:10px 12px;border:1px solid #d6b56d77;border-radius:8px;background:rgba(8,8,8,.94);color:#f5f0e5;font:10px/1.5 Arial;letter-spacing:.7px;backdrop-filter:blur(14px);pointer-events:auto;box-shadow:0 10px 35px #0008}",
@@ -809,23 +809,27 @@
 
   async function typeTextLayer(st, text, element, rect, color, typingAgent) {
     text = (text || "").trim().replace(/\s+/g, " ");
-    if (!text || text.length > 420) return;
+    if (!text) return;
     const cs = getComputedStyle(element);
     const typing = document.createElement("div");
     typing.className = "leo-swarm-typing";
     typing.style.setProperty("--cursor-color", color);
+    // Match the target's exact box. Never expand to the viewport or let long
+    // descriptions create a typing layer wider/taller than their component.
     Object.assign(typing.style, {
-      left:rect.left+"px", top:rect.top+"px", width:Math.max(50, Math.min(rect.width, innerWidth-rect.left))+"px",
-      maxHeight:Math.max(24,rect.height)+"px", color:cs.color, font:cs.font,
-      lineHeight:cs.lineHeight, letterSpacing:cs.letterSpacing
+      left:rect.left+"px", top:rect.top+"px",
+      width:Math.max(1, rect.width)+"px",
+      height:Math.max(1, rect.height)+"px",
+      maxWidth:Math.max(1, rect.width)+"px",
+      maxHeight:Math.max(1, rect.height)+"px",
+      color:cs.color, font:cs.font, lineHeight:cs.lineHeight,
+      letterSpacing:cs.letterSpacing, textAlign:cs.textAlign,
+      textIndent:cs.textIndent
     });
     st.agentLayer.appendChild(typing);
-    // Keep the typing cursor visible at its assigned typing position.
-    // Only the thin text caret advances; the pointer itself stays still.
-    // Do not show the pointer during typing; the blinking caret is the
-    // only visual indicator once the field has been clicked.
+    // Once the field is clicked, only the caret remains visible.
     if (typingAgent && typingAgent.el) typingAgent.el.style.opacity = "0";
-    const stride = Math.max(1, Math.ceil(text.length / 48));
+    const stride = Math.max(1, Math.ceil(text.length / 64));
     for (let i = stride; i <= text.length && st.running; i += stride) {
       typing.textContent = text.slice(0, i);
       await wait(6 / st.speed);
@@ -895,12 +899,12 @@
       }
       agent.el.style.opacity = "0";
     };
-    status(st, "Cursor kedua mengetik GURUH KENCANA dibantu dua asisten yang menyiapkan baris dan memeriksa hasilnya.");
-    await Promise.all([
-      typeTextLayer(st, "GURUH KENCANA", second, secondRect, copier.color),
-      lineCrew(assistantA, "prepare"),
-      lineCrew(assistantB, "check")
-    ]);
+    status(st, "Dua asisten menyiapkan area baris kedua secara bergantian agar tidak memotong jalur cursor pengetik.");
+    await lineCrew(assistantA, "prepare");
+    status(st, "Cursor kedua mengetik GURUH KENCANA pada area judul yang sudah disiapkan.");
+    await typeTextLayer(st, "GURUH KENCANA", second, secondRect, copier.color);
+    status(st, "Asisten terakhir memeriksa hasil pengetikan tanpa melintasi area cursor utama.");
+    await lineCrew(assistantB, "check");
     name.classList.add("swarm-built");
     name.querySelectorAll("[data-swarm-item]").forEach(child => child.classList.add("swarm-built"));
     return true;
