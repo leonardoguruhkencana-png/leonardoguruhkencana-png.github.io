@@ -11,6 +11,7 @@
     if (active && active.running) return active.promise;
     const st = active = {
       running:true, speed:1, auto:true, sound:false, agents:[], tasks:[], nextTaskAgent:0, replicaPanels:new Map(),
+      scrollStyleBackup:null,
       done:0, total:0, mobile:window.matchMedia("(max-width: 700px)").matches, agentCount:window.matchMedia("(max-width: 700px)").matches ? 2 : 4, maxAgentCount:window.matchMedia("(max-width: 700px)").matches ? 12 : 24, stage:null, agentLayer:null, hud:null, finish:null
     };
     st.promise = execute(st).catch(err => {
@@ -496,21 +497,43 @@
   }
 
   function startIndependentAutoScroll(st) {
+    const html = document.documentElement;
+    const body = document.body;
+    // Temporarily neutralize smooth-scroll and scroll-snap CSS so the tiny
+    // frame-by-frame increments are not repeatedly interrupted by the page.
+    st.scrollStyleBackup = {
+      htmlBehavior: html.style.getPropertyValue("scroll-behavior"),
+      htmlBehaviorPriority: html.style.getPropertyPriority("scroll-behavior"),
+      bodyBehavior: body.style.getPropertyValue("scroll-behavior"),
+      bodyBehaviorPriority: body.style.getPropertyPriority("scroll-behavior"),
+      htmlSnap: html.style.getPropertyValue("scroll-snap-type"),
+      htmlSnapPriority: html.style.getPropertyPriority("scroll-snap-type"),
+      bodySnap: body.style.getPropertyValue("scroll-snap-type"),
+      bodySnapPriority: body.style.getPropertyPriority("scroll-snap-type")
+    };
+    html.style.setProperty("scroll-behavior","auto","important");
+    body.style.setProperty("scroll-behavior","auto","important");
+    html.style.setProperty("scroll-snap-type","none","important");
+    body.style.setProperty("scroll-snap-type","none","important");
+
     let last = 0;
-    const scroller = document.scrollingElement || document.documentElement;
+    const scroller = document.scrollingElement || html;
     let lastScrollY = scroller.scrollTop;
     let copyScrollOffset = 0;
-    const pixelsPerSecond = 32;
+    const pixelsPerSecond = 68;
     const tick = now => {
       if (!st.running) return;
       const current = scroller.scrollTop;
       if (last && st.auto) {
-        const delta = Math.min(40, now - last);
-        const maxScroll = Math.max(0, scroller.scrollHeight - innerHeight);
-        if (current < maxScroll - 1) {
-          // Assign scrollTop directly: this bypasses CSS scroll-behavior:smooth,
-          // which would continually restart and cancel tiny per-frame scrollBy calls.
-          scroller.scrollTop = Math.min(maxScroll, current + pixelsPerSecond * delta / 1000);
+        const delta = Math.min(40, Math.max(0, now - last));
+        const maxHeight = Math.max(scroller.scrollHeight, html.scrollHeight, body.scrollHeight);
+        const maxScroll = Math.max(0, maxHeight - innerHeight);
+        if (current < maxScroll - 0.5) {
+          const next = Math.min(maxScroll, current + pixelsPerSecond * delta / 1000);
+          scroller.scrollTop = next;
+          if (Math.abs(scroller.scrollTop - next) > 0.5) {
+            window.scrollTo({top:next, left:0, behavior:"instant"});
+          }
         }
       }
       const updatedScrollY = scroller.scrollTop;
@@ -1324,6 +1347,17 @@
     if (st.hud) st.hud.remove();
     if (st.finish) st.finish.remove();
     if (st.scrollFrame) cancelAnimationFrame(st.scrollFrame);
+    if (st.scrollStyleBackup) {
+      const b = st.scrollStyleBackup;
+      const restoreStyle = (el, name, value, priority) => {
+        if (value) el.style.setProperty(name, value, priority);
+        else el.style.removeProperty(name);
+      };
+      restoreStyle(document.documentElement,"scroll-behavior",b.htmlBehavior,b.htmlBehaviorPriority);
+      restoreStyle(document.body,"scroll-behavior",b.bodyBehavior,b.bodyBehaviorPriority);
+      restoreStyle(document.documentElement,"scroll-snap-type",b.htmlSnap,b.htmlSnapPriority);
+      restoreStyle(document.body,"scroll-snap-type",b.bodySnap,b.bodySnapPriority);
+    }
     if (st.audio) st.audio.close().catch(() => {});
     st.running = false;
   }
