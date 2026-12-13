@@ -469,7 +469,9 @@
     const sx = a.x, sy = a.y;
     const startScrollY = window.scrollY;
     const distance = Math.hypot(x - sx, y - sy);
-    const duration = clamp(distance / (st.speed * 2.2), 220, 780);
+    // Longer travel time plus quintic easing keeps every cursor glide
+    // consistent, including long jumps between components.
+    const duration = clamp(distance / (st.speed * 1.55), 320, 1450);
     a.el.style.opacity = "1";
     a.moving = true;
     const start = performance.now();
@@ -480,7 +482,9 @@
           return resolve();
         }
         const p = clamp((now - start) / duration, 0, 1);
-        const ease = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        const ease = p < .5
+          ? 16 * p * p * p * p * p
+          : 1 - Math.pow(-2 * p + 2, 5) / 2;
         // Cursor coordinates are viewport-based, so compensate continuously
         // for page scrolling while preserving the same document-space point.
         const scrollShift = window.scrollY - startScrollY;
@@ -606,7 +610,7 @@
     return el;
   }
 
-  async function traceComponentOutline(st, agentIndex, el, color) {
+  async function traceComponentOutline(st, agentIndex, el, color, segmentIndex = 0, segmentCount = 1) {
     const rect = el.getBoundingClientRect();
     if (rect.width < 6 || rect.height < 6) return;
     const cs = getComputedStyle(el);
@@ -619,37 +623,63 @@
     const width = Math.max(4, rect.width - 2);
     const height = Math.max(4, rect.height - 2);
 
-    const outline = document.createElement("div");
-    outline.className = "leo-swarm-ghost";
-    outline.style.setProperty("--cursor-color", color);
-    Object.assign(outline.style, {
-      left:left+"px", top:top+"px", width:width+"px", height:height+"px",
-      boxSizing:"border-box", border:"1px solid "+color,
-      borderRadius:cs.borderRadius || "0", background:"transparent",
-      boxShadow:"0 0 7px "+color+"66", opacity:"1", pointerEvents:"none"
-    });
-    st.agentLayer.appendChild(outline);
+    // One shared luminous outline; multiple cursors divide the tracing route.
+    if (segmentIndex === 0) {
+      const outline = document.createElement("div");
+      outline.className = "leo-swarm-ghost";
+      outline.style.setProperty("--cursor-color", color);
+      Object.assign(outline.style, {
+        left:left+"px", top:top+"px", width:width+"px", height:height+"px",
+        boxSizing:"border-box", border:"1px solid "+color,
+        borderRadius:cs.borderRadius || "0", background:"transparent",
+        boxShadow:"0 0 10px "+color+"88, inset 0 0 5px "+color+"33",
+        opacity:"1", pointerEvents:"none"
+      });
+      st.agentLayer.appendChild(outline);
+      st._activeOutlines ||= new Set();
+      st._activeOutlines.add(outline);
+      // Remove after the final tracing cursor finishes its section.
+      outline.dataset.traceCount = String(segmentCount);
+    }
 
-    // Rectangular components are traced corner-to-corner. Circular/oval
-    // components use an elliptical path so the cursor follows their curve.
     let points;
     if (isRound) {
       const cx = left + width/2, cy = top + height/2;
-      points = Array.from({length:49}, (_,i) => {
-        const a = -Math.PI/2 + (i/48) * Math.PI*2;
+      points = Array.from({length:97}, (_,i) => {
+        const a = -Math.PI/2 + (i/96) * Math.PI*2;
         return [cx + Math.cos(a)*width/2, cy + Math.sin(a)*height/2];
       });
     } else {
-      points = [
-        [left,top], [left+width,top],
-        [left+width,top+height], [left,top+height], [left,top]
-      ];
+      const corners = [[left,top],[left+width,top],[left+width,top+height],[left,top+height],[left,top]];
+      points = [];
+      for (let side=0; side<4; side++) {
+        const [ax,ay] = corners[side], [bx,by] = corners[side+1];
+        for (let step=0; step<16; step++) {
+          const p=step/16;
+          points.push([ax+(bx-ax)*p, ay+(by-ay)*p]);
+        }
+      }
+      points.push(corners[4]);
     }
-    for (const [x,y] of points) {
+    const from = Math.floor(segmentIndex * (points.length-1) / segmentCount);
+    const to = Math.floor((segmentIndex+1) * (points.length-1) / segmentCount);
+    for (let i=from; i<=to; i++) {
       if (!st.running) break;
+      const [x,y] = points[i];
       await move(st, agentIndex, clamp(x,6,innerWidth-6), clamp(y,6,innerHeight-6));
     }
-    outline.remove();
+    if (st._activeOutlines) {
+      const outlines = Array.from(st._activeOutlines);
+      const outline = outlines.find(node => node.dataset.traceCount === String(segmentCount));
+      if (outline) {
+        const remaining = Math.max(0, Number(outline.dataset.remaining ?? segmentCount-1));
+        outline.dataset.remaining = String(remaining);
+        if (remaining === 0 || !st.running) {
+          outline.remove();
+          st._activeOutlines.delete(outline);
+        }
+      }
+    }
   }
 
   async function typeTextLayer(st, text, element, rect, color) {
@@ -1117,32 +1147,38 @@
     } else {
       // Final assistant draws the component's actual outline, matching
       // rectangles, rounded cards, circles, and oval elements.
-      await traceComponentOutline(st, agentIndex, el, agent.color);
+      await traceComponentOutline(st, agentIndex, el, agent.color, role.segmentIndex || 0, role.segmentCount || 1);
     }
     agent.el.style.opacity = "0";
   }
 
   async function buildWithTeam(st, task, leadIndex) {
+    if (!task || task._swarmBusy) return;
+    task._swarmBusy = true;
     const isHeroName = task.el.matches && task.el.matches(".hero-text h1");
     const helperA = (leadIndex + 1) % st.agents.length;
     const helperB = (leadIndex + 2) % st.agents.length;
-    const outlineA = (leadIndex + 3) % st.agents.length;
-    const outlineB = (leadIndex + 4) % st.agents.length;
-    const outlineC = (leadIndex + 5) % st.agents.length;
-    // Every regular component has six cursors: one builder, one copier,
-    // one text assistant, and three cursors tracing the same shape outline.
+    const outlineCount = 5;
     const jobs = [build(st, task, leadIndex)];
     if (!isHeroName) {
       jobs.push(
         assistComponent(st, task, helperA, "copy"),
-        assistComponent(st, task, helperB, "fill"),
-        assistComponent(st, task, outlineA, "scan"),
-        assistComponent(st, task, outlineB, "scan"),
-        assistComponent(st, task, outlineC, "scan")
+        assistComponent(st, task, helperB, "fill")
       );
+      for (let i=0; i<outlineCount; i++) {
+        const cursorIndex = (leadIndex + 3 + i) % st.agents.length;
+        jobs.push(assistComponent(st, task, cursorIndex, {
+          segmentIndex:i, segmentCount:outlineCount
+        }));
+      }
     }
-    // The hero-name workflow keeps its own dedicated cursor handoff/team.
-    await Promise.all(jobs);
+    try {
+      // A component is owned by exactly one team until all of its workers
+      // finish. Scroll mode never releases or transfers this ownership.
+      await Promise.all(jobs);
+    } finally {
+      task._swarmBusy = false;
+    }
   }
 
   async function build(st, task, agentIndex) {
@@ -1337,7 +1373,7 @@
       status(st, "Komponen belum ditandai untuk rebuild.");
       return;
     }
-    status(st, "Setiap komponen dikerjakan satu cursor utama dengan tiga asisten: salin, siapkan isi, dan periksa hasil.");
+    status(st, "Swarm bekerja dalam tim terkunci per komponen · setiap cursor bergerak halus dan mengikuti posisi halaman, baik scroll otomatis maupun manual.");
     await wait(220);
     // Scrolling runs on its own animation frame loop and never waits for a
     // cursor, drag-copy, or typing task to finish.
@@ -1357,7 +1393,7 @@
       const firstPendingRect = pending[0].el.getBoundingClientRect();
       const firstDocTop = firstPendingRect.top + window.scrollY;
       const batch = [];
-      const queueCapacity = Math.max(1, Math.floor(st.maxAgentCount / 6));
+      const queueCapacity = Math.max(1, Math.floor(st.maxAgentCount / 8));
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
         if (task.el.classList.contains("swarm-built")) { pending.splice(i, 1); continue; }
@@ -1407,14 +1443,14 @@
       // a cursor assigned to another component.
       const heroNameIndex = batch.findIndex(task => task.el.matches && task.el.matches(".hero-text h1"));
       const dedicated = heroNameIndex >= 0 ? 0 : 0;
-      const requested = Math.min(st.maxAgentCount, batch.length * 6 + dedicated);
+      const requested = Math.min(st.maxAgentCount, batch.length * 8 + dedicated);
       growSwarm(st, requested);
       const workers = Math.min(st.agents.length, requested);
       st.agents.forEach((agent, index) => {
         agent.el.style.transition = "opacity .18s ease";
         agent.el.style.opacity = index < workers ? "1" : "0";
       });
-      await Promise.all(batch.map((task, index) => buildWithTeam(st, task, index * 6)));
+      await Promise.all(batch.map((task, index) => buildWithTeam(st, task, index * 8)));
     }
 
     if (!st.running) return;
