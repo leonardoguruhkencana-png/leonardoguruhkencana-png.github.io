@@ -507,39 +507,38 @@
     });
   }
 
-  function scrollToTask(st, rect) {
-    if (!st.auto) return Promise.resolve();
-    const safeTop = Math.max(82, innerHeight * 0.16);
-    const safeBottom = innerHeight * 0.78;
-    const current = window.scrollY;
-    const desiredTop = Math.max(0, innerHeight * 0.27);
-    // Keep the build camera moving downward between work batches.
-    const steadyDrift = Math.max(70, innerHeight * 0.13);
-    let target = current + steadyDrift;
-    if (rect.top < safeTop || rect.bottom > safeBottom) {
-      target = Math.max(target, current + rect.top - desiredTop);
-    }
-    const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-    target = Math.min(maxScroll, target);
-    if (Math.abs(target - current) < 12) return Promise.resolve();
-
-    const from = window.scrollY;
-    const delta = target - from;
-    const duration = clamp(Math.abs(delta) * 0.38, 220, 680) / Math.max(1, st.speed);
-    const start = performance.now();
-    return new Promise(resolve => {
-      function frame(now) {
-        if (!st.running) return resolve();
-        const p = clamp((now - start) / duration, 0, 1);
-        const ease = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p+2,3)/2;
-        window.scrollTo(0, from + delta * ease);
-        if (p < 1) requestAnimationFrame(frame);
-        else resolve();
+  function startContinuousAutoScroll(st) {
+    if (st.autoScrollRaf) cancelAnimationFrame(st.autoScrollRaf);
+    st.autoScrollLast = 0;
+    const pixelsPerSecond = 34;
+    const tick = now => {
+      if (!st.running) { st.autoScrollRaf = 0; return; }
+      if (st.auto && !st.live) {
+        const last = st.autoScrollLast || now;
+        const delta = Math.min(48, now - last);
+        const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+        if (window.scrollY < max - 1) window.scrollTo(0, Math.min(max, window.scrollY + pixelsPerSecond * delta / 1000));
       }
-      requestAnimationFrame(frame);
-    });
+      st.autoScrollLast = now;
+      st.autoScrollRaf = requestAnimationFrame(tick);
+    };
+    st.autoScrollRaf = requestAnimationFrame(tick);
   }
 
+  function scrollToTask(st, task) {
+    if (!st.auto) return Promise.resolve();
+    // The camera scrolls independently at a constant speed; this waiter only
+    // allows the queue to reach the next visible task.
+    return new Promise(resolve => {
+      const check = () => {
+        if (!st.running || !st.auto) return resolve();
+        const rect = task && task.getBoundingClientRect ? task.getBoundingClientRect() : null;
+        if (!rect || (rect.bottom > 0 && rect.top < innerHeight * .9)) return resolve();
+        requestAnimationFrame(check);
+      };
+      requestAnimationFrame(check);
+    });
+  }
   function ghost(st, x, y, w, h, color) {
     const el = document.createElement("div");
     el.className = "leo-swarm-ghost";
@@ -1191,6 +1190,7 @@
     status(st, "Membuat blueprint layout portfolio…");
     snapshot(st);
     createAgents(st);
+    startContinuousAutoScroll(st);
     st.total = st.tasks.length;
     if (!st.total) {
       document.body.classList.remove("leo-swarm-running");
@@ -1209,7 +1209,7 @@
     const pending = st.tasks.slice();
     while (pending.length && st.running) {
       const first = pending[0];
-      await scrollToTask(st, first.el.getBoundingClientRect());
+      await scrollToTask(st, first.el);
       if (!st.running) break;
       growSwarm(st);
 
@@ -1287,7 +1287,7 @@
         // A tall gap or unusually large component: bring the next target
         // into the real viewport before assigning it to a cursor.
         const task = pending.shift();
-        await scrollToTask(st, task.el.getBoundingClientRect());
+        await scrollToTask(st, task.el);
         if (!st.running) break;
         await build(st, task, 0);
         continue;
@@ -1333,6 +1333,7 @@
     if (st.stage) { st.stage.remove(); st.stage = null; }
     status(st, "PORTFOLIO ONLINE · AI AGENTS MELANJUTKAN EKSPLORASI VISUAL.");
     if (st.finish) st.finish.remove();
+    if (st.autoScrollRaf) { cancelAnimationFrame(st.autoScrollRaf); st.autoScrollRaf = 0; }
     startLiveAgents(st);
   }
 
