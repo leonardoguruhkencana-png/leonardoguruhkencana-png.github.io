@@ -601,7 +601,7 @@
         // point as its source component while the page scrolls. Use the
         // independent CSS translate property so cursor transforms and animated
         // left/top transitions remain untouched.
-        st.agentLayer.querySelectorAll(":scope > *:not(.leo-swarm-cursor)").forEach(overlay => {
+        st.agentLayer.querySelectorAll(":scope > *:not(.leo-swarm-cursor):not(.leo-swarm-typing)").forEach(overlay => {
           const offset = (Number(overlay.dataset.swarmScrollOffset) || 0) - scrollDelta;
           overlay.dataset.swarmScrollOffset = String(offset);
           overlay.style.translate = "0px " + offset + "px";
