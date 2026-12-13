@@ -108,11 +108,11 @@ nav a:hover {
 /* HERO */
 
 .hero {
-  min-height: 100vh;
+  min-height: min(88svh, 780px);
   display: flex;
   align-items: center;
   position: relative;
-  padding: 140px 0 90px;
+  padding: 112px 0 48px;
   background:
     radial-gradient(ellipse at 75% 45%, #302416 0%, transparent 42%),
     linear-gradient(120deg, #080808, #111 65%, #17120b);
@@ -122,27 +122,28 @@ nav a:hover {
   display: grid;
   grid-template-columns: 1.2fr .8fr;
   align-items: center;
-  gap: 55px;
+  gap: 36px;
 }
 
 .tagline {
   color: var(--gold);
   font-size: 12px;
-  letter-spacing: 5px;
-  margin-bottom: 25px;
+  letter-spacing: 3px;
+  margin-bottom: 15px;
 }
 
 .hero h1 {
-  font-size: clamp(40px, 6vw, 76px);
-  line-height: 1.12;
-  letter-spacing: 2px;
-  margin-bottom: 25px;
+  font-size: clamp(36px, 5.2vw, 66px);
+  line-height: 1.08;
+  letter-spacing: 1.5px;
+  margin-bottom: 16px;
 }
 
 .hero-description {
   color: #c4c0b8;
-  max-width: 590px;
-  font-size: 15px;
+  max-width: 520px;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .gold-line {
@@ -187,7 +188,7 @@ nav a:hover {
 }
 
 .hero-photo-frame {
-  width: min(340px, 100%);
+  width: min(290px, 100%);
   aspect-ratio: 4 / 5;
   padding: 9px;
   border: 1px solid var(--gold);
@@ -577,7 +578,7 @@ footer span {
   .hero-content {
     grid-template-columns: 1fr;
     text-align: center;
-    gap: 45px;
+    gap: 28px;
   }
 
   .hero-description {
@@ -625,7 +626,8 @@ footer span {
   }
 
   .hero {
-    padding-top: 170px;
+    min-height: auto;
+    padding: 145px 0 52px;
   }
 }
 
@@ -2856,11 +2858,7 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
       <div class="gold-line"></div>
 
       <p class="hero-description">
-        Building Connections. Creating Solutions.
-        Berfokus pada pengembangan infrastruktur jaringan,
-        konektivitas internet, Fiber Optic, dan sistem CCTV.
-        Menghadirkan solusi melalui teknologi, pengalaman,
-        dan pemikiran teknis.
+        Building Connections. Creating Solutions. Mengembangkan infrastruktur jaringan, Fiber Optic, konektivitas internet, dan sistem CCTV.
       </p>
 
       <div class="buttons">
@@ -3555,7 +3553,7 @@ html[data-theme="light"] .ne-workflow-strip small{color:#666}
 </div>
 
 
-<script src="swarm-engine.js?v=swarm-20261213-inner-content-agents"></script>
+<script src="swarm-engine.js?v=swarm-20261213-compact-hero-sync"></script>
 <script>
 /* =========================================
    LEONARDO GURUH KENCANA
