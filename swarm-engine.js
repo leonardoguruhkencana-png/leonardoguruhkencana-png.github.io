@@ -1121,44 +1121,30 @@
     const agent = st.agents[agentIndex];
     agent.el.style.opacity = "1";
     if (role === "photo-frame") {
-      // Drag from the upper-left anchor to the lower-right anchor, revealing
-      // a luminous frame outline around the photo area.
+      // One continuous upward drag: the lower-left corner stays anchored
+      // while the photo-frame outline is pulled toward its upper-left corner.
       const frame = document.createElement("div");
       frame.className = "leo-swarm-ghost";
       frame.style.setProperty("--cursor-color", agent.color);
+      const frameHeight = Math.max(3, rect.height);
       Object.assign(frame.style, {
-        position:"absolute", left:rect.left+"px", top:rect.top+"px",
-        width:"1px", height:"1px", boxSizing:"border-box",
+        position:"fixed", left:rect.left+"px", top:rect.bottom+"px",
+        width:Math.max(3,rect.width)+"px", height:"1px", boxSizing:"border-box",
         border:"1.5px solid "+agent.color, borderRadius:getComputedStyle(el).borderRadius,
         background:"transparent", opacity:"1", pointerEvents:"none",
-        boxShadow:"0 0 12px "+agent.color+"aa, inset 0 0 8px "+agent.color+"33",
-        transition:"width 760ms cubic-bezier(.2,.8,.2,1),height 760ms cubic-bezier(.2,.8,.2,1)"
+        boxShadow:"0 0 12px "+agent.color+"aa",
+        transition:"top 760ms cubic-bezier(.2,.8,.2,1),height 760ms cubic-bezier(.2,.8,.2,1)"
       });
       st.agentLayer.appendChild(frame);
-      await move(st, agentIndex, clamp(rect.left,6,innerWidth-6), clamp(rect.top,6,innerHeight-6));
+      await move(st, agentIndex,
+        clamp(rect.left,6,innerWidth-6), clamp(rect.bottom,6,innerHeight-6));
       await wait(35/st.speed);
-      frame.style.width = Math.max(3,rect.width)+"px";
-      frame.style.height = Math.max(3,rect.height)+"px";
-      await move(st, agentIndex, clamp(rect.right,6,innerWidth-6), clamp(rect.bottom,6,innerHeight-6));
+      frame.style.top = rect.top+"px";
+      frame.style.height = frameHeight+"px";
+      await move(st, agentIndex,
+        clamp(rect.left,6,innerWidth-6), clamp(rect.top,6,innerHeight-6));
       await wait(180/st.speed);
       frame.remove();
-    } else if (role === "photo-detail") {
-      // A second cursor takes over inside the completed photo frame.
-      await move(st, agentIndex, clamp(rect.left+rect.width*.5,6,innerWidth-6), clamp(rect.top+rect.height*.5,6,innerHeight-6));
-      const ring = document.createElement("div");
-      ring.className = "leo-swarm-ghost";
-      ring.style.setProperty("--cursor-color", agent.color);
-      Object.assign(ring.style, {
-        position:"absolute", left:(rect.left+rect.width*.18)+"px", top:(rect.top+rect.height*.18)+"px",
-        width:(rect.width*.64)+"px", height:(rect.height*.64)+"px",
-        border:"1px solid "+agent.color, borderRadius:getComputedStyle(el).borderRadius,
-        background:"transparent", boxShadow:"0 0 9px "+agent.color+"77",
-        pointerEvents:"none", opacity:"1"
-      });
-      st.agentLayer.appendChild(ring);
-      await move(st, agentIndex, clamp(rect.left+rect.width*.82,6,innerWidth-6), clamp(rect.top+rect.height*.82,6,innerHeight-6));
-      await wait(130/st.speed);
-      ring.remove();
     } else if (role === "copy") {
       // A second cursor visibly selects and drags a translucent copy of the
       // complete component boundary into place, independently of the lead.
@@ -1197,9 +1183,12 @@
     const el = task.el;
     const isHeroName = el.matches && el.matches(".hero-text h1");
     const isNavItem = el.matches && el.matches("header a, nav a, .nav-links a, .navbar a, .menu a");
-    const isPhotoFrame = el.matches && el.matches(".about-photo-frame, .hero-photo-frame, .hero-photo-wrap");
+    const isPhotoFrame = el.matches && el.matches(".about-photo-frame, .hero-photo-frame");
+    const isProfileImage = el.matches && el.matches("img.about-photo, img.hero-photo");
     const jobs = [build(st, task, leadIndex)];
-    if (!isHeroName) {
+    // Profile images have a dedicated drag-and-resize sequence inside build().
+    // Do not add generic copy/fill/outline assistants over that interaction.
+    if (!isHeroName && !isProfileImage) {
       const copyCount = isNavItem ? 3 : (isPhotoFrame ? 2 : 1);
       for (let i=0; i<copyCount; i++) {
         jobs.push(assistComponent(st, task, (leadIndex+1+i)%st.agents.length, "copy"));
@@ -1342,50 +1331,68 @@
       const centerY = clamp(destY + target.height * .5, 8, innerHeight - 8);
 
       if (isProfilePhoto && (el.currentSrc || el.src)) {
-        // Cursor 2 fetches the real photo from outside the visible page area,
-        // then directs it into the frame already drawn by cursor 1.
-        const sourceX = innerWidth + Math.max(45, target.width * .35);
+        // Cursor 2 drags a small, real image copy in from outside the viewport.
+        const dragIndex = agentIndex;
+        const resizeIndex = (agentIndex + 1) % st.agents.length;
+        const dragAgent = st.agents[dragIndex];
+        const resizeAgent = st.agents[resizeIndex];
+        const sourceX = innerWidth + Math.max(55, target.width * .45);
+        const smallWidth = Math.max(14, target.width * .58);
+        const smallHeight = Math.max(14, target.height * .58);
         const photo = document.createElement("img");
         photo.className = "leo-swarm-image-copy";
         photo.alt = "";
         photo.src = el.currentSrc || el.src;
         Object.assign(photo.style, {
-          left: sourceX + "px",
-          top: (centerY - target.height * .5) + "px",
-          width: Math.max(12, target.width * .72) + "px",
-          height: Math.max(12, target.height * .72) + "px",
-          opacity: "0",
-          borderRadius: getComputedStyle(el).borderRadius,
-          transition: "left 920ms cubic-bezier(.2,.8,.2,1),top 920ms cubic-bezier(.2,.8,.2,1),width 920ms cubic-bezier(.2,.8,.2,1),height 920ms cubic-bezier(.2,.8,.2,1),opacity 180ms ease"
+          left: sourceX+"px",
+          top: destY+"px",
+          width: smallWidth+"px",
+          height: smallHeight+"px",
+          opacity:"0",
+          borderRadius:getComputedStyle(el).borderRadius,
+          transition:"left 900ms cubic-bezier(.2,.8,.2,1),top 900ms cubic-bezier(.2,.8,.2,1),width 760ms cubic-bezier(.2,.8,.2,1),height 760ms cubic-bezier(.2,.8,.2,1),opacity 180ms ease"
         });
         st.agentLayer.appendChild(photo);
-        await move(st, agentIndex, sourceX + 8, centerY);
+
+        // Drag-copy: cursor 2 brings the photo from beyond the page edge
+        // and drops its smaller copy at the upper-left of the photo frame.
+        await move(st, dragIndex, sourceX+8, centerY);
         photo.style.opacity = "1";
-        await wait(35 / st.speed);
-        photo.style.left = destX + "px";
-        photo.style.top = destY + "px";
-        photo.style.width = target.width + "px";
-        photo.style.height = target.height + "px";
-        await move(st, agentIndex,
-          clamp(destX + target.width * .5, 8, innerWidth - 8), centerY);
-        await wait(950 / st.speed);
+        await wait(35/st.speed);
+        photo.style.left = destX+"px";
+        await move(st, dragIndex,
+          clamp(destX+smallWidth*.5,8,innerWidth-8), centerY);
+        await wait(160/st.speed);
+
+        // Cursor 3 grips the lower-right corner and pulls outward until the
+        // copied image matches the exact dimensions of the prepared frame.
+        const startRight = destX+smallWidth;
+        const startBottom = destY+smallHeight;
+        await move(st, (resizeIndex), clamp(startRight,8,innerWidth-8), clamp(startBottom,8,innerHeight-8));
+        resizeAgent.el.style.opacity = "1";
+        photo.style.width = target.width+"px";
+        photo.style.height = target.height+"px";
+        await move(st, resizeIndex,
+          clamp(destX+target.width,8,innerWidth-8),
+          clamp(destY+target.height,8,innerHeight-8));
+        await wait(790/st.speed);
+
         photo.style.opacity = "0";
-        await wait(190 / st.speed);
+        await wait(180/st.speed);
         photo.remove();
       } else {
         await move(st, agentIndex,
-          clamp(target.left + target.width * .5, 8, innerWidth - 8),
-          centerY);
-        await wait(120 / st.speed);
+          clamp(target.left+target.width*.5,8,innerWidth-8), centerY);
+        await wait(120/st.speed);
       }
 
       el.classList.add("swarm-built");
       st.done++;
       const bar = st.hud.querySelector(".swarm-bar i");
-      if (bar) bar.style.width = (st.done / st.total * 100) + "%";
+      if (bar) bar.style.width = (st.done/st.total*100)+"%";
       status(st, isProfilePhoto
-        ? "Cursor 2 mengarahkan foto dari luar area halaman masuk ke bingkai yang sudah dibuat cursor 1."
-        : "AI Agent " + (agentIndex + 1) + " menampilkan gambar pada posisi target.");
+        ? "Cursor 2 melakukan drag-copy foto dari luar halaman; cursor 3 menarik sudut kanan bawah untuk menyesuaikan ukuran ke bingkai."
+        : "AI Agent "+(agentIndex+1)+" menampilkan gambar pada posisi target.");
       a.el.style.transition = "opacity .24s ease";
       a.el.style.opacity = "0";
       if (st.sound) beep(st);
