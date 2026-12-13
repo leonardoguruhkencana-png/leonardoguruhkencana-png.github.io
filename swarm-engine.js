@@ -497,22 +497,24 @@
 
   function startIndependentAutoScroll(st) {
     let last = 0;
-    let lastScrollY = window.scrollY;
+    const scroller = document.scrollingElement || document.documentElement;
+    let lastScrollY = scroller.scrollTop;
     let copyScrollOffset = 0;
-    const pixelsPerSecond = 22; // steady, uninterrupted travel from the top to the page bottom
+    const pixelsPerSecond = 32;
     const tick = now => {
       if (!st.running) return;
+      const current = scroller.scrollTop;
       if (last && st.auto) {
         const delta = Math.min(40, now - last);
-        const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-        if (window.scrollY < maxScroll - 1) {
-          window.scrollBy(0, Math.min(maxScroll - window.scrollY, pixelsPerSecond * delta / 1000));
+        const maxScroll = Math.max(0, scroller.scrollHeight - innerHeight);
+        if (current < maxScroll - 1) {
+          // Assign scrollTop directly: this bypasses CSS scroll-behavior:smooth,
+          // which would continually restart and cancel tiny per-frame scrollBy calls.
+          scroller.scrollTop = Math.min(maxScroll, current + pixelsPerSecond * delta / 1000);
         }
       }
-      // Keep stationary cursors attached to their document positions during
-      // both automatic and manual scrolling. Moving cursors compensate in move().
-      const currentScrollY = window.scrollY;
-      const scrollDelta = currentScrollY - lastScrollY;
+      const updatedScrollY = scroller.scrollTop;
+      const scrollDelta = updatedScrollY - lastScrollY;
       if (Math.abs(scrollDelta) > 0.01) {
         copyScrollOffset -= scrollDelta;
         st.agents.forEach(agent => {
@@ -521,14 +523,11 @@
             agent.el.style.transform = "translate3d(" + agent.x + "px," + agent.y + "px,0)";
           }
         });
-        // Generic drag-copy previews use fixed positioning too; shift them by
-        // the same scroll delta. About paragraph copies already recalculate
-        // their live source/target rectangles every animation frame.
         st.agentLayer.querySelectorAll(".leo-swarm-drag-copy:not([data-live-scroll])").forEach(copy => {
           copy.style.transform = "translate3d(0," + copyScrollOffset + "px,0)";
         });
       }
-      lastScrollY = currentScrollY;
+      lastScrollY = updatedScrollY;
       last = now;
       st.scrollFrame = requestAnimationFrame(tick);
     };
