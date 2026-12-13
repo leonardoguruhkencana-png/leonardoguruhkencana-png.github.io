@@ -43,7 +43,7 @@
       ".leo-swarm-cursor svg{width:100%;height:100%;display:block;overflow:visible}",
       ".leo-swarm-cursor:before{content:'';position:absolute;left:-5px;top:-5px;width:30px;height:30px;border:1px solid var(--cursor-color);border-radius:50%;opacity:.34;pointer-events:none}",
       ".leo-swarm-tap{position:fixed;z-index:2147482635;width:12px;height:12px;border:2px solid var(--cursor-color);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(.45);opacity:.9;box-shadow:0 0 9px var(--cursor-color);animation:leo-swarm-tap .42s ease-out forwards}",
-      "@keyframes leo-swarm-tap{to{transform:translate(-50%,-50%) scale(2.8);opacity:0}}
+      "@keyframes leo-swarm-tap{to{transform:translate(-50%,-50%) scale(2.8);opacity:0}}",
       ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.18);box-shadow:0 0 0 1px #fff1,0 8px 30px #0008;pointer-events:none}",
       ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;outline:1px solid #d6b56d88;outline-offset:1px;box-shadow:0 0 12px #d6b56d66,0 8px 22px #0009;border-radius:5px;background:#111;will-change:left,top,width,height,opacity}",
       ".leo-swarm-drag-copy{display:block!important;visibility:visible!important;opacity:.7!important;filter:none!important;outline:1px solid var(--cursor-color,#d6b56d)!important;outline-offset:1px!important;will-change:left,top,width,height,opacity;pointer-events:none!important;}",
