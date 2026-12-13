@@ -903,12 +903,13 @@
     if (isAboutParagraph) {
       const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
       if (paragraphs.indexOf(el) > 0) {
-        // The secondary cursor carries the translucent clone while this
-        // component's assigned cursor continues its own build sequence.
-        void replicateLayoutFromPrevious(st, el, agentIndex);
+        // Finish the translucent drag-copy before this target is revealed or
+        // typed into. Other independent agents remain free to copy elsewhere.
+        await replicateLayoutFromPrevious(st, el, agentIndex);
       }
-    } else if (el.matches && el.matches(".card, .documentation-gallery")) {
-      void replicateLayoutFromPrevious(st, el, agentIndex);
+    } else if (el.matches && (el.matches(".card, .documentation-gallery"))) {
+      // The destination stays untouched until its component copy has landed.
+      await replicateLayoutFromPrevious(st, el, agentIndex);
     }
     // Draw a temporary guide line around the target without exposing the component. This prevents the
     // lead cursor from being clamped to the bottom of the screen while the
