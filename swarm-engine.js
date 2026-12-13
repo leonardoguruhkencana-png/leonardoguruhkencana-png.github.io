@@ -77,7 +77,7 @@
 
     const hud = document.createElement("div");
     hud.id = "leo-swarm-hud";
-    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="0.9">0.9×</button><button data-speed="1" class="on">1.0×</button><button data-speed="1.2">1.2×</button><button data-sound="1">SOUND OFF</button><button data-auto="1">AUTO SCROLL ON</button><button data-live="1">GO LIVE</button></div>';
+    hud.innerHTML = '<strong>LEO / SWARM REBUILD</strong><div id="leo-swarm-status">Menganalisis layout portfolio…</div><div class="swarm-bar"><i></i></div><div class="swarm-controls"><button data-speed="0.9">0.9×</button><button data-speed="1" class="on">1.0×</button><button data-speed="1.2">1.2×</button><button data-sound="1">SOUND OFF</button><button data-auto="1" class="on">SCROLL: AUTO</button><button data-live="1">GO LIVE</button></div>';
     document.body.appendChild(hud);
     st.hud = hud;
 
@@ -101,8 +101,9 @@
       }
       if (b.dataset.auto) {
         st.auto = !st.auto;
-        b.textContent = st.auto ? "AUTO SCROLL ON" : "AUTO SCROLL PAUSED";
+        b.textContent = st.auto ? "SCROLL: AUTO" : "SCROLL: MANUAL";
         b.classList.toggle("on", st.auto);
+        status(st, st.auto ? "Mode scroll otomatis aktif · halaman bergerak sendiri." : "Mode scroll manual aktif · gunakan roda mouse, touchpad, atau tombol keyboard untuk mengatur posisi halaman.");
       }
       if (b.dataset.live) goLive(st);
     });
