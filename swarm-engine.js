@@ -1206,9 +1206,15 @@
       }
       jobs.push(assistComponent(st, task, (leadIndex+4)%st.agents.length, "fill"));
       if (isPhotoFrame) {
+        const frameWork = assistComponent(st, task, (leadIndex+5)%st.agents.length, "photo-frame");
         jobs.push(
-          assistComponent(st, task, (leadIndex+5)%st.agents.length, "photo-frame"),
-          assistComponent(st, task, (leadIndex+6)%st.agents.length, "photo-detail"),
+          frameWork,
+          (async () => {
+            // The second cursor starts its inner-frame pass only after the
+            // diagonal drag has completed the outer photo frame.
+            await frameWork;
+            if (st.running) await assistComponent(st, task, (leadIndex+6)%st.agents.length, "photo-detail");
+          })(),
           assistComponent(st, task, (leadIndex+7)%st.agents.length, {segmentIndex:0,segmentCount:2}),
           assistComponent(st, task, (leadIndex+8)%st.agents.length, {segmentIndex:1,segmentCount:2})
         );
