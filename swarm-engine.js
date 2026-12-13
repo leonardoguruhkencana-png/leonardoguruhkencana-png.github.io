@@ -923,10 +923,11 @@
       ? "Cursor menahan seluruh teks paragraf sebelumnya, lalu memindahkannya tepat ke posisi paragraf berikutnya."
       : "Cursor menyalin layout " + label + " dengan titik awal dan titik tujuan yang sejajar.");
     if (isAboutParagraph) {
-      // About paragraphs are copied in document space, not by stale viewport
-      // coordinates. The source and destination are re-measured every frame,
-      // so continuous page scrolling cannot drag paragraph 3 outside its section.
+      // Keep the paragraph-copy animation inside the visible part of the About
+      // section. The page may continue scrolling, so recalculate the safe
+      // viewport/section intersection and both paragraph positions each frame.
       const about = target.closest(".about-content");
+      const section = target.closest("#about") || about;
       const duration = 560 / st.speed;
       const started = performance.now();
       await new Promise(resolve => {
@@ -934,26 +935,35 @@
           if (!st.running) return resolve();
           const p = clamp((now - started) / duration, 0, 1);
           const ease = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p+2,3)/2;
+          const aRect = about ? about.getBoundingClientRect() : {left:0,right:innerWidth,top:0,bottom:innerHeight};
+          const sRect = section ? section.getBoundingClientRect() : aRect;
+          const safeLeft = Math.max(8, aRect.left, sRect.left);
+          const safeRight = Math.min(innerWidth - 8, aRect.right, sRect.right);
+          const safeTop = Math.max(8, aRect.top, sRect.top);
+          const safeBottom = Math.min(innerHeight - 8, aRect.bottom, sRect.bottom);
+          const safeWidth = Math.max(1, safeRight - safeLeft);
+          const safeHeight = Math.max(1, safeBottom - safeTop);
           const liveFrom = source.getBoundingClientRect();
           const liveTo = target.getBoundingClientRect();
-          const bounds = about ? about.getBoundingClientRect() : {left:0,right:innerWidth,top:0,bottom:innerHeight};
-          const rawLeft = liveFrom.left + (liveTo.left - liveFrom.left) * ease;
-          const rawTop = liveFrom.top + (liveTo.top - liveFrom.top) * ease;
-          const rawWidth = liveFrom.width + (liveTo.width - liveFrom.width) * ease;
-          const rawHeight = liveFrom.height + (liveTo.height - liveFrom.height) * ease;
-          const left = clamp(rawLeft, bounds.left, Math.max(bounds.left, bounds.right - Math.min(rawWidth, bounds.right - bounds.left)));
-          const top = clamp(rawTop, bounds.top, Math.max(bounds.top, bounds.bottom - Math.min(rawHeight, bounds.bottom - bounds.top)));
-          const width = Math.max(1, Math.min(rawWidth, bounds.right - left));
-          const height = Math.max(1, Math.min(rawHeight, bounds.bottom - top));
+          const width = Math.max(1, Math.min(liveFrom.width, liveTo.width, safeWidth));
+          const height = Math.max(1, Math.min(liveFrom.height, liveTo.height, safeHeight));
+          const startX = clamp(liveFrom.left + liveFrom.width * .5 - width * .5, safeLeft, safeRight - width);
+          const startY = clamp(liveFrom.top + liveFrom.height * .5 - height * .5, safeTop, safeBottom - height);
+          const endX = clamp(liveTo.left + liveTo.width * .5 - width * .5, safeLeft, safeRight - width);
+          const endY = clamp(liveTo.top + liveTo.height * .5 - height * .5, safeTop, safeBottom - height);
+          const left = clamp(startX + (endX - startX) * ease, safeLeft, safeRight - width);
+          const top = clamp(startY + (endY - startY) * ease, safeTop, safeBottom - height);
           copy.style.left = left + "px";
           copy.style.top = top + "px";
           copy.style.width = width + "px";
           copy.style.height = height + "px";
-          const agent = st.agents[copyAgentIndex];
-          if (agent) {
-            agent.x = left;
-            agent.y = top;
-            agent.el.style.transform = "translate3d(" + left + "px," + top + "px,0)";
+          copy.style.maxWidth = safeWidth + "px";
+          copy.style.maxHeight = safeHeight + "px";
+          const cursor = st.agents[copyAgentIndex];
+          if (cursor) {
+            cursor.x = clamp(left, safeLeft, safeRight - 1);
+            cursor.y = clamp(top, safeTop, safeBottom - 1);
+            cursor.el.style.transform = "translate3d(" + cursor.x + "px," + cursor.y + "px,0)";
           }
           if (p < 1) requestAnimationFrame(frame);
           else resolve();
