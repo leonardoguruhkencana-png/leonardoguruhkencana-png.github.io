@@ -769,38 +769,18 @@
       lineHeight:cs.lineHeight, letterSpacing:cs.letterSpacing
     });
     st.agentLayer.appendChild(typing);
-    // Keep the third cursor visible and let it follow the live typing caret.
-    const measure = document.createElement("canvas").getContext("2d");
-    if (measure) measure.font = cs.font;
+    // Keep the typing cursor visible at its assigned typing position.
+    // Only the thin text caret advances; the pointer itself stays still.
     if (typingAgent && typingAgent.el) {
       typingAgent.el.style.transition = "opacity .12s ease";
       typingAgent.el.style.opacity = "1";
     }
     const stride = Math.max(1, Math.ceil(text.length / 48));
     for (let i = stride; i <= text.length && st.running; i += stride) {
-      const partial = text.slice(0, i);
-      typing.textContent = partial;
-      if (typingAgent && typingAgent.el) {
-        const measured = measure ? measure.measureText(partial).width : rect.width * (i / text.length);
-        const caretX = clamp(rect.left + measured + 3, 6, Math.max(6, innerWidth - 6));
-        const caretY = clamp(rect.top + Math.min(rect.height - 2, Math.max(2, parseFloat(cs.fontSize) || 16)), 6, Math.max(6, innerHeight - 6));
-        typingAgent.x = caretX;
-        typingAgent.y = caretY;
-        typingAgent.el.style.opacity = "1";
-        typingAgent.el.style.transform = "translate3d(" + caretX + "px," + caretY + "px,0)";
-      }
+      typing.textContent = text.slice(0, i);
       await wait(6 / st.speed);
     }
     typing.textContent = text;
-    if (typingAgent && typingAgent.el) {
-      const measured = measure ? measure.measureText(text).width : rect.width;
-      const caretX = clamp(rect.left + measured + 3, 6, Math.max(6, innerWidth - 6));
-      const caretY = clamp(rect.top + Math.min(rect.height - 2, Math.max(2, parseFloat(cs.fontSize) || 16)), 6, Math.max(6, innerHeight - 6));
-      typingAgent.x = caretX;
-      typingAgent.y = caretY;
-      typingAgent.el.style.opacity = "1";
-      typingAgent.el.style.transform = "translate3d(" + caretX + "px," + caretY + "px,0)";
-    }
     await wait(420 / st.speed);
     typing.remove();
   }
