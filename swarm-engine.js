@@ -1232,9 +1232,21 @@
         mark.remove();
       }
     } else {
-      // Final assistant draws the component's actual outline, matching
-      // rectangles, rounded cards, circles, and oval elements.
-      await traceComponentOutline(st, agentIndex, el, agent.color, role.segmentIndex || 0, role.segmentCount || 1);
+      // Rectangular components use one direct click-and-drag gesture:
+      // start at the upper-left corner and finish at the lower-right.
+      // Only genuinely circular/elliptical components keep perimeter tracing.
+      const shapeStyle = getComputedStyle(el);
+      const radiusText = shapeStyle.borderRadius || "0";
+      const radiusValue = parseFloat(radiusText) || 0;
+      const minSide = Math.min(rect.width, rect.height);
+      const isCircular = (radiusText.includes("%") && radiusValue >= 45) ||
+        radiusValue >= minSide * 0.45;
+
+      if (isCircular) {
+        await traceComponentOutline(st, agentIndex, el, agent.color, role.segmentIndex || 0, role.segmentCount || 1);
+      } else {
+        await dragComponentOutline(st, agentIndex, el, agent.color);
+      }
     }
     agent.el.style.opacity = "0";
   }
