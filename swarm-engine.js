@@ -771,10 +771,9 @@
     st.agentLayer.appendChild(typing);
     // Keep the typing cursor visible at its assigned typing position.
     // Only the thin text caret advances; the pointer itself stays still.
-    if (typingAgent && typingAgent.el) {
-      typingAgent.el.style.transition = "opacity .12s ease";
-      typingAgent.el.style.opacity = "1";
-    }
+    // Do not show the pointer during typing; the blinking caret is the
+    // only visual indicator once the field has been clicked.
+    if (typingAgent && typingAgent.el) typingAgent.el.style.opacity = "0";
     const stride = Math.max(1, Math.ceil(text.length / 48));
     for (let i = stride; i <= text.length && st.running; i += stride) {
       typing.textContent = text.slice(0, i);
@@ -1489,6 +1488,10 @@
         await move(st, typingAgentIndex,
           clamp(rect.left + 2, 6, innerWidth - 6),
           clamp(rect.top + 2, 6, innerHeight - 6));
+        // The pointer represents the click on the target field; hide it
+        // immediately after arrival. The blinking text caret remains visible.
+        typingAgent.el.style.transition = "opacity .12s ease";
+        typingAgent.el.style.opacity = "0";
       }
       // Reveal the actual text while the dedicated typing cursor fills it.
       el.classList.add("swarm-built");
