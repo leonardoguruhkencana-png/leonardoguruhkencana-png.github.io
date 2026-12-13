@@ -166,9 +166,8 @@
 
 
       // Keep the first (hero) screen deliberately simple: one text-column task
-      // and one portrait-frame task. Inner tagline, name, description, buttons
-      // and image are revealed with their parent instead of competing as many
-      // tiny jobs while the independent auto-scroll is moving.
+      // and one portrait-frame task. Text and action controls remain child
+      // fill targets, but the oversized hero layout wrapper is not a task.
       const moduleSelector = ".hero-content,.hero-text,.hero-photo-wrap,.hero-photo-frame,.hero .buttons,.about-content,.about-photo-frame,.card,.skill-item,.timeline-item,.engineering-card,.workflow-step,.toolkit-item,.documentation-category,.documentation-gallery,.project-work-notes,.project-box,.instagram-profile,.contact-buttons .btn";
       const detailSelector = "h1,h3,h4,p,small,strong,span,img,button,figcaption,.tagline,.gold-line,.hero-description,.card-number,.card-hint,.card-detail,.engineering-copy,.instagram-cover,.instagram-details";
       clone.querySelectorAll(moduleSelector).forEach(module => {
