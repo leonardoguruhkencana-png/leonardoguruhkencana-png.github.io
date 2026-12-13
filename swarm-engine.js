@@ -173,8 +173,11 @@
       const detailSelector = "h1,h3,h4,p,small,strong,span,img,button,figcaption,.tagline,.gold-line,.hero-description,.card-number,.card-hint,.card-detail,.engineering-copy,.instagram-cover,.instagram-details";
       clone.querySelectorAll(moduleSelector).forEach(module => {
         if (module.matches(".hero-content")) {
-          [module.querySelector(".hero-text"), module.querySelector(".hero-photo-frame")].filter(Boolean).forEach(part => {
-            if (!part.hasAttribute("data-swarm-item")) part.setAttribute("data-swarm-item", "HERO FEATURE");
+          // Keep the hero workload compact: frame the portrait once, while
+          // tagline, name, description and actions remain separate inner fill
+          // targets so assistant cursors can still populate the same component.
+          [module.querySelector(".hero-photo-frame")].filter(Boolean).forEach(part => {
+            if (!part.hasAttribute("data-swarm-item")) part.setAttribute("data-swarm-item", "HERO PORTRAIT");
           });
           // The hero remains one framed visual component, but separate agents
           // still populate its internal content in parallel, without reframing
