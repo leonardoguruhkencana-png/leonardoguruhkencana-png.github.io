@@ -176,13 +176,26 @@
           [module.querySelector(".hero-text"), module.querySelector(".hero-photo-frame")].filter(Boolean).forEach(part => {
             if (!part.hasAttribute("data-swarm-item")) part.setAttribute("data-swarm-item", "HERO FEATURE");
           });
+          // The hero remains one framed visual component, but separate agents
+          // still populate its internal content in parallel, without reframing
+          // the parent: tagline, name, description and both action links.
+          const heroText = module.querySelector(".hero-text");
+          if (heroText) {
+            [
+              heroText.querySelector(".tagline"),
+              heroText.querySelector("h1"),
+              heroText.querySelector(".hero-description"),
+              ...heroText.querySelectorAll(".buttons a")
+            ].filter(Boolean).forEach(part => {
+              if (!part.hasAttribute("data-swarm-item")) part.setAttribute("data-swarm-item", "HERO CONTENT");
+            });
+          }
           return;
         }
         module.querySelectorAll(detailSelector).forEach(part => {
-          // Card hints/details stay inside their parent card; splitting these
-          // small descendants into independent tasks can make the hint text
-          // drift beyond the card's own visual bounds.
-          if (part.matches(".card-hint,.card-detail") || part.closest(".hero")) return;
+          // These remain text-only child tasks inside their parent component.
+          // They get their own typing cursor, never a second outline/copy.
+          if (part.closest(".hero")) return;
           if (!part.hasAttribute("data-swarm-item")) {
             part.setAttribute("data-swarm-item", "CARD DETAIL");
           }
