@@ -1209,12 +1209,6 @@
         const frameWork = assistComponent(st, task, (leadIndex+5)%st.agents.length, "photo-frame");
         jobs.push(
           frameWork,
-          (async () => {
-            // The second cursor starts its inner-frame pass only after the
-            // diagonal drag has completed the outer photo frame.
-            await frameWork;
-            if (st.running) await assistComponent(st, task, (leadIndex+6)%st.agents.length, "photo-detail");
-          })(),
           assistComponent(st, task, (leadIndex+7)%st.agents.length, {segmentIndex:0,segmentCount:2}),
           assistComponent(st, task, (leadIndex+8)%st.agents.length, {segmentIndex:1,segmentCount:2})
         );
@@ -1342,15 +1336,56 @@
 
     if (el.matches && el.matches("img")) {
       const target = el.getBoundingClientRect();
-      await move(st, agentIndex,
-        clamp(target.left + target.width * .5, 8, innerWidth - 8),
-        clamp(target.top + target.height * .5, 8, innerHeight - 8));
-      await wait(120 / st.speed);
+      const isProfilePhoto = el.matches(".about-photo,.hero-photo");
+      const destX = target.left;
+      const destY = target.top;
+      const centerY = clamp(destY + target.height * .5, 8, innerHeight - 8);
+
+      if (isProfilePhoto && (el.currentSrc || el.src)) {
+        // Cursor 2 fetches the real photo from outside the visible page area,
+        // then directs it into the frame already drawn by cursor 1.
+        const sourceX = innerWidth + Math.max(45, target.width * .35);
+        const photo = document.createElement("img");
+        photo.className = "leo-swarm-image-copy";
+        photo.alt = "";
+        photo.src = el.currentSrc || el.src;
+        Object.assign(photo.style, {
+          left: sourceX + "px",
+          top: (centerY - target.height * .5) + "px",
+          width: Math.max(12, target.width * .72) + "px",
+          height: Math.max(12, target.height * .72) + "px",
+          opacity: "0",
+          borderRadius: getComputedStyle(el).borderRadius,
+          transition: "left 920ms cubic-bezier(.2,.8,.2,1),top 920ms cubic-bezier(.2,.8,.2,1),width 920ms cubic-bezier(.2,.8,.2,1),height 920ms cubic-bezier(.2,.8,.2,1),opacity 180ms ease"
+        });
+        st.agentLayer.appendChild(photo);
+        await move(st, agentIndex, sourceX + 8, centerY);
+        photo.style.opacity = "1";
+        await wait(35 / st.speed);
+        photo.style.left = destX + "px";
+        photo.style.top = destY + "px";
+        photo.style.width = target.width + "px";
+        photo.style.height = target.height + "px";
+        await move(st, agentIndex,
+          clamp(destX + target.width * .5, 8, innerWidth - 8), centerY);
+        await wait(950 / st.speed);
+        photo.style.opacity = "0";
+        await wait(190 / st.speed);
+        photo.remove();
+      } else {
+        await move(st, agentIndex,
+          clamp(target.left + target.width * .5, 8, innerWidth - 8),
+          centerY);
+        await wait(120 / st.speed);
+      }
+
       el.classList.add("swarm-built");
       st.done++;
       const bar = st.hud.querySelector(".swarm-bar i");
       if (bar) bar.style.width = (st.done / st.total * 100) + "%";
-      status(st, "AI Agent " + (agentIndex + 1) + " menyelesaikan garis pengarahan dan menampilkan foto asli pada posisi target.");
+      status(st, isProfilePhoto
+        ? "Cursor 2 mengarahkan foto dari luar area halaman masuk ke bingkai yang sudah dibuat cursor 1."
+        : "AI Agent " + (agentIndex + 1) + " menampilkan gambar pada posisi target.");
       a.el.style.transition = "opacity .24s ease";
       a.el.style.opacity = "0";
       if (st.sound) beep(st);
