@@ -165,13 +165,24 @@
       st.stage.appendChild(wrap);
 
 
-      // Break each major card/module into visible sub-jobs. The outer card is
-      // assembled first; its own image, heading, labels and copy then become
-      // separate tasks in the same shared swarm queue.
+      // Keep the first (hero) screen deliberately simple: one text-column task
+      // and one portrait-frame task. Inner tagline, name, description, buttons
+      // and image are revealed with their parent instead of competing as many
+      // tiny jobs while the independent auto-scroll is moving.
       const moduleSelector = ".hero-content,.hero-text,.hero-photo-wrap,.hero-photo-frame,.hero .buttons,.about-content,.about-photo-frame,.card,.skill-item,.timeline-item,.engineering-card,.workflow-step,.toolkit-item,.documentation-category,.documentation-gallery,.project-work-notes,.project-box,.instagram-profile,.contact-buttons .btn";
       const detailSelector = "h1,h3,h4,p,small,strong,span,img,button,figcaption,.tagline,.gold-line,.hero-description,.card-number,.card-hint,.card-detail,.engineering-copy,.instagram-cover,.instagram-details";
       clone.querySelectorAll(moduleSelector).forEach(module => {
+        if (module.matches(".hero-content")) {
+          [module.querySelector(".hero-text"), module.querySelector(".hero-photo-frame")].filter(Boolean).forEach(part => {
+            if (!part.hasAttribute("data-swarm-item")) part.setAttribute("data-swarm-item", "HERO FEATURE");
+          });
+          return;
+        }
         module.querySelectorAll(detailSelector).forEach(part => {
+          // Card hints/details stay inside their parent card; splitting these
+          // small descendants into independent tasks can make the hint text
+          // drift beyond the card's own visual bounds.
+          if (part.matches(".card-hint,.card-detail") || part.closest(".hero")) return;
           if (!part.hasAttribute("data-swarm-item")) {
             part.setAttribute("data-swarm-item", "CARD DETAIL");
           }
