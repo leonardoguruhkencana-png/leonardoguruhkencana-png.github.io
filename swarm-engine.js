@@ -1295,21 +1295,9 @@
         await build(st, task, (leadIndex+1)%st.agents.length);
         await assistComponent(st, task, leadIndex, "photo-frame");
       } else {
-        // Phase 1: one cursor completes the component's click-and-drag box.
+        // build() now owns the single outline -> single copy -> typing sequence.
+        // Do not launch additional cursor gestures after typing is complete.
         await build(st, task, leadIndex);
-
-        // Phase 2: only after the box is complete, a different cursor appears
-        // and performs the drag-copy into that prepared component area.
-        // The copy cursor never overlaps the initial box-drawing gesture.
-        if (!isHeroName && !isProfileImage) {
-          const copyCount = isNavItem ? 3 : 1;
-          for (let i=0; i<copyCount && st.running; i++) {
-            await assistComponent(st, task, (leadIndex+1+i)%st.agents.length, "copy");
-          }
-          if (st.running) {
-            await assistComponent(st, task, (leadIndex+4)%st.agents.length, "fill");
-          }
-        }
       }
     } finally {
       task._swarmBusy = false;
@@ -1376,7 +1364,12 @@
     // Every component receives the same click-and-drag frame gesture.
     // Photo frames keep their dedicated upward-drag assistant to avoid a duplicate.
     if (!isPhotoFrame) {
+      // Exactly one initial box gesture, followed by exactly one drag-copy.
       await dragComponentOutline(st, agentIndex, el, a.color);
+      if (!isHeroName && !el.matches("img")) {
+        const copyIndex = (agentIndex + 1) % st.agents.length;
+        await assistComponent(st, task, copyIndex, "copy");
+      }
     }
 
     // Reveal structural columns immediately after their one-time outline.
