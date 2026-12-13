@@ -1120,7 +1120,46 @@
     const bottom = clamp(rect.bottom - pad, 6, Math.max(6, innerHeight - 6));
     const agent = st.agents[agentIndex];
     agent.el.style.opacity = "1";
-    if (role === "copy") {
+    if (role === "photo-frame") {
+      // Drag from the upper-left anchor to the lower-right anchor, revealing
+      // a luminous frame outline around the photo area.
+      const frame = document.createElement("div");
+      frame.className = "leo-swarm-ghost";
+      frame.style.setProperty("--cursor-color", agent.color);
+      Object.assign(frame.style, {
+        position:"absolute", left:rect.left+"px", top:rect.top+"px",
+        width:"1px", height:"1px", boxSizing:"border-box",
+        border:"1.5px solid "+agent.color, borderRadius:getComputedStyle(el).borderRadius,
+        background:"transparent", opacity:"1", pointerEvents:"none",
+        boxShadow:"0 0 12px "+agent.color+"aa, inset 0 0 8px "+agent.color+"33",
+        transition:"width 760ms cubic-bezier(.2,.8,.2,1),height 760ms cubic-bezier(.2,.8,.2,1)"
+      });
+      st.agentLayer.appendChild(frame);
+      await move(st, agentIndex, clamp(rect.left,6,innerWidth-6), clamp(rect.top,6,innerHeight-6));
+      await wait(35/st.speed);
+      frame.style.width = Math.max(3,rect.width)+"px";
+      frame.style.height = Math.max(3,rect.height)+"px";
+      await move(st, agentIndex, clamp(rect.right,6,innerWidth-6), clamp(rect.bottom,6,innerHeight-6));
+      await wait(180/st.speed);
+      frame.remove();
+    } else if (role === "photo-detail") {
+      // A second cursor takes over inside the completed photo frame.
+      await move(st, agentIndex, clamp(rect.left+rect.width*.5,6,innerWidth-6), clamp(rect.top+rect.height*.5,6,innerHeight-6));
+      const ring = document.createElement("div");
+      ring.className = "leo-swarm-ghost";
+      ring.style.setProperty("--cursor-color", agent.color);
+      Object.assign(ring.style, {
+        position:"absolute", left:(rect.left+rect.width*.18)+"px", top:(rect.top+rect.height*.18)+"px",
+        width:(rect.width*.64)+"px", height:(rect.height*.64)+"px",
+        border:"1px solid "+agent.color, borderRadius:getComputedStyle(el).borderRadius,
+        background:"transparent", boxShadow:"0 0 9px "+agent.color+"77",
+        pointerEvents:"none", opacity:"1"
+      });
+      st.agentLayer.appendChild(ring);
+      await move(st, agentIndex, clamp(rect.left+rect.width*.82,6,innerWidth-6), clamp(rect.top+rect.height*.82,6,innerHeight-6));
+      await wait(130/st.speed);
+      ring.remove();
+    } else if (role === "copy") {
       // A second cursor visibly selects and drags a translucent copy of the
       // complete component boundary into place, independently of the lead.
       await move(st, agentIndex, left, top);
@@ -1155,26 +1194,36 @@
   async function buildWithTeam(st, task, leadIndex) {
     if (!task || task._swarmBusy) return;
     task._swarmBusy = true;
-    const isHeroName = task.el.matches && task.el.matches(".hero-text h1");
-    const helperA = (leadIndex + 1) % st.agents.length;
-    const helperB = (leadIndex + 2) % st.agents.length;
-    const outlineCount = 5;
+    const el = task.el;
+    const isHeroName = el.matches && el.matches(".hero-text h1");
+    const isNavItem = el.matches && el.matches("header a, nav a, .nav-links a, .navbar a, .menu a");
+    const isPhotoFrame = el.matches && el.matches(".about-photo-frame, .hero-photo-frame, .hero-photo-wrap");
     const jobs = [build(st, task, leadIndex)];
     if (!isHeroName) {
-      jobs.push(
-        assistComponent(st, task, helperA, "copy"),
-        assistComponent(st, task, helperB, "fill")
-      );
-      for (let i=0; i<outlineCount; i++) {
-        const cursorIndex = (leadIndex + 3 + i) % st.agents.length;
-        jobs.push(assistComponent(st, task, cursorIndex, {
-          segmentIndex:i, segmentCount:outlineCount
-        }));
+      const copyCount = isNavItem ? 3 : (isPhotoFrame ? 2 : 1);
+      for (let i=0; i<copyCount; i++) {
+        jobs.push(assistComponent(st, task, (leadIndex+1+i)%st.agents.length, "copy"));
+      }
+      jobs.push(assistComponent(st, task, (leadIndex+4)%st.agents.length, "fill"));
+      if (isPhotoFrame) {
+        jobs.push(
+          assistComponent(st, task, (leadIndex+5)%st.agents.length, "photo-frame"),
+          assistComponent(st, task, (leadIndex+6)%st.agents.length, "photo-detail"),
+          assistComponent(st, task, (leadIndex+7)%st.agents.length, {segmentIndex:0,segmentCount:2}),
+          assistComponent(st, task, (leadIndex+8)%st.agents.length, {segmentIndex:1,segmentCount:2})
+        );
+      } else {
+        const outlineCount = 3;
+        for (let i=0; i<outlineCount; i++) {
+          jobs.push(assistComponent(st, task, (leadIndex+5+i)%st.agents.length, {
+            segmentIndex:i, segmentCount:outlineCount
+          }));
+        }
       }
     }
     try {
-      // A component is owned by exactly one team until all of its workers
-      // finish. Scroll mode never releases or transfers this ownership.
+      // The team remains assigned to this exact component until every role
+      // finishes; scrolling only changes the viewport, never team ownership.
       await Promise.all(jobs);
     } finally {
       task._swarmBusy = false;
@@ -1393,7 +1442,7 @@
       const firstPendingRect = pending[0].el.getBoundingClientRect();
       const firstDocTop = firstPendingRect.top + window.scrollY;
       const batch = [];
-      const queueCapacity = Math.max(1, Math.floor(st.maxAgentCount / 8));
+      const queueCapacity = Math.max(1, Math.floor(st.maxAgentCount / 9));
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
         if (task.el.classList.contains("swarm-built")) { pending.splice(i, 1); continue; }
@@ -1443,14 +1492,14 @@
       // a cursor assigned to another component.
       const heroNameIndex = batch.findIndex(task => task.el.matches && task.el.matches(".hero-text h1"));
       const dedicated = heroNameIndex >= 0 ? 0 : 0;
-      const requested = Math.min(st.maxAgentCount, batch.length * 8 + dedicated);
+      const requested = Math.min(st.maxAgentCount, batch.length * 9 + dedicated);
       growSwarm(st, requested);
       const workers = Math.min(st.agents.length, requested);
       st.agents.forEach((agent, index) => {
         agent.el.style.transition = "opacity .18s ease";
         agent.el.style.opacity = index < workers ? "1" : "0";
       });
-      await Promise.all(batch.map((task, index) => buildWithTeam(st, task, index * 8)));
+      await Promise.all(batch.map((task, index) => buildWithTeam(st, task, index * 9)));
     }
 
     if (!st.running) return;
