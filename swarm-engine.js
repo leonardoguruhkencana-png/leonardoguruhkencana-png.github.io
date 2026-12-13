@@ -1076,9 +1076,9 @@
   }
 
   async function buildWithTeam(st, task, leadIndex) {
-    const teamSize = 3;
-    const helperA = (leadIndex + 1) % st.agents.length;
-    const helperB = (leadIndex + 2) % st.agents.length;
+    const isHeroName = task.el.matches && task.el.matches(".hero-text h1");
+    const helperA = (leadIndex + (isHeroName ? 2 : 1)) % st.agents.length;
+    const helperB = (leadIndex + (isHeroName ? 3 : 2)) % st.agents.length;
     // Hero name already has its own two-cursor handoff; keep the third
     // cursor as an independent component-copy worker.
     await Promise.all([
@@ -1300,7 +1300,7 @@
       const firstPendingRect = pending[0].el.getBoundingClientRect();
       const firstDocTop = firstPendingRect.top + window.scrollY;
       const batch = [];
-      const queueCapacity = Math.max(1, Math.floor(st.maxAgentCount / 3));
+      const queueCapacity = Math.max(1, Math.floor(st.maxAgentCount / 4));
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
         if (task.el.classList.contains("swarm-built")) { pending.splice(i, 1); continue; }
@@ -1350,14 +1350,14 @@
       // a cursor assigned to another component.
       const heroNameIndex = batch.findIndex(task => task.el.matches && task.el.matches(".hero-text h1"));
       const dedicated = heroNameIndex >= 0 ? 0 : 0;
-      const requested = Math.min(st.maxAgentCount, batch.length * 3 + dedicated);
+      const requested = Math.min(st.maxAgentCount, batch.length * 4 + dedicated);
       growSwarm(st, requested);
       const workers = Math.min(st.agents.length, requested);
       st.agents.forEach((agent, index) => {
         agent.el.style.transition = "opacity .18s ease";
         agent.el.style.opacity = index < workers ? "1" : "0";
       });
-      await Promise.all(batch.map((task, index) => buildWithTeam(st, task, index * 3)));
+      await Promise.all(batch.map((task, index) => buildWithTeam(st, task, index * 4)));
     }
 
     if (!st.running) return;
