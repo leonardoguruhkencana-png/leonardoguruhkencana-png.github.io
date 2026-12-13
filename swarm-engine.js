@@ -1043,6 +1043,51 @@
     copy.remove();
   }
 
+  async function assistComponent(st, task, agentIndex, role) {
+    if (!st.running || !st.agents[agentIndex]) return;
+    const el = task.el;
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 3 || rect.height < 3) return;
+    const pad = 5;
+    const left = clamp(rect.left + pad, 6, Math.max(6, innerWidth - 6));
+    const right = clamp(rect.right - pad, 6, Math.max(6, innerWidth - 6));
+    const top = clamp(rect.top + pad, 6, Math.max(6, innerHeight - 6));
+    const bottom = clamp(rect.bottom - pad, 6, Math.max(6, innerHeight - 6));
+    const agent = st.agents[agentIndex];
+    agent.el.style.opacity = "1";
+    if (role === "copy") {
+      // A second cursor visibly selects and drags a translucent copy of the
+      // complete component boundary into place, independently of the lead.
+      await move(st, agentIndex, left, top);
+      const copy = ghost(st, left, top, Math.max(3, right-left), Math.max(3, bottom-top), agent.color);
+      await move(st, agentIndex, right, bottom);
+      await wait(90 / st.speed);
+      copy.remove();
+    } else {
+      // The third cursor scans the component in a separate pass, like a
+      // worker checking its text/content area after the component is selected.
+      const midY = clamp(top + Math.min(34, Math.max(12, (bottom-top)*.35)), 6, Math.max(6, innerHeight-6));
+      await move(st, agentIndex, left, midY);
+      await move(st, agentIndex, right, midY);
+      await move(st, agentIndex, right, bottom);
+      await move(st, agentIndex, left, bottom);
+    }
+    agent.el.style.opacity = "0";
+  }
+
+  async function buildWithTeam(st, task, leadIndex) {
+    const teamSize = 3;
+    const helperA = (leadIndex + 1) % st.agents.length;
+    const helperB = (leadIndex + 2) % st.agents.length;
+    // Hero name already has its own two-cursor handoff; keep the third
+    // cursor as an independent component-copy worker.
+    await Promise.all([
+      build(st, task, leadIndex),
+      assistComponent(st, task, helperA, "copy"),
+      assistComponent(st, task, helperB, "scan")
+    ]);
+  }
+
   async function build(st, task, agentIndex) {
     if (!st.running || !st.agents.length) return;
 
@@ -1255,7 +1300,7 @@
       const firstPendingRect = pending[0].el.getBoundingClientRect();
       const firstDocTop = firstPendingRect.top + window.scrollY;
       const batch = [];
-      const queueCapacity = st.maxAgentCount;
+      const queueCapacity = Math.max(1, Math.floor(st.maxAgentCount / 3));
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
         if (task.el.classList.contains("swarm-built")) { pending.splice(i, 1); continue; }
@@ -1304,25 +1349,15 @@
       // one additional dedicated copier so its two-line handoff never borrows
       // a cursor assigned to another component.
       const heroNameIndex = batch.findIndex(task => task.el.matches && task.el.matches(".hero-text h1"));
-      const dedicated = heroNameIndex >= 0 ? 1 : 0;
-      const requested = Math.min(st.maxAgentCount, batch.length + dedicated);
+      const dedicated = heroNameIndex >= 0 ? 0 : 0;
+      const requested = Math.min(st.maxAgentCount, batch.length * 3 + dedicated);
       growSwarm(st, requested);
       const workers = Math.min(st.agents.length, requested);
       st.agents.forEach((agent, index) => {
         agent.el.style.transition = "opacity .18s ease";
         agent.el.style.opacity = index < workers ? "1" : "0";
       });
-      if (heroNameIndex >= 0 && workers >= 2) {
-        let otherWorker = 2;
-        const jobs = batch.map((task, index) => {
-          if (index === heroNameIndex) return build(st, task, 0);
-          const slot = 2 + ((otherWorker++ - 2) % Math.max(1, workers - 2));
-          return build(st, task, slot);
-        });
-        await Promise.all(jobs);
-      } else {
-        await Promise.all(batch.map((task, index) => build(st, task, index % workers)));
-      }
+      await Promise.all(batch.map((task, index) => buildWithTeam(st, task, index * 3)));
     }
 
     if (!st.running) return;
