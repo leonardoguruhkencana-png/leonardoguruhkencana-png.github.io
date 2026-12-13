@@ -1185,23 +1185,23 @@
     const isNavItem = el.matches && el.matches("header a, nav a, .nav-links a, .navbar a, .menu a");
     const isPhotoFrame = el.matches && el.matches(".about-photo-frame, .hero-photo-frame");
     const isProfileImage = el.matches && el.matches("img.about-photo, img.hero-photo");
-    const jobs = [build(st, task, leadIndex)];
-    // Profile images have a dedicated drag-and-resize sequence inside build().
-    // Do not add generic copy/fill/outline assistants over that interaction.
-    if (!isHeroName && !isProfileImage) {
-      const copyCount = isNavItem ? 3 : (isPhotoFrame ? 2 : 1);
-      for (let i=0; i<copyCount; i++) {
-        jobs.push(assistComponent(st, task, (leadIndex+1+i)%st.agents.length, "copy"));
-      }
-      jobs.push(assistComponent(st, task, (leadIndex+4)%st.agents.length, "fill"));
-      if (isPhotoFrame) {
-        const frameWork = assistComponent(st, task, (leadIndex+5)%st.agents.length, "photo-frame");
-        jobs.push(
-          frameWork,
-          assistComponent(st, task, (leadIndex+7)%st.agents.length, {segmentIndex:0,segmentCount:2}),
-          assistComponent(st, task, (leadIndex+8)%st.agents.length, {segmentIndex:1,segmentCount:2})
-        );
-      } else {
+    let jobs;
+    if (isPhotoFrame) {
+      // Cursor 1 is dedicated to the single upward frame-outline drag.
+      // A separate cursor only handles the frame container's reveal.
+      jobs = [
+        build(st, task, (leadIndex+1)%st.agents.length),
+        assistComponent(st, task, leadIndex, "photo-frame")
+      ];
+    } else {
+      jobs = [build(st, task, leadIndex)];
+      // Profile images have their own drag-copy and corner-resize sequence.
+      if (!isHeroName && !isProfileImage) {
+        const copyCount = isNavItem ? 3 : 1;
+        for (let i=0; i<copyCount; i++) {
+          jobs.push(assistComponent(st, task, (leadIndex+1+i)%st.agents.length, "copy"));
+        }
+        jobs.push(assistComponent(st, task, (leadIndex+4)%st.agents.length, "fill"));
         const outlineCount = 3;
         for (let i=0; i<outlineCount; i++) {
           jobs.push(assistComponent(st, task, (leadIndex+5+i)%st.agents.length, {
