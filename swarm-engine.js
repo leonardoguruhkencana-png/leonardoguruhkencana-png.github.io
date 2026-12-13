@@ -486,7 +486,7 @@
 
   function startIndependentAutoScroll(st) {
     let last = 0;
-    const pixelsPerSecond = 11; // deliberately slow, steady page travel
+    const pixelsPerSecond = 22; // steady, uninterrupted travel from the top to the page bottom
     const tick = now => {
       if (!st.running) return;
       if (last && st.auto) {
@@ -922,16 +922,55 @@
     status(st, isAboutParagraph
       ? "Cursor menahan seluruh teks paragraf sebelumnya, lalu memindahkannya tepat ke posisi paragraf berikutnya."
       : "Cursor menyalin layout " + label + " dengan titik awal dan titik tujuan yang sejajar.");
-    await move(st, copyAgentIndex, sourceX, sourceY);
-    await wait(65/st.speed);
-
-    copy.style.left = targetX+"px";
-    copy.style.top = targetY+"px";
-    copy.style.width = to.width+"px";
-    copy.style.height = to.height+"px";
-    await move(st, copyAgentIndex, targetX, targetY);
-    await move(st, copyAgentIndex, targetX + to.width, targetY + to.height);
-    await wait(70/st.speed);
+    if (isAboutParagraph) {
+      // About paragraphs are copied in document space, not by stale viewport
+      // coordinates. The source and destination are re-measured every frame,
+      // so continuous page scrolling cannot drag paragraph 3 outside its section.
+      const about = target.closest(".about-content");
+      const duration = 560 / st.speed;
+      const started = performance.now();
+      await new Promise(resolve => {
+        const frame = now => {
+          if (!st.running) return resolve();
+          const p = clamp((now - started) / duration, 0, 1);
+          const ease = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p+2,3)/2;
+          const liveFrom = source.getBoundingClientRect();
+          const liveTo = target.getBoundingClientRect();
+          const bounds = about ? about.getBoundingClientRect() : {left:0,right:innerWidth,top:0,bottom:innerHeight};
+          const rawLeft = liveFrom.left + (liveTo.left - liveFrom.left) * ease;
+          const rawTop = liveFrom.top + (liveTo.top - liveFrom.top) * ease;
+          const rawWidth = liveFrom.width + (liveTo.width - liveFrom.width) * ease;
+          const rawHeight = liveFrom.height + (liveTo.height - liveFrom.height) * ease;
+          const left = clamp(rawLeft, bounds.left, Math.max(bounds.left, bounds.right - Math.min(rawWidth, bounds.right - bounds.left)));
+          const top = clamp(rawTop, bounds.top, Math.max(bounds.top, bounds.bottom - Math.min(rawHeight, bounds.bottom - bounds.top)));
+          const width = Math.max(1, Math.min(rawWidth, bounds.right - left));
+          const height = Math.max(1, Math.min(rawHeight, bounds.bottom - top));
+          copy.style.left = left + "px";
+          copy.style.top = top + "px";
+          copy.style.width = width + "px";
+          copy.style.height = height + "px";
+          const agent = st.agents[copyAgentIndex];
+          if (agent) {
+            agent.x = left;
+            agent.y = top;
+            agent.el.style.transform = "translate3d(" + left + "px," + top + "px,0)";
+          }
+          if (p < 1) requestAnimationFrame(frame);
+          else resolve();
+        };
+        requestAnimationFrame(frame);
+      });
+    } else {
+      await move(st, copyAgentIndex, sourceX, sourceY);
+      await wait(65/st.speed);
+      copy.style.left = targetX+"px";
+      copy.style.top = targetY+"px";
+      copy.style.width = to.width+"px";
+      copy.style.height = to.height+"px";
+      await move(st, copyAgentIndex, targetX, targetY);
+      await move(st, copyAgentIndex, targetX + to.width, targetY + to.height);
+      await wait(70/st.speed);
+    }
     copy.style.opacity = "0";
     await wait(110);
     copy.remove();
