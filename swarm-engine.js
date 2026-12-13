@@ -1287,29 +1287,28 @@
     const isNavItem = el.matches && el.matches("header a, nav a, .nav-links a, .navbar a, .menu a");
     const isPhotoFrame = el.matches && el.matches(".about-photo-frame, .hero-photo-frame");
     const isProfileImage = el.matches && el.matches("img.about-photo, img.hero-photo");
-    let jobs;
-    if (isPhotoFrame) {
-      // Cursor 1 is dedicated to the single upward frame-outline drag.
-      // A separate cursor only handles the frame container's reveal.
-      jobs = [
-        build(st, task, (leadIndex+1)%st.agents.length),
-        assistComponent(st, task, leadIndex, "photo-frame")
-      ];
-    } else {
-      jobs = [build(st, task, leadIndex)];
-      // Profile images have their own drag-copy and corner-resize sequence.
-      if (!isHeroName && !isProfileImage) {
-        const copyCount = isNavItem ? 3 : 1;
-        for (let i=0; i<copyCount; i++) {
-          jobs.push(assistComponent(st, task, (leadIndex+1+i)%st.agents.length, "copy"));
-        }
-        jobs.push(assistComponent(st, task, (leadIndex+4)%st.agents.length, "fill"));
-      }
-    }
     try {
-      // The team remains assigned to this exact component until every role
-      // finishes; scrolling only changes the viewport, never team ownership.
-      await Promise.all(jobs);
+      if (isPhotoFrame) {
+        // The frame outline is completed first; its helper cursor follows after.
+        await build(st, task, (leadIndex+1)%st.agents.length);
+        await assistComponent(st, task, leadIndex, "photo-frame");
+      } else {
+        // Phase 1: one cursor completes the component's click-and-drag box.
+        await build(st, task, leadIndex);
+
+        // Phase 2: only after the box is complete, a different cursor appears
+        // and performs the drag-copy into that prepared component area.
+        // The copy cursor never overlaps the initial box-drawing gesture.
+        if (!isHeroName && !isProfileImage) {
+          const copyCount = isNavItem ? 3 : 1;
+          for (let i=0; i<copyCount && st.running; i++) {
+            await assistComponent(st, task, (leadIndex+1+i)%st.agents.length, "copy");
+          }
+          if (st.running) {
+            await assistComponent(st, task, (leadIndex+4)%st.agents.length, "fill");
+          }
+        }
+      }
     } finally {
       task._swarmBusy = false;
     }
