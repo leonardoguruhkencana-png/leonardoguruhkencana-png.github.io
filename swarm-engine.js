@@ -45,10 +45,10 @@
       "#leo-swarm-stage [data-swarm-item].swarm-focus-outline{outline:1px solid var(--swarm-focus-color,#d6b56d)!important;outline-offset:3px!important;border-radius:2px;transition:outline-color .12s ease,outline-offset .12s ease!important;}",
       "body.leo-swarm-running>[data-swarm-root]{visibility:hidden!important}",
       "#leo-swarm-agents{position:fixed;inset:0;z-index:2147482500;pointer-events:none;overflow:hidden}",
-      ".leo-swarm-cursor{position:absolute;left:0;top:0;width:27px;height:36px;will-change:transform;filter:drop-shadow(0 0 7px var(--cursor-color)) drop-shadow(0 3px 5px #000);opacity:0;z-index:2;transition:opacity .25s ease}",
-      ".leo-swarm-cursor svg{width:27px;height:36px;display:block;overflow:visible}",
-      ".leo-swarm-cursor:after{content:attr(data-agent);position:absolute;left:19px;top:24px;padding:4px 7px;border:1px solid var(--cursor-color);border-radius:4px;background:rgba(3,13,27,.97);color:var(--cursor-color);font:800 9px/1.2 Arial;letter-spacing:1px;white-space:nowrap;box-shadow:0 0 16px color-mix(in srgb,var(--cursor-color) 55%,transparent)}",
-      '.leo-swarm-cursor:before{content:"";position:absolute;left:8px;top:8px;width:34px;height:34px;border:1px solid var(--cursor-color);border-radius:50%;opacity:.45;transform:translate(-50%,-50%);animation:leo-agent-pulse 1.8s ease-out infinite;pointer-events:none}',
+      ".leo-swarm-cursor{position:absolute;left:0;top:0;width:38px;height:50px;will-change:transform;filter:drop-shadow(0 0 10px var(--cursor-color)) drop-shadow(0 3px 7px #000) drop-shadow(0 0 2px #fff;opacity:1;z-index:2;transition:opacity .18s ease;pointer-events:none}",
+      ".leo-swarm-cursor svg{width:38px;height:50px;display:block;overflow:visible}",
+      ".leo-swarm-cursor:after{content:attr(data-agent);position:absolute;left:27px;top:32px;padding:5px 8px;border:1px solid var(--cursor-color);border-radius:5px;background:#071321;color:#fff;font:900 10px/1.2 Arial;letter-spacing:1.1px;white-space:nowrap;box-shadow:0 0 0 1px #071321,0 0 18px var(--cursor-color);text-shadow:0 1px 2px #000}",
+      '.leo-swarm-cursor:before{content:"";position:absolute;left:11px;top:11px;width:46px;height:46px;border:2px solid var(--cursor-color);border-radius:50%;opacity:.7;transform:translate(-50%,-50%);animation:leo-agent-pulse 1.35s ease-out infinite;pointer-events:none}',
       "@keyframes leo-agent-pulse{0%{transform:translate(-50%,-50%) scale(.25);opacity:.7}100%{transform:translate(-50%,-50%) scale(1.5);opacity:0}}",
       ".leo-agent-target{outline:1px solid rgba(214,181,109,.78)!important;outline-offset:4px!important;box-shadow:0 0 0 3px rgba(214,181,109,.09),0 0 24px rgba(214,181,109,.22)!important;transition:outline .2s ease,box-shadow .2s ease!important}",
       ".leo-swarm-live-selection{position:fixed;z-index:2147482615;border:2px dashed #f0d99c;background:#d6b56d18;box-shadow:0 0 20px #d6b56d55;pointer-events:none;animation:leo-live-select .7s ease-in-out infinite alternate}",
@@ -1341,13 +1341,18 @@
         return !!card && card === task.el;
       };
 
-      // Full Active Swarm: cards, images, structural components and text
-      // begin together. Existing parent/card dependency checks above keep
-      // copy hand-offs from colliding with typing inside the same destination.
-      // Every task receives its own cursor; there is no global phase queue.
-      await Promise.all(batch.map((task, index) =>
-        build(st, task, index % workers)
-      ));
+      // Dynamic worker pool: every cursor claims a real component, and as soon
+      // as it finishes it immediately takes the next available component.
+      // This prevents fast cursors from standing idle while slower tasks finish.
+      let nextBatchTask = 0;
+      const workerCount = Math.min(workers, batch.length);
+      await Promise.all(Array.from({length:workerCount}, async (_, workerIndex) => {
+        while (st.running) {
+          const taskIndex = nextBatchTask++;
+          if (taskIndex >= batch.length) break;
+          await build(st, batch[taskIndex], workerIndex);
+        }
+      }));
     }
 
     if (!st.running) return;
