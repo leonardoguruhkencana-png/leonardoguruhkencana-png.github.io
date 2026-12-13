@@ -488,6 +488,7 @@
   function move(st, index, x, y) {
     const a = st.agents[index % st.agents.length];
     const sx = a.x, sy = a.y;
+    const startScrollY = window.scrollY;
     const distance = Math.hypot(x - sx, y - sy);
     const duration = clamp(distance / (st.speed * 2.45), 180, 620);
     a.el.style.opacity = "1";
@@ -497,8 +498,10 @@
         if (!st.running) return resolve();
         const p = clamp((now - start) / duration, 0, 1);
         const ease = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        const scrollShift = window.scrollY - startScrollY;
         a.x = sx + (x - sx) * ease;
-        a.y = sy + (y - sy) * ease;
+        // Keep the cursor attached to the document target while the visitor scrolls.
+        a.y = sy + (y - sy) * ease - scrollShift;
         a.el.style.transform = "translate3d(" + a.x + "px," + a.y + "px,0)";
         if (p < 1) requestAnimationFrame(frame);
         else resolve();
@@ -509,16 +512,50 @@
 
   function startContinuousAutoScroll(st) {
     if (st.autoScrollRaf) cancelAnimationFrame(st.autoScrollRaf);
+    if (st.scrollAbort) st.scrollAbort.abort();
+    st.scrollAbort = new AbortController();
     st.autoScrollLast = 0;
-    const pixelsPerSecond = 34;
+    st.manualScrollUntil = 0;
+    st.lastScrollY = window.scrollY;
+    const signal = st.scrollAbort.signal;
+    const resumeDelay = 1700;
+    const updateAutoLabel = () => {
+      const button = st.hud && st.hud.querySelector("[data-auto]");
+      if (!button) return;
+      button.textContent = st.auto
+        ? (performance.now() < st.manualScrollUntil ? "AUTO SCROLL PAUSED (MANUAL)" : "AUTO SCROLL ON")
+        : "AUTO SCROLL OFF";
+      button.classList.toggle("on", st.auto);
+    };
+    const pauseForManualInput = () => {
+      if (!st.auto || st.live) return;
+      st.manualScrollUntil = performance.now() + resumeDelay;
+      updateAutoLabel();
+    };
+    window.addEventListener("wheel", pauseForManualInput, {passive:true,signal});
+    window.addEventListener("touchmove", pauseForManualInput, {passive:true,signal});
+    window.addEventListener("keydown", event => {
+      if (["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"," "].includes(event.key)) pauseForManualInput();
+    }, {signal});
+    const scrollbarPointer = event => {
+      if (event.clientX >= innerWidth - 18 || event.clientY >= innerHeight - 18) pauseForManualInput();
+    };
+    window.addEventListener("pointerdown", scrollbarPointer, {passive:true,signal});
+    window.addEventListener("mousedown", scrollbarPointer, {passive:true,signal});
     const tick = now => {
       if (!st.running) { st.autoScrollRaf = 0; return; }
-      if (st.auto && !st.live) {
+      const manuallyPaused = now < (st.manualScrollUntil || 0);
+      if (st.auto && !st.live && !manuallyPaused) {
         const last = st.autoScrollLast || now;
         const delta = Math.min(48, now - last);
         const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-        if (window.scrollY < max - 1) window.scrollTo(0, Math.min(max, window.scrollY + pixelsPerSecond * delta / 1000));
+        if (window.scrollY < max - 1) {
+          const nextY = Math.min(max, window.scrollY + 34 * delta / 1000);
+          st.lastAutoScrollTarget = nextY;
+          window.scrollTo(0, nextY);
+        }
       }
+      if (st.auto && !st.live && manuallyPaused && now + 80 >= st.manualScrollUntil) updateAutoLabel();
       st.autoScrollLast = now;
       st.autoScrollRaf = requestAnimationFrame(tick);
     };
@@ -1304,26 +1341,12 @@
         return !!card && card === task.el;
       };
 
-      // Phase 1: finish every whole-card drag-and-copy before any text cursor
-      // in this viewport batch is allowed to type.
-      const cardTasks = batch.filter(isGridCardTask);
-      await Promise.all(cardTasks.map((task, index) =>
+      // Full Active Swarm: cards, images, structural components and text
+      // begin together. Existing parent/card dependency checks above keep
+      // copy hand-offs from colliding with typing inside the same destination.
+      // Every task receives its own cursor; there is no global phase queue.
+      await Promise.all(batch.map((task, index) =>
         build(st, task, index % workers)
-      ));
-
-      // Phase 2: assemble non-text components (images, frames, containers).
-      const remaining = batch.filter(task => !isGridCardTask(task));
-      const componentTasks = remaining.filter(task => !isTextTask(task));
-      await Promise.all(componentTasks.map((task, index) =>
-        build(st, task, (cardTasks.length + index) % workers)
-      ));
-
-      // Phase 3: release every available cursor to its own text task.
-      // Independent text components are built concurrently, just like cards
-      // and other components; no global turn-taking between cursors.
-      const textTasks = remaining.filter(isTextTask);
-      await Promise.all(textTasks.map((task, index) =>
-        build(st, task, (cardTasks.length + componentTasks.length + index) % workers)
       ));
     }
 
