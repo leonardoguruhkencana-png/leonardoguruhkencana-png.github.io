@@ -622,7 +622,8 @@
     const height = Math.max(4, Math.min(rect.height, innerHeight - top - 4));
     const agent = st.agents[agentIndex];
 
-    // Standard components: click at top-left and drag diagonally to bottom-right.
+    // One continuous, synchronized mouse gesture: the outline grows only
+    // as the visible cursor travels from the upper-left to lower-right.
     const outline = document.createElement("div");
     outline.className = "leo-swarm-ghost";
     outline.style.setProperty("--cursor-color", color);
@@ -630,26 +631,53 @@
       position:"fixed", left:left+"px", top:top+"px",
       width:"1px", height:"1px", boxSizing:"border-box",
       border:"1px solid "+color, borderRadius:getComputedStyle(el).borderRadius || "0",
-      background:"transparent", opacity:".72", pointerEvents:"none",
-      boxShadow:"0 0 5px "+color+"55",
-      transition:"width 620ms cubic-bezier(.2,.8,.2,1),height 620ms cubic-bezier(.2,.8,.2,1)"
+      background:"rgba(130,130,130,.07)", opacity:".78", pointerEvents:"none",
+      boxShadow:"0 0 5px "+color+"55", transition:"none"
     });
     const click = document.createElement("div");
     Object.assign(click.style, {
-      position:"fixed", left:(left-4)+"px", top:(top-4)+"px",
-      width:"8px", height:"8px", border:"1px solid "+color,
-      borderRadius:"50%", background:color+"55", pointerEvents:"none",
+      position:"fixed", left:(left-5)+"px", top:(top-5)+"px",
+      width:"10px", height:"10px", border:"2px solid "+color,
+      borderRadius:"50%", background:color+"33", pointerEvents:"none",
       boxShadow:"0 0 8px "+color, opacity:"1", zIndex:"2147482630"
     });
     st.agentLayer.append(outline, click);
+
+    // Move to the exact start corner before pressing.
     await move(st, agentIndex, left, top);
-    await wait(65 / st.speed);
-    outline.style.width = width+"px";
-    outline.style.height = height+"px";
-    click.style.transition = "opacity 180ms ease";
+    if (!st.running) {
+      outline.remove();
+      click.remove();
+      return;
+    }
+    await wait(90 / st.speed);
+    click.style.transition = "opacity 160ms ease, transform 160ms ease";
     click.style.opacity = "0";
-    await move(st, agentIndex, right, bottom);
-    await wait(130 / st.speed);
+    click.style.transform = "scale(.55)";
+
+    const startX = left, startY = top;
+    const distance = Math.hypot(right-startX, bottom-startY);
+    const duration = clamp(distance / (st.speed * 1.55), 420, 1500);
+    const started = performance.now();
+    await new Promise(resolve => {
+      function dragFrame(now) {
+        if (!st.running) return resolve();
+        const p = clamp((now-started)/duration, 0, 1);
+        const eased = 1 - Math.pow(1-p, 3);
+        const x = startX + (right-startX)*eased;
+        const y = startY + (bottom-startY)*eased;
+        agent.x = x;
+        agent.y = y;
+        agent.el.style.opacity = "1";
+        agent.el.style.transform = "translate3d("+x+"px,"+y+"px,0)";
+        outline.style.width = Math.max(1, x-startX)+"px";
+        outline.style.height = Math.max(1, y-startY)+"px";
+        if (p < 1) requestAnimationFrame(dragFrame);
+        else resolve();
+      }
+      requestAnimationFrame(dragFrame);
+    });
+    await wait(100 / st.speed);
     outline.remove();
     click.remove();
   }
