@@ -484,6 +484,24 @@
     });
   }
 
+  function startIndependentAutoScroll(st) {
+    let last = 0;
+    const pixelsPerSecond = 11; // deliberately slow, steady page travel
+    const tick = now => {
+      if (!st.running) return;
+      if (last && st.auto) {
+        const delta = Math.min(40, now - last);
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+        if (window.scrollY < maxScroll - 1) {
+          window.scrollBy(0, Math.min(maxScroll - window.scrollY, pixelsPerSecond * delta / 1000));
+        }
+      }
+      last = now;
+      st.scrollFrame = requestAnimationFrame(tick);
+    };
+    st.scrollFrame = requestAnimationFrame(tick);
+  }
+
   function scrollToTask(st, rect) {
     if (!st.auto) return Promise.resolve();
     const safeTop = Math.max(82, innerHeight * 0.16);
@@ -1113,6 +1131,9 @@
     }
     status(st, st.agents.length + " AI Agent mulai membangun komponen portfolio.");
     await wait(220);
+    // Scrolling runs on its own animation frame loop and never waits for a
+    // cursor, drag-copy, or typing task to finish.
+    startIndependentAutoScroll(st);
 
     // Mobile and desktop use separate swarm layouts. Work is grouped only
     // by the current viewport so no cursor is sent to an off-screen target
@@ -1120,7 +1141,6 @@
     const pending = st.tasks.slice();
     while (pending.length && st.running) {
       const first = pending[0];
-      await scrollToTask(st, first.el.getBoundingClientRect());
       if (!st.running) break;
       growSwarm(st);
 
@@ -1174,12 +1194,9 @@
         }
       }
       if (!batch.length) {
-        // A tall gap or unusually large component: bring the next target
-        // into the real viewport before assigning it to a cursor.
-        const task = pending.shift();
-        await scrollToTask(st, task.el.getBoundingClientRect());
-        if (!st.running) break;
-        await build(st, task, 0);
+        // Let the independent slow scroll bring blocked/off-screen work into
+        // view; never stop the page movement to wait for one cursor.
+        await wait(70);
         continue;
       }
       // Scale the visible swarm to the actual workload. The hero name gets
@@ -1224,6 +1241,7 @@
     if (st.agentLayer) st.agentLayer.remove();
     if (st.hud) st.hud.remove();
     if (st.finish) st.finish.remove();
+    if (st.scrollFrame) cancelAnimationFrame(st.scrollFrame);
     if (st.audio) st.audio.close().catch(() => {});
     st.running = false;
   }
