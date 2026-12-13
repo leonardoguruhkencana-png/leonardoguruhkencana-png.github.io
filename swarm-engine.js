@@ -1240,28 +1240,21 @@
     // cursor, drag-copy, or typing task to finish.
     startIndependentAutoScroll(st);
 
-    // Mobile and desktop use separate swarm layouts. Work is grouped only
-    // by the current viewport so no cursor is sent to an off-screen target
-    // and clamped to the bottom edge.
+    // Global page queue: workers no longer wait for a section or page area
+    // to enter the viewport. They claim the next available components from
+    // the entire document while the independent auto-scroll keeps moving.
     const pending = st.tasks.slice();
     while (pending.length && st.running) {
-      const first = pending[0];
       if (!st.running) break;
       growSwarm(st);
 
-      const topLimit = Math.max(18, innerHeight * 0.08);
-      const bottomLimit = innerHeight * (st.mobile ? 0.82 : 0.88);
-      const firstDocTop = first.el.getBoundingClientRect().top + window.scrollY;
       const batch = [];
-      // Keep several rounds of work in the shared queue so fast agents can
-      // claim another component immediately instead of stopping after one item.
       const queueCapacity = st.maxAgentCount;
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
         if (task.el.classList.contains("swarm-built")) { pending.splice(i, 1); continue; }
 
-        // About paragraphs are built in order. The same cursor continues
-        // downward and types each next paragraph after the previous one ends.
+        // About paragraphs retain their required paragraph-by-paragraph order.
         if (task.el.matches && task.el.matches(".about-content p")) {
           const paragraphs = Array.from(st.stage.querySelectorAll(".about-content p"));
           const paragraphIndex = paragraphs.indexOf(task.el);
@@ -1271,8 +1264,7 @@
           }
         }
 
-        // Never build a marked child while one of its marked parents is
-        // still unfinished. This prevents cursors competing for the same card.
+        // Preserve parent-before-child construction to avoid cursor conflicts.
         let parent = task.el.parentElement;
         let blockedByParent = false;
         while (parent && parent !== st.stage) {
@@ -1288,20 +1280,14 @@
           continue;
         }
 
-        const rect = task.el.getBoundingClientRect();
-        const docTop = rect.top + window.scrollY;
-        if (batch.length && docTop - firstDocTop > innerHeight * (st.mobile ? 0.62 : 0.76)) break;
-        if (rect.bottom >= topLimit && rect.top <= bottomLimit) {
-          batch.push(task);
-          pending.splice(i, 1);
-        } else {
-          i++;
-        }
+        // No viewport or page-distance test here: off-screen tasks remain
+        // eligible and are not held back until their section becomes visible.
+        batch.push(task);
+        pending.splice(i, 1);
       }
       if (!batch.length) {
-        // Let the independent slow scroll bring blocked/off-screen work into
-        // view; never stop the page movement to wait for one cursor.
-        await wait(70);
+        // A dependency may still be finishing in another worker.
+        await wait(45);
         continue;
       }
       // Scale the visible swarm to the actual workload. The hero name gets
