@@ -217,6 +217,8 @@
         el.style.transform = "translate3d(" + x + "px," + y + "px,0)";
       }
       st.agents.push({el, x, y, color:colors[i % colors.length]});
+      // Keep unassigned agents hidden; move() reveals each cursor only when it receives work.
+      el.style.opacity = "0";
     }
     if (handoff && handoff.overlay) {
       handoff.cursors.slice(st.agentCount).forEach(cursor => cursor.el.remove());
@@ -1560,7 +1562,7 @@
       const firstPendingRect = pending[0].el.getBoundingClientRect();
       const firstDocTop = firstPendingRect.top + window.scrollY;
       const batch = [];
-      const queueCapacity = Math.max(1, Math.floor(st.maxAgentCount / 9));
+      const queueCapacity = Math.max(1, Math.floor(st.maxAgentCount / 5));
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
         const task = pending[i];
         if (task.el.classList.contains("swarm-built")) { pending.splice(i, 1); continue; }
@@ -1610,14 +1612,14 @@
       // a cursor assigned to another component.
       const heroNameIndex = batch.findIndex(task => task.el.matches && task.el.matches(".hero-text h1"));
       const dedicated = heroNameIndex >= 0 ? 0 : 0;
-      const requested = Math.min(st.maxAgentCount, batch.length * 9 + dedicated);
+      const requested = Math.min(st.maxAgentCount, batch.length * 5 + dedicated);
       growSwarm(st, requested);
       const workers = Math.min(st.agents.length, requested);
       st.agents.forEach((agent, index) => {
         agent.el.style.transition = "opacity .18s ease";
-        agent.el.style.opacity = index < workers ? "1" : "0";
+        agent.el.style.opacity = "0";
       });
-      await Promise.all(batch.map((task, index) => buildWithTeam(st, task, index * 9)));
+      await Promise.all(batch.map((task, index) => buildWithTeam(st, task, index * 5)));
     }
 
     if (!st.running) return;
