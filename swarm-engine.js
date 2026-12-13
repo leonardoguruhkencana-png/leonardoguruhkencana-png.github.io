@@ -514,7 +514,7 @@
         if (p < 1) requestAnimationFrame(frame);
         else {
           a.moving = false;
-          showCursorTap(st, a, x, y);
+          showCursorTap(st, a, a.x, a.y);
           resolve();
         }
       }
@@ -545,7 +545,6 @@
     let last = 0;
     const scroller = document.scrollingElement || html;
     let lastScrollY = scroller.scrollTop;
-    let copyScrollOffset = 0;
     const pixelsPerSecond = 38;
     const tick = now => {
       if (!st.running) return;
@@ -565,15 +564,20 @@
       const updatedScrollY = scroller.scrollTop;
       const scrollDelta = updatedScrollY - lastScrollY;
       if (Math.abs(scrollDelta) > 0.01) {
-        copyScrollOffset -= scrollDelta;
         st.agents.forEach(agent => {
           if (!agent.moving && agent.el && agent.el.isConnected) {
             agent.y -= scrollDelta;
             agent.el.style.transform = "translate3d(" + agent.x + "px," + agent.y + "px,0)";
           }
         });
-        st.agentLayer.querySelectorAll(".leo-swarm-drag-copy:not([data-live-scroll])").forEach(copy => {
-          copy.style.transform = "translate3d(0," + copyScrollOffset + "px,0)";
+        // Every fixed overlay in the swarm layer must follow the same document
+        // point as its source component while the page scrolls. Use the
+        // independent CSS translate property so cursor transforms and animated
+        // left/top transitions remain untouched.
+        st.agentLayer.querySelectorAll(":scope > *:not(.leo-swarm-cursor)").forEach(overlay => {
+          const offset = (Number(overlay.dataset.swarmScrollOffset) || 0) - scrollDelta;
+          overlay.dataset.swarmScrollOffset = String(offset);
+          overlay.style.translate = "0px " + offset + "px";
         });
       }
       lastScrollY = updatedScrollY;
