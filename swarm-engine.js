@@ -521,7 +521,7 @@
     const scroller = document.scrollingElement || html;
     let lastScrollY = scroller.scrollTop;
     let copyScrollOffset = 0;
-    const pixelsPerSecond = 125;
+    const pixelsPerSecond = 100;
     const tick = now => {
       if (!st.running) return;
       const current = scroller.scrollTop;
