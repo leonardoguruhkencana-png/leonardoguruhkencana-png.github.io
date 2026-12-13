@@ -5,6 +5,11 @@
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const colors = ["#d6b56d","#65b8ff","#b58aff","#66d6a3","#ff8290","#f2a65a","#8bd3dd","#e6a8d7","#a7d889","#f0d77a","#9da8ff","#ff9f9f"];
+  // Agent 1 represents Leo: a distinct gold cursor with an L insignia.
+  function cursorMarkup(index, color) {
+    if (index === 0) return '<svg viewBox="0 0 32 38" aria-hidden="true"><path d="M3 2 L3 27 L10 21 L16 34 L21 31 L15 19 L27 18 Z" fill="'+color+'" stroke="#080808" stroke-width="1.6" stroke-linejoin="round"/><circle cx="24" cy="29" r="7" fill="#080808" stroke="'+color+'" stroke-width="1.5"/><text x="24" y="32" text-anchor="middle" font-family="Arial" font-size="8" font-weight="700" fill="'+color+'">L</text></svg>';
+    return '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="'+color+'" stroke="#080808" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  }
   let active = null;
 
   function run() {
@@ -34,8 +39,11 @@
       "#leo-swarm-stage [data-swarm-item].swarm-focus-outline{outline:1px solid var(--swarm-focus-color,#d6b56d)!important;outline-offset:3px!important;border-radius:2px;transition:outline-color .12s ease,outline-offset .12s ease!important;}",
       "body.leo-swarm-running>[data-swarm-root]{visibility:hidden!important}",
       "#leo-swarm-agents{position:fixed;inset:0;z-index:2147482500;pointer-events:none;overflow:hidden}",
-      ".leo-swarm-cursor{position:absolute;left:0;top:0;width:20px;height:28px;will-change:transform;filter:drop-shadow(0 2px 4px #000);opacity:0}",
-      ".leo-swarm-cursor svg{width:20px;height:28px;display:block}",
+      ".leo-swarm-cursor{position:absolute;left:0;top:0;width:24px;height:32px;will-change:transform;filter:drop-shadow(0 0 5px var(--cursor-color)) drop-shadow(0 2px 4px #000);opacity:0}",
+      ".leo-swarm-cursor svg{width:100%;height:100%;display:block;overflow:visible}",
+      ".leo-swarm-cursor:before{content:'';position:absolute;left:-5px;top:-5px;width:30px;height:30px;border:1px solid var(--cursor-color);border-radius:50%;opacity:.34;pointer-events:none}",
+      ".leo-swarm-tap{position:fixed;z-index:2147482635;width:12px;height:12px;border:2px solid var(--cursor-color);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(.45);opacity:.9;box-shadow:0 0 9px var(--cursor-color);animation:leo-swarm-tap .42s ease-out forwards}",
+      "@keyframes leo-swarm-tap{to{transform:translate(-50%,-50%) scale(2.8);opacity:0}}
       ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.18);box-shadow:0 0 0 1px #fff1,0 8px 30px #0008;pointer-events:none}",
       ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;outline:1px solid #d6b56d88;outline-offset:1px;box-shadow:0 0 12px #d6b56d66,0 8px 22px #0009;border-radius:5px;background:#111;will-change:left,top,width,height,opacity}",
       ".leo-swarm-drag-copy{display:block!important;visibility:visible!important;opacity:.7!important;filter:none!important;outline:1px solid var(--cursor-color,#d6b56d)!important;outline-offset:1px!important;will-change:left,top,width,height,opacity;pointer-events:none!important;}",
@@ -210,7 +218,7 @@
         el = document.createElement("div");
         el.className = "leo-swarm-cursor";
         el.style.setProperty("--cursor-color", colors[i]);
-        el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+        el.innerHTML = cursorMarkup(i, colors[i % colors.length]);
         st.agentLayer.appendChild(el);
         x = innerWidth * (0.08 + (i % 4) * 0.27);
         y = innerHeight * (0.18 + Math.floor(i / 4) * 0.25);
@@ -239,7 +247,7 @@
       const color = colors[i % colors.length];
       el.className = "leo-swarm-cursor";
       el.style.setProperty("--cursor-color", color);
-      el.innerHTML = '<svg viewBox="0 0 24 32"><path d="M2 2 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      el.innerHTML = cursorMarkup(i, color);
       el.style.opacity = "0";
       st.agentLayer.appendChild(el);
       const x = innerWidth * (0.12 + (i % 4) * 0.22);
@@ -466,6 +474,16 @@
     await wait(300);
   }
 
+  function showCursorTap(st, agent, x, y) {
+    const pulse = document.createElement("span");
+    pulse.className = "leo-swarm-tap";
+    pulse.style.setProperty("--cursor-color", agent.color);
+    pulse.style.left = x + "px";
+    pulse.style.top = y + "px";
+    st.agentLayer.appendChild(pulse);
+    setTimeout(() => pulse.remove(), 460);
+  }
+
   function move(st, index, x, y) {
     const a = st.agents[index % st.agents.length];
     const sx = a.x, sy = a.y;
@@ -496,6 +514,7 @@
         if (p < 1) requestAnimationFrame(frame);
         else {
           a.moving = false;
+          showCursorTap(st, a, x, y);
           resolve();
         }
       }
@@ -527,7 +546,7 @@
     const scroller = document.scrollingElement || html;
     let lastScrollY = scroller.scrollTop;
     let copyScrollOffset = 0;
-    const pixelsPerSecond = 100;
+    const pixelsPerSecond = 46;
     const tick = now => {
       if (!st.running) return;
       const current = scroller.scrollTop;
@@ -577,7 +596,7 @@
 
     const from = window.scrollY;
     const delta = target - from;
-    const duration = clamp(Math.abs(delta) * 0.55, 420, 1100) / Math.max(.9, st.speed);
+    const duration = clamp(Math.abs(delta) * 0.9, 760, 1900) / Math.max(.9, st.speed);
     const start = performance.now();
     return new Promise(resolve => {
       function frame(now) {
