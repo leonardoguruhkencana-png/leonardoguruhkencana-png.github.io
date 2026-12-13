@@ -4,6 +4,8 @@
 
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  // Slightly faster baseline so cursor work stays in sync with the 38 px/s auto-scroll.
+  const motionSpeed = st => st.speed * 1.25;
   const colors = ["#d6b56d","#65b8ff","#b58aff","#66d6a3","#ff8290","#f2a65a","#8bd3dd","#e6a8d7","#a7d889","#f0d77a","#9da8ff","#ff9f9f"];
   // Agent 1 represents Leo: a distinct gold cursor with an L insignia.
   function cursorMarkup(index, color) {
@@ -274,7 +276,7 @@
     if (!st.running) return;
     const frame = ghost(st, left, top, Math.max(3,rect.width), Math.max(3,rect.height), agent.color);
     await move(st, nameAgentIndex, clamp(rect.right,2,innerWidth-2), clamp(rect.bottom,2,innerHeight-2));
-    await wait(90/st.speed);
+    await wait(90/motionSpeed(st));
     frame.remove();
     await typeLayer(st, {el:name}, rect.left, rect.top, rect.width, rect.height, agent.color);
     name.classList.add("swarm-built");
@@ -308,7 +310,7 @@
       if (!st.running) return;
       const frame = ghost(st, left, top, Math.max(3,Math.abs(right-left)), Math.max(3,Math.abs(bottom-top)), worker.color);
       await move(st, agentIndex, right, bottom);
-      await wait(65/st.speed);
+      await wait(65/motionSpeed(st));
       frame.remove();
       if (el.matches(".tagline,.hero-description")) {
         await typeLayer(st, {el}, rect.left, rect.top, rect.width, rect.height, worker.color);
@@ -491,7 +493,7 @@
     const distance = Math.hypot(x - sx, y - sy);
     // Longer travel time plus quintic easing keeps every cursor glide
     // consistent, including long jumps between components.
-    const duration = clamp(distance / (st.speed * 1.55), 320, 1450);
+    const duration = clamp(distance / (motionSpeed(st) * 1.55), 320, 1450);
     a.el.style.opacity = "1";
     a.moving = true;
     const start = performance.now();
@@ -600,7 +602,7 @@
 
     const from = window.scrollY;
     const delta = target - from;
-    const duration = clamp(Math.abs(delta) * 0.9, 760, 1900) / Math.max(.9, st.speed);
+    const duration = clamp(Math.abs(delta) * 0.9, 760, 1900) / Math.max(.9, motionSpeed(st));
     const start = performance.now();
     return new Promise(resolve => {
       function frame(now) {
@@ -627,7 +629,7 @@
     el.dataset.size = "0 × 0";
     st.agentLayer.appendChild(el);
     requestAnimationFrame(() => {
-      el.style.transition = "width "+(190/st.speed)+"ms cubic-bezier(.2,.8,.2,1),height "+(260/st.speed)+"ms cubic-bezier(.2,.8,.2,1)";
+      el.style.transition = "width "+(190/motionSpeed(st))+"ms cubic-bezier(.2,.8,.2,1),height "+(260/motionSpeed(st))+"ms cubic-bezier(.2,.8,.2,1)";
       el.style.width = w+"px";
       el.style.height = h+"px";
       el.dataset.size = Math.round(w)+" × "+Math.round(h);
@@ -682,7 +684,7 @@
 
     const startX = left, startY = top;
     const distance = Math.hypot(right-startX, bottom-startY);
-    const duration = clamp(distance / (st.speed * 1.55), 420, 1500);
+    const duration = clamp(distance / (motionSpeed(st) * 1.55), 420, 1500);
     const started = performance.now();
     await new Promise(resolve => {
       function dragFrame(now) {
@@ -838,7 +840,7 @@
     await move(st, copyIndex, clamp(firstRect.left,8,innerWidth-8), clamp(firstRect.top,8,innerHeight-8));
     const copied = ghost(st, firstRect.left, firstRect.top, Math.max(8,firstRect.width), Math.max(8,firstRect.height), copier.color);
     await move(st, copyIndex, clamp(firstRect.right,8,innerWidth-8), clamp(firstRect.bottom,8,innerHeight-8));
-    await wait(75/st.speed);
+    await wait(75/motionSpeed(st));
     copied.remove();
     await move(st, copyIndex, clamp(secondRect.left,8,innerWidth-8), clamp(secondRect.top,8,innerHeight-8));
 
@@ -857,7 +859,7 @@
         await move(st, agentIndex, left, top);
         const guide = ghost(st, left, secondRect.top, Math.max(8, right-left), Math.max(5, secondRect.height), agent.color);
         await move(st, agentIndex, right, top);
-        await wait(65/st.speed);
+        await wait(65/motionSpeed(st));
         guide.remove();
       } else {
         await move(st, agentIndex, left, top);
@@ -905,19 +907,19 @@
       left:from.left+"px", top:from.top+"px",
       width:from.width+"px", height:from.height+"px",
       opacity:"0.82", borderStyle:"dashed",
-      transition:"left "+(520/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(520/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(520/st.speed)+"ms ease,height "+(520/st.speed)+"ms ease,opacity .3s ease"
+      transition:"left "+(520/motionSpeed(st))+"ms cubic-bezier(.2,.8,.2,1),top "+(520/motionSpeed(st))+"ms cubic-bezier(.2,.8,.2,1),width "+(520/motionSpeed(st))+"ms ease,height "+(520/motionSpeed(st))+"ms ease,opacity .3s ease"
     });
     copy.dataset.size = "AGENT "+(agentIndex+1)+" · REPLICATE";
     st.agentLayer.appendChild(copy);
     status(st, "AI Agent "+(agentIndex+1)+" menyalin blueprint Agent "+(team.leader+1)+" pada kolom ini, lalu mengadaptasi kontennya.");
     await move(st, agentIndex, from.left+from.width*.5, from.top+from.height*.5);
-    await wait(90/st.speed);
+    await wait(90/motionSpeed(st));
     copy.style.left=to.left+"px";
     copy.style.top=to.top+"px";
     copy.style.width=to.width+"px";
     copy.style.height=to.height+"px";
     await move(st, agentIndex, to.left+to.width*.5, to.top+Math.min(45,to.height*.25));
-    await wait(420/st.speed);
+    await wait(420/motionSpeed(st));
     copy.style.opacity="0";
     await wait(160);
     copy.remove();
@@ -959,7 +961,7 @@
     pasted.style.height = rect.height+"px";
     pasted.style.transform = "scale(1)";
     await move(st, agentIndex, clamp(rect.right,8,innerWidth-8), clamp(rect.bottom,8,innerHeight-8));
-    await wait(650/st.speed);
+    await wait(650/motionSpeed(st));
     pasted.style.opacity = "0";
     await wait(180);
     pasted.remove();
@@ -1005,12 +1007,12 @@
     const width = Math.max(24, target.width);
     const height = Math.max(24, target.height);
     await move(st, agentIndex, target.left + Math.min(26, width * .25), target.top + Math.min(20, height * .25));
-    copy.style.transition = "left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),height "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),opacity .18s ease";
+    copy.style.transition = "left "+(560/motionSpeed(st))+"ms cubic-bezier(.2,.8,.2,1),top "+(560/motionSpeed(st))+"ms cubic-bezier(.2,.8,.2,1),width "+(560/motionSpeed(st))+"ms cubic-bezier(.2,.8,.2,1),height "+(560/motionSpeed(st))+"ms cubic-bezier(.2,.8,.2,1),opacity .18s ease";
     copy.style.left = target.left+"px";
     copy.style.top = target.top+"px";
     copy.style.width = width+"px";
     copy.style.height = height+"px";
-    await wait(590/st.speed);
+    await wait(590/motionSpeed(st));
 
     // Reveal the actual cloned <img> element, retaining the exact src/alt
     // authored in index.html; the moving copy is only the build animation.
@@ -1137,7 +1139,7 @@
       outlineOffset:"1px", borderRadius:computed.borderRadius,
       boxShadow:"0 0 7px "+agent.color+"44",
       transform:"none", transformOrigin:"top left",
-      transition:"left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms ease,height "+(560/st.speed)+"ms ease,opacity .2s ease"
+      transition:"left "+(560/motionSpeed(st))+"ms cubic-bezier(.2,.8,.2,1),top "+(560/motionSpeed(st))+"ms cubic-bezier(.2,.8,.2,1),width "+(560/motionSpeed(st))+"ms ease,height "+(560/motionSpeed(st))+"ms ease,opacity .2s ease"
     });
     copy.setAttribute("aria-hidden","true");
     st.agentLayer.appendChild(copy);
@@ -1196,13 +1198,13 @@
       });
     } else {
       await move(st, copyAgentIndex, sourceX, sourceY);
-      await wait(65/st.speed);
+      await wait(65/motionSpeed(st));
       copy.style.left = targetX+"px";
       copy.style.top = targetY+"px";
       copy.style.width = to.width+"px";
       copy.style.height = to.height+"px";
       await move(st, copyAgentIndex, targetX + to.width, targetY + to.height);
-      await wait(70/st.speed);
+      await wait(70/motionSpeed(st));
     }
     copy.style.opacity = "0";
     await wait(110);
@@ -1241,11 +1243,11 @@
       st.agentLayer.appendChild(frame);
       await move(st, agentIndex,
         clamp(rect.left,6,innerWidth-6), clamp(rect.bottom,6,innerHeight-6));
-      await wait(35/st.speed);
+      await wait(35/motionSpeed(st));
       frame.style.clipPath = "inset(0 0 0 0)";
       await move(st, agentIndex,
         clamp(rect.right,6,innerWidth-6), clamp(rect.top,6,innerHeight-6));
-      await wait(180/st.speed);
+      await wait(180/motionSpeed(st));
       frame.remove();
     } else if (role === "copy") {
       // A second cursor click-drags a translucent visual copy from
@@ -1267,11 +1269,11 @@
       });
       st.agentLayer.appendChild(copy);
       await move(st, agentIndex, left, top);
-      await wait(55/st.speed);
+      await wait(55/motionSpeed(st));
       await move(st, agentIndex, right, bottom);
-      await wait(90/st.speed);
+      await wait(90/motionSpeed(st));
       copy.style.opacity = "0";
-      await wait(100/st.speed);
+      await wait(100/motionSpeed(st));
       copy.remove();
     } else if (role === "fill") {
       // Assistant follows the actual text rows, as if preparing each line
@@ -1451,11 +1453,11 @@
         // and drops its smaller copy at the upper-left of the photo frame.
         await move(st, dragIndex, sourceX+8, centerY);
         photo.style.opacity = "0.7";
-        await wait(35/st.speed);
+        await wait(35/motionSpeed(st));
         photo.style.left = destX+"px";
         await move(st, dragIndex,
           clamp(destX+smallWidth*.5,8,innerWidth-8), centerY);
-        await wait(160/st.speed);
+        await wait(160/motionSpeed(st));
 
         // Cursor 3 grips the lower-right corner and pulls outward until the
         // copied image matches the exact dimensions of the prepared frame.
@@ -1468,15 +1470,15 @@
         await move(st, resizeIndex,
           clamp(destX+target.width,8,innerWidth-8),
           clamp(destY+target.height,8,innerHeight-8));
-        await wait(790/st.speed);
+        await wait(790/motionSpeed(st));
 
         photo.style.opacity = "0";
-        await wait(180/st.speed);
+        await wait(180/motionSpeed(st));
         photo.remove();
       } else {
         await move(st, agentIndex,
           clamp(target.left+target.width*.5,8,innerWidth-8), centerY);
-        await wait(120/st.speed);
+        await wait(120/motionSpeed(st));
       }
 
       el.classList.add("swarm-built");
