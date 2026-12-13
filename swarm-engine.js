@@ -1248,6 +1248,11 @@
       if (!st.running) break;
       growSwarm(st);
 
+      // Keep each working group within a short document-distance window.
+      // This preserves top-to-bottom progression without requiring targets
+      // to be visible in the viewport before workers can start.
+      const firstPendingRect = pending[0].el.getBoundingClientRect();
+      const firstDocTop = firstPendingRect.top + window.scrollY;
       const batch = [];
       const queueCapacity = st.maxAgentCount;
       for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
@@ -1280,8 +1285,12 @@
           continue;
         }
 
-        // No viewport or page-distance test here: off-screen tasks remain
-        // eligible and are not held back until their section becomes visible.
+        const rect = task.el.getBoundingClientRect();
+        const docTop = rect.top + window.scrollY;
+        if (batch.length && docTop - firstDocTop > innerHeight * 0.38) break;
+
+        // Visibility is deliberately not checked: nearby tasks can be worked
+        // on before auto-scroll brings them onto the screen.
         batch.push(task);
         pending.splice(i, 1);
       }
