@@ -606,46 +606,50 @@
     return el;
   }
 
-  async function traceComponentOutline(st, agentIndex, left, top, width, height, color) {
-    const box = document.createElement("div");
-    box.className = "leo-swarm-ghost";
-    box.style.setProperty("--cursor-color", color);
-    Object.assign(box.style, {
+  async function traceComponentOutline(st, agentIndex, el, color) {
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 6 || rect.height < 6) return;
+    const cs = getComputedStyle(el);
+    const radiusText = cs.borderRadius || "0";
+    const radiusValue = parseFloat(radiusText) || 0;
+    const isRound = radiusText.includes("%") && radiusValue >= 40 ||
+      radiusValue >= Math.min(rect.width, rect.height) * .42;
+    const left = rect.left + 1;
+    const top = rect.top + 1;
+    const width = Math.max(4, rect.width - 2);
+    const height = Math.max(4, rect.height - 2);
+
+    const outline = document.createElement("div");
+    outline.className = "leo-swarm-ghost";
+    outline.style.setProperty("--cursor-color", color);
+    Object.assign(outline.style, {
       left:left+"px", top:top+"px", width:width+"px", height:height+"px",
-      border:"1px solid transparent", background:"transparent",
-      boxShadow:"none", opacity:"1"
+      boxSizing:"border-box", border:"1px solid "+color,
+      borderRadius:cs.borderRadius || "0", background:"transparent",
+      boxShadow:"0 0 7px "+color+"66", opacity:"1", pointerEvents:"none"
     });
-    st.agentLayer.appendChild(box);
+    st.agentLayer.appendChild(outline);
 
-    const edge = document.createElement("div");
-    Object.assign(edge.style, {
-      position:"absolute", left:"0", top:"0", width:"0", height:"0",
-      borderTop:"1px solid "+color, borderRight:"1px solid "+color,
-      borderBottom:"1px solid "+color, borderLeft:"1px solid "+color,
-      boxShadow:"0 0 8px "+color+"88", pointerEvents:"none"
-    });
-    box.appendChild(edge);
-
-    const inset = 2;
-    const points = [
-      [left-inset, top-inset],
-      [left+width-inset, top-inset],
-      [left+width-inset, top+height-inset],
-      [left-inset, top+height-inset],
-      [left-inset, top-inset]
-    ];
-    const duration = 190 / st.speed;
-    for (let i=0; i<points.length; i++) {
-      const [x,y] = points[i];
-      if (i === 1) edge.style.width = width+"px";
-      if (i === 2) edge.style.height = height+"px";
-      if (i === 3) edge.style.width = "0px";
-      if (i === 4) edge.style.height = "0px";
-      await move(st, agentIndex, x, y);
-      if (!st.running) break;
-      await wait(duration);
+    // Rectangular components are traced corner-to-corner. Circular/oval
+    // components use an elliptical path so the cursor follows their curve.
+    let points;
+    if (isRound) {
+      const cx = left + width/2, cy = top + height/2;
+      points = Array.from({length:49}, (_,i) => {
+        const a = -Math.PI/2 + (i/48) * Math.PI*2;
+        return [cx + Math.cos(a)*width/2, cy + Math.sin(a)*height/2];
+      });
+    } else {
+      points = [
+        [left,top], [left+width,top],
+        [left+width,top+height], [left,top+height], [left,top]
+      ];
     }
-    return box;
+    for (const [x,y] of points) {
+      if (!st.running) break;
+      await move(st, agentIndex, clamp(x,6,innerWidth-6), clamp(y,6,innerHeight-6));
+    }
+    outline.remove();
   }
 
   async function typeTextLayer(st, text, element, rect, color) {
@@ -1111,12 +1115,9 @@
         mark.remove();
       }
     } else {
-      // Final assistant checks the component perimeter after preparation.
-      const midY = clamp(top + Math.min(34, Math.max(12, (bottom-top)*.35)), 6, Math.max(6, innerHeight-6));
-      await move(st, agentIndex, left, midY);
-      await move(st, agentIndex, right, midY);
-      await move(st, agentIndex, right, bottom);
-      await move(st, agentIndex, left, bottom);
+      // Final assistant draws the component's actual outline, matching
+      // rectangles, rounded cards, circles, and oval elements.
+      await traceComponentOutline(st, agentIndex, el, agent.color);
     }
     agent.el.style.opacity = "0";
   }
