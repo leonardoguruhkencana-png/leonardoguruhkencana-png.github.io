@@ -37,9 +37,9 @@
       ".leo-swarm-cursor{position:absolute;left:0;top:0;width:20px;height:28px;will-change:transform;filter:drop-shadow(0 2px 4px #000);opacity:0}",
       ".leo-swarm-cursor svg{width:20px;height:28px;display:block}",
       ".leo-swarm-ghost{position:fixed;z-index:2147482600;border:1px solid var(--cursor-color);background:rgba(130,130,130,.18);box-shadow:0 0 0 1px #fff1,0 8px 30px #0008;pointer-events:none}",
-      ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;box-shadow:0 0 22px #d6b56d88,0 12px 32px #000b;border-radius:5px;background:#111;will-change:left,top,width,height,opacity}",
-      ".leo-swarm-drag-copy{display:block!important;visibility:visible!important;opacity:.5!important;filter:none!important;will-change:left,top,width,height,opacity;pointer-events:none!important;}",
-      ".leo-swarm-drag-copy *{visibility:visible!important;opacity:1!important;}",
+      ".leo-swarm-image-copy{position:fixed;z-index:2147482610;display:block;object-fit:cover;pointer-events:none;border:1px solid #d6b56d;outline:1px solid #d6b56d88;outline-offset:1px;box-shadow:0 0 12px #d6b56d66,0 8px 22px #0009;border-radius:5px;background:#111;will-change:left,top,width,height,opacity}",
+      ".leo-swarm-drag-copy{display:block!important;visibility:visible!important;opacity:.7!important;filter:none!important;outline:1px solid var(--cursor-color,#d6b56d)!important;outline-offset:1px!important;will-change:left,top,width,height,opacity;pointer-events:none!important;}",
+      ".leo-swarm-drag-copy *{visibility:visible!important;}",
       ".leo-swarm-ghost:after{content:attr(data-size);position:absolute;right:0;top:-19px;padding:3px 5px;background:var(--cursor-color);color:#080808;font:700 9px Arial;white-space:nowrap}",
       ".leo-swarm-typing{position:fixed;z-index:2147482601;white-space:pre-wrap;overflow:hidden;pointer-events:none;padding:1px 3px;background:rgba(8,8,8,.94);border-left:1px solid var(--cursor-color)}",
       ".leo-swarm-typing:after{content:'';display:inline-block;height:1em;border-left:1px solid var(--cursor-color);animation:leo-swarm-blink .7s steps(2) infinite;vertical-align:-2px}",
@@ -610,6 +610,49 @@
     return el;
   }
 
+  async function dragComponentOutline(st, agentIndex, el, color) {
+    if (!st.running || !st.agents[agentIndex]) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 4 || rect.height < 4) return;
+    const left = clamp(rect.left, 6, innerWidth - 6);
+    const top = clamp(rect.top, 6, innerHeight - 6);
+    const bottom = clamp(rect.bottom, 6, innerHeight - 6);
+    const width = Math.max(4, Math.min(rect.width, innerWidth - left - 4));
+    const height = Math.max(4, bottom - top);
+    const agent = st.agents[agentIndex];
+
+    // Click at the lower-left corner, hold, then pull straight upward.
+    const outline = document.createElement("div");
+    outline.className = "leo-swarm-ghost";
+    outline.style.setProperty("--cursor-color", color);
+    Object.assign(outline.style, {
+      position:"fixed", left:left+"px", top:bottom+"px",
+      width:width+"px", height:"1px", boxSizing:"border-box",
+      border:"1px solid "+color, borderRadius:getComputedStyle(el).borderRadius || "0",
+      background:"transparent", opacity:".72", pointerEvents:"none",
+      boxShadow:"0 0 5px "+color+"55",
+      transition:"top 620ms cubic-bezier(.2,.8,.2,1),height 620ms cubic-bezier(.2,.8,.2,1)"
+    });
+    const click = document.createElement("div");
+    Object.assign(click.style, {
+      position:"fixed", left:(left-4)+"px", top:(bottom-4)+"px",
+      width:"8px", height:"8px", border:"1px solid "+color,
+      borderRadius:"50%", background:color+"55", pointerEvents:"none",
+      boxShadow:"0 0 8px "+color, opacity:"1", zIndex:"2147482630"
+    });
+    st.agentLayer.append(outline, click);
+    await move(st, agentIndex, left, bottom);
+    await wait(65 / st.speed);
+    outline.style.top = top+"px";
+    outline.style.height = height+"px";
+    click.style.transition = "opacity 180ms ease";
+    click.style.opacity = "0";
+    await move(st, agentIndex, left, top);
+    await wait(130 / st.speed);
+    outline.remove();
+    click.remove();
+  }
+
   async function traceComponentOutline(st, agentIndex, el, color, segmentIndex = 0, segmentCount = 1) {
     const rect = el.getBoundingClientRect();
     if (rect.width < 6 || rect.height < 6) return;
@@ -1030,9 +1073,9 @@
       padding:computed.padding, color:computed.color,
       font:computed.font, lineHeight:computed.lineHeight,
       letterSpacing:computed.letterSpacing, textAlign:computed.textAlign,
-      zIndex:"2147482620", opacity:"0.5", pointerEvents:"none",
+      zIndex:"2147482620", opacity:"0.7", pointerEvents:"none",
       outline:"1px solid "+agent.color,
-      outlineOffset:"2px", borderRadius:computed.borderRadius,
+      outlineOffset:"1px", borderRadius:computed.borderRadius,
       boxShadow:"0 0 7px "+agent.color+"44",
       transform:"none", transformOrigin:"top left",
       transition:"left "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),top "+(560/st.speed)+"ms cubic-bezier(.2,.8,.2,1),width "+(560/st.speed)+"ms ease,height "+(560/st.speed)+"ms ease,opacity .2s ease"
@@ -1202,12 +1245,6 @@
           jobs.push(assistComponent(st, task, (leadIndex+1+i)%st.agents.length, "copy"));
         }
         jobs.push(assistComponent(st, task, (leadIndex+4)%st.agents.length, "fill"));
-        const outlineCount = 3;
-        for (let i=0; i<outlineCount; i++) {
-          jobs.push(assistComponent(st, task, (leadIndex+5+i)%st.agents.length, {
-            segmentIndex:i, segmentCount:outlineCount
-          }));
-        }
       }
     }
     try {
@@ -1273,46 +1310,14 @@
     const frameTop = Math.min(y, bottom);
     const w = Math.max(3, Math.abs(right - x));
     const h = Math.max(3, Math.abs(bottom - y));
-    const aboutParagraphs = isAboutParagraph
-      ? Array.from(st.stage.querySelectorAll(".about-content p")) : [];
-    const aboutParagraphIndex = isAboutParagraph ? aboutParagraphs.indexOf(el) : -1;
-    const skipAboutOutline = isAboutParagraph && aboutParagraphIndex > 0;
-
-    // A parent column is directed only once. After its frame is drawn, the
-    // real column becomes visible and child cursors work inside it directly.
-    // Descendant tasks never draw another outline over the same column.
-    let ancestor = el.parentElement;
-    let insideDirectedColumn = false;
-    while (ancestor && ancestor !== st.stage) {
-      if (ancestor.matches && ancestor.matches("[data-swarm-item].swarm-directed")) {
-        insideDirectedColumn = true;
-        break;
-      }
-      ancestor = ancestor.parentElement;
-    }
-    const skipNestedOutline = insideDirectedColumn;
-    const isTextTarget = el.matches &&
-      el.matches(".section-heading,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
-    // Border tracing is reserved for actual text/sentences only. Structural
-    // cards, columns, images and other visual components are never framed.
-    const shouldDrawOutline = isTextTarget && !skipAboutOutline && !skipNestedOutline;
-
+    const isPhotoFrame = el.matches && el.matches(".about-photo-frame, .hero-photo-frame");
     await move(st, agentIndex, x, y);
     if (!st.running) return;
-    if (shouldDrawOutline) {
-      // Match the browser's native focus/selection treatment: apply a real
-      // CSS outline to the text element itself instead of drawing a frame
-      // with a cursor or creating a separate overlay box.
-      el.style.setProperty("--swarm-focus-color", a.color);
-      el.classList.add("swarm-focus-outline");
-      await wait(45 / st.speed);
-    } else {
-      // About paragraphs 2 and 3 follow immediately after the previous
-      // paragraph, with only a tiny pause; cursor movement stays eased.
-      await wait(isAboutParagraph ? 18 / st.speed : 45 / st.speed);
+    // Every component receives the same click-and-drag frame gesture.
+    // Photo frames keep their dedicated upward-drag assistant to avoid a duplicate.
+    if (!isPhotoFrame) {
+      await dragComponentOutline(st, agentIndex, el, a.color);
     }
-
-    if (!st.running) return;
 
     // Reveal structural columns immediately after their one-time outline.
     // Their child elements remain independently hidden and are built by
@@ -1349,6 +1354,7 @@
           width: smallWidth+"px",
           height: smallHeight+"px",
           opacity:"0",
+          outline:"1px solid #d6b56d", outlineOffset:"1px",
           borderRadius:getComputedStyle(el).borderRadius,
           transition:"left 900ms cubic-bezier(.2,.8,.2,1),top 900ms cubic-bezier(.2,.8,.2,1),width 760ms cubic-bezier(.2,.8,.2,1),height 760ms cubic-bezier(.2,.8,.2,1),opacity 180ms ease"
         });
@@ -1357,7 +1363,7 @@
         // Drag-copy: cursor 2 brings the photo from beyond the page edge
         // and drops its smaller copy at the upper-left of the photo frame.
         await move(st, dragIndex, sourceX+8, centerY);
-        photo.style.opacity = "1";
+        photo.style.opacity = "0.7";
         await wait(35/st.speed);
         photo.style.left = destX+"px";
         await move(st, dragIndex,
