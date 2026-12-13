@@ -1063,9 +1063,24 @@
       await move(st, agentIndex, right, bottom);
       await wait(90 / st.speed);
       copy.remove();
+    } else if (role === "fill") {
+      // Assistant follows the actual text rows, as if preparing each line
+      // for the lead cursor to enter and complete.
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rows = Array.from(range.getClientRects()).filter(r => r.width > 2 && r.height > 2);
+      const targets = rows.length ? rows.slice(0, 8) : [{left,top,width:right-left,height:bottom-top}];
+      for (const row of targets) {
+        if (!st.running) break;
+        const x = clamp(row.left + Math.min(8, row.width * .15), 6, Math.max(6, innerWidth-6));
+        const y = clamp(row.top + row.height * .55, 6, Math.max(6, innerHeight-6));
+        await move(st, agentIndex, x, y);
+        const mark = ghost(st, x, y, Math.max(8, Math.min(row.width * .32, 54)), Math.max(3, row.height * .35), agent.color);
+        await wait(45 / st.speed);
+        mark.remove();
+      }
     } else {
-      // The third cursor scans the component in a separate pass, like a
-      // worker checking its text/content area after the component is selected.
+      // Final assistant checks the component perimeter after preparation.
       const midY = clamp(top + Math.min(34, Math.max(12, (bottom-top)*.35)), 6, Math.max(6, innerHeight-6));
       await move(st, agentIndex, left, midY);
       await move(st, agentIndex, right, midY);
@@ -1079,13 +1094,18 @@
     const isHeroName = task.el.matches && task.el.matches(".hero-text h1");
     const helperA = (leadIndex + (isHeroName ? 2 : 1)) % st.agents.length;
     const helperB = (leadIndex + (isHeroName ? 3 : 2)) % st.agents.length;
-    // Hero name already has its own two-cursor handoff; keep the third
-    // cursor as an independent component-copy worker.
-    await Promise.all([
+    const helperC = (leadIndex + 3) % st.agents.length;
+    // Each regular component gets a lead cursor and three assistants:
+    // one transfers the component, one prepares text rows, and one verifies.
+    // The hero name already has its own second-cursor handoff, so it uses
+    // two additional assistants without borrowing another team's cursor.
+    const jobs = [
       build(st, task, leadIndex),
       assistComponent(st, task, helperA, "copy"),
-      assistComponent(st, task, helperB, "scan")
-    ]);
+      assistComponent(st, task, helperB, isHeroName ? "scan" : "fill")
+    ];
+    if (!isHeroName) jobs.push(assistComponent(st, task, helperC, "scan"));
+    await Promise.all(jobs);
   }
 
   async function build(st, task, agentIndex) {
@@ -1280,7 +1300,7 @@
       status(st, "Komponen belum ditandai untuk rebuild.");
       return;
     }
-    status(st, st.agents.length + " AI Agent mulai membangun komponen portfolio.");
+    status(st, "Setiap komponen dikerjakan satu cursor utama dengan tiga asisten: salin, siapkan isi, dan periksa hasil.");
     await wait(220);
     // Scrolling runs on its own animation frame loop and never waits for a
     // cursor, drag-copy, or typing task to finish.
