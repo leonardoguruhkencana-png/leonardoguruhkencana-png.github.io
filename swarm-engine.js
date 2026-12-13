@@ -616,38 +616,39 @@
     if (rect.width < 4 || rect.height < 4) return;
     const left = clamp(rect.left, 6, innerWidth - 6);
     const top = clamp(rect.top, 6, innerHeight - 6);
+    const right = clamp(rect.right, 6, innerWidth - 6);
     const bottom = clamp(rect.bottom, 6, innerHeight - 6);
     const width = Math.max(4, Math.min(rect.width, innerWidth - left - 4));
-    const height = Math.max(4, bottom - top);
+    const height = Math.max(4, Math.min(rect.height, innerHeight - top - 4));
     const agent = st.agents[agentIndex];
 
-    // Click at the lower-left corner, hold, then pull straight upward.
+    // Standard components: click at top-left and drag diagonally to bottom-right.
     const outline = document.createElement("div");
     outline.className = "leo-swarm-ghost";
     outline.style.setProperty("--cursor-color", color);
     Object.assign(outline.style, {
-      position:"fixed", left:left+"px", top:bottom+"px",
-      width:width+"px", height:"1px", boxSizing:"border-box",
+      position:"fixed", left:left+"px", top:top+"px",
+      width:"1px", height:"1px", boxSizing:"border-box",
       border:"1px solid "+color, borderRadius:getComputedStyle(el).borderRadius || "0",
       background:"transparent", opacity:".72", pointerEvents:"none",
       boxShadow:"0 0 5px "+color+"55",
-      transition:"top 620ms cubic-bezier(.2,.8,.2,1),height 620ms cubic-bezier(.2,.8,.2,1)"
+      transition:"width 620ms cubic-bezier(.2,.8,.2,1),height 620ms cubic-bezier(.2,.8,.2,1)"
     });
     const click = document.createElement("div");
     Object.assign(click.style, {
-      position:"fixed", left:(left-4)+"px", top:(bottom-4)+"px",
+      position:"fixed", left:(left-4)+"px", top:(top-4)+"px",
       width:"8px", height:"8px", border:"1px solid "+color,
       borderRadius:"50%", background:color+"55", pointerEvents:"none",
       boxShadow:"0 0 8px "+color, opacity:"1", zIndex:"2147482630"
     });
     st.agentLayer.append(outline, click);
-    await move(st, agentIndex, left, bottom);
+    await move(st, agentIndex, left, top);
     await wait(65 / st.speed);
-    outline.style.top = top+"px";
+    outline.style.width = width+"px";
     outline.style.height = height+"px";
     click.style.transition = "opacity 180ms ease";
     click.style.opacity = "0";
-    await move(st, agentIndex, left, top);
+    await move(st, agentIndex, right, bottom);
     await wait(130 / st.speed);
     outline.remove();
     click.remove();
@@ -1142,7 +1143,6 @@
       copy.style.top = targetY+"px";
       copy.style.width = to.width+"px";
       copy.style.height = to.height+"px";
-      await move(st, copyAgentIndex, targetX, targetY);
       await move(st, copyAgentIndex, targetX + to.width, targetY + to.height);
       await wait(70/st.speed);
     }
@@ -1164,37 +1164,56 @@
     const agent = st.agents[agentIndex];
     agent.el.style.opacity = "1";
     if (role === "photo-frame") {
-      // One continuous upward drag: the lower-left corner stays anchored
-      // while the photo-frame outline is pulled toward its upper-left corner.
+      // Profile frames keep their real silhouette (arch/circle/etc.).
+      // The outline is revealed from lower-left toward upper-right.
       const frame = document.createElement("div");
       frame.className = "leo-swarm-ghost";
       frame.style.setProperty("--cursor-color", agent.color);
-      const frameHeight = Math.max(3, rect.height);
+      const frameStyle = getComputedStyle(el);
       Object.assign(frame.style, {
-        position:"fixed", left:rect.left+"px", top:rect.bottom+"px",
-        width:Math.max(3,rect.width)+"px", height:"1px", boxSizing:"border-box",
-        border:"1.5px solid "+agent.color, borderRadius:getComputedStyle(el).borderRadius,
+        position:"fixed", left:rect.left+"px", top:rect.top+"px",
+        width:Math.max(3,rect.width)+"px", height:Math.max(3,rect.height)+"px",
+        boxSizing:"border-box", border:"1.5px solid "+agent.color,
+        borderRadius:frameStyle.borderRadius || "0",
         background:"transparent", opacity:"1", pointerEvents:"none",
         boxShadow:"0 0 12px "+agent.color+"aa",
-        transition:"top 760ms cubic-bezier(.2,.8,.2,1),height 760ms cubic-bezier(.2,.8,.2,1)"
+        clipPath:"inset(100% 100% 0 0)",
+        transition:"clip-path 760ms cubic-bezier(.2,.8,.2,1)"
       });
       st.agentLayer.appendChild(frame);
       await move(st, agentIndex,
         clamp(rect.left,6,innerWidth-6), clamp(rect.bottom,6,innerHeight-6));
       await wait(35/st.speed);
-      frame.style.top = rect.top+"px";
-      frame.style.height = frameHeight+"px";
+      frame.style.clipPath = "inset(0 0 0 0)";
       await move(st, agentIndex,
-        clamp(rect.left,6,innerWidth-6), clamp(rect.top,6,innerHeight-6));
+        clamp(rect.right,6,innerWidth-6), clamp(rect.top,6,innerHeight-6));
       await wait(180/st.speed);
       frame.remove();
     } else if (role === "copy") {
-      // A second cursor visibly selects and drags a translucent copy of the
-      // complete component boundary into place, independently of the lead.
+      // A second cursor click-drags a translucent visual copy from
+      // the component's upper-left toward its lower-right corner.
+      const copy = el.cloneNode(true);
+      copy.className = "leo-swarm-drag-copy";
+      copy.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+      copy.removeAttribute("id");
+      copy.querySelectorAll("[data-swarm-item]").forEach(node => node.removeAttribute("data-swarm-item"));
+      copy.querySelectorAll("script,style,video,audio,iframe").forEach(node => node.remove());
+      Object.assign(copy.style, {
+        position:"fixed", left:rect.left+"px", top:rect.top+"px",
+        width:rect.width+"px", height:rect.height+"px",
+        margin:"0", boxSizing:"border-box", overflow:"hidden",
+        zIndex:"2147482620", opacity:"0.7", pointerEvents:"none",
+        outline:"1px solid "+agent.color, outlineOffset:"1px",
+        borderRadius:getComputedStyle(el).borderRadius || "0",
+        transform:"none", transition:"opacity .18s ease"
+      });
+      st.agentLayer.appendChild(copy);
       await move(st, agentIndex, left, top);
-      const copy = ghost(st, left, top, Math.max(3, right-left), Math.max(3, bottom-top), agent.color);
+      await wait(55/st.speed);
       await move(st, agentIndex, right, bottom);
-      await wait(90 / st.speed);
+      await wait(90/st.speed);
+      copy.style.opacity = "0";
+      await wait(100/st.speed);
       copy.remove();
     } else if (role === "fill") {
       // Assistant follows the actual text rows, as if preparing each line
