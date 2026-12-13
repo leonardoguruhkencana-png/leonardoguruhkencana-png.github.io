@@ -1198,7 +1198,8 @@
         let otherWorker = 2;
         const jobs = batch.map((task, index) => {
           if (index === heroNameIndex) return build(st, task, 0);
-          return build(st, task, otherWorker++);
+          const slot = 2 + ((otherWorker++ - 2) % Math.max(1, workers - 2));
+          return build(st, task, slot);
         });
         await Promise.all(jobs);
       } else {
