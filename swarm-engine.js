@@ -103,7 +103,7 @@
         st.auto = !st.auto;
         b.textContent = st.auto ? "SCROLL: AUTO" : "SCROLL: MANUAL";
         b.classList.toggle("on", st.auto);
-        status(st, st.auto ? "Mode scroll otomatis aktif · halaman bergerak sendiri." : "Mode scroll manual aktif · gunakan roda mouse, touchpad, atau tombol keyboard untuk mengatur posisi halaman.");
+        status(st, st.auto ? "Mode scroll otomatis aktif · tim cursor tetap terkunci pada komponen masing-masing." : "Mode scroll manual aktif · tim cursor tetap terkunci dan mengikuti posisi komponen saat halaman digulir.");
       }
       if (b.dataset.live) goLive(st);
     });
