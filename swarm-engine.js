@@ -265,10 +265,9 @@
   }
 
   function growSwarm(st, requestedCount = 0) {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    const progress = clamp(window.scrollY / maxScroll, 0, 1);
-    const scrollDriven = st.agentCount + Math.floor(progress * (st.maxAgentCount - st.agentCount) * 1.35);
-    const desired = Math.min(st.maxAgentCount, Math.max(scrollDriven, requestedCount));
+    // Scale the available swarm to the actual component workload, not page
+    // scroll percentage. Each visible cursor is assigned to a real task role.
+    const desired = Math.min(st.maxAgentCount, Math.max(st.agentCount, requestedCount));
     while (st.agents.length < desired) {
       const i = st.agents.length;
       const el = document.createElement("div");
@@ -285,7 +284,7 @@
     }
     if (st.hud) {
       const label = st.hud.querySelector("#leo-swarm-status");
-      if (label) label.textContent = st.agents.length + " AI Agent aktif · " + Math.round(progress * 100) + "% halaman dijelajahi";
+      if (label) label.textContent = st.agents.length + " AI Agent tersedia · tim aktif mengikuti jumlah komponen";
     }
   }
 
@@ -807,15 +806,31 @@
     }
   }
 
-  async function typeTextLayer(st, text, element, rect, color, typingAgent) {
+  async function typeTextLayer(st, text, element, rect, color, typingAgent, rectProvider) {
     text = (text || "").trim().replace(/\s+/g, " ");
     if (!text) return;
     const cs = getComputedStyle(element);
     const typing = document.createElement("div");
     typing.className = "leo-swarm-typing";
     typing.style.setProperty("--cursor-color", color);
-    // Match the target's exact box. Never expand to the viewport or let long
-    // descriptions create a typing layer wider/taller than their component.
+    // The typing layer is anchored to the live DOM element, not the viewport
+    // coordinates captured before auto-scroll. This keeps long paragraphs,
+    // caret, and wrapping locked to their own component on every scroll frame.
+    const readRect = typeof rectProvider === "function"
+      ? rectProvider
+      : () => element && element.isConnected ? element.getBoundingClientRect() : rect;
+    const syncBounds = () => {
+      if (!typing.isConnected || !st.running) return;
+      const live = readRect() || rect;
+      const width = Math.max(1, live.width || rect.width);
+      const height = Math.max(1, live.height || rect.height);
+      Object.assign(typing.style, {
+        left:(live.left ?? rect.left)+"px", top:(live.top ?? rect.top)+"px",
+        width:width+"px", height:height+"px",
+        maxWidth:width+"px", maxHeight:height+"px"
+      });
+      typing._boundsFrame = requestAnimationFrame(syncBounds);
+    };
     Object.assign(typing.style, {
       left:rect.left+"px", top:rect.top+"px",
       width:Math.max(1, rect.width)+"px",
@@ -824,9 +839,11 @@
       maxHeight:Math.max(1, rect.height)+"px",
       color:cs.color, font:cs.font, lineHeight:cs.lineHeight,
       letterSpacing:cs.letterSpacing, textAlign:cs.textAlign,
-      textIndent:cs.textIndent
+      textIndent:cs.textIndent, whiteSpace:"normal",
+      overflowWrap:"anywhere", wordBreak:"normal"
     });
     st.agentLayer.appendChild(typing);
+    syncBounds();
     // Once the field is clicked, only the caret remains visible.
     if (typingAgent && typingAgent.el) typingAgent.el.style.opacity = "0";
     const stride = Math.max(1, Math.ceil(text.length / 64));
@@ -836,6 +853,7 @@
     }
     typing.textContent = text;
     await wait(420 / st.speed);
+    if (typing._boundsFrame) cancelAnimationFrame(typing._boundsFrame);
     typing.remove();
   }
 
@@ -861,7 +879,7 @@
 
     status(st, "Cursor pertama mengetik LEONARDO pada baris nama utama.");
     await move(st, leadIndex, clamp(firstRect.left,8,innerWidth-8), clamp(firstRect.top,8,innerHeight-8));
-    await typeTextLayer(st, "LEONARDO", name, firstRect, lead.color);
+    await typeTextLayer(st, "LEONARDO", name, firstRect, lead.color, null, () => firstRange.getBoundingClientRect());
     if (!st.running) return true;
 
     // Cursor kedua visibly copies the completed first line before continuing
@@ -902,7 +920,7 @@
     status(st, "Dua asisten menyiapkan area baris kedua secara bergantian agar tidak memotong jalur cursor pengetik.");
     await lineCrew(assistantA, "prepare");
     status(st, "Cursor kedua mengetik GURUH KENCANA pada area judul yang sudah disiapkan.");
-    await typeTextLayer(st, "GURUH KENCANA", second, secondRect, copier.color);
+    await typeTextLayer(st, "GURUH KENCANA", second, secondRect, copier.color, null, () => second.getBoundingClientRect());
     status(st, "Asisten terakhir memeriksa hasil pengetikan tanpa melintasi area cursor utama.");
     await lineCrew(assistantB, "check");
     name.classList.add("swarm-built");
@@ -1445,6 +1463,12 @@
       !el.matches("img,h1,h2,h3,h4,p,li,small,strong,span,a,button,label,figcaption,.tagline,.logo,.card-number,.closing-label,.closing-role,.notes-kicker");
     if (isStructural) {
       el.classList.add("swarm-built");
+      // Dense components get a fourth worker to map their inner text rows.
+      // This assistant is only allocated when the current team has that slot.
+      const innerWorkload = el.querySelectorAll("[data-swarm-item]").length;
+      if (innerWorkload >= 3 && st.agents[agentIndex + 3]) {
+        await assistComponent(st, task, agentIndex + 3, "fill");
+      }
     }
 
     if (el.matches && el.matches("img")) {
@@ -1589,19 +1613,12 @@
     } catch (e) {}
   }
 
-  function makeBatch(st, cursor) {
-    const first = st.tasks[cursor];
-    const firstTop = first.el.getBoundingClientRect().top;
-    const batch = [];
-    // Keep a small working zone so every agent is operating on visible targets.
-    while (cursor < st.tasks.length && batch.length < 18) {
-      const task = st.tasks[cursor];
-      const top = task.el.getBoundingClientRect().top;
-      if (batch.length && top - firstTop > innerHeight * 0.38) break;
-      batch.push(task);
-      cursor++;
-    }
-    return {batch, next:cursor};
+  function teamSizeForTask(task) {
+    const el = task.el;
+    if (el.matches && el.matches(".hero-text h1")) return 4;
+    if (el.matches && el.matches("img,.about-photo-frame,.hero-photo-frame")) return 3;
+    const innerWorkload = el.querySelectorAll ? el.querySelectorAll("[data-swarm-item]").length : 0;
+    return innerWorkload >= 3 ? 4 : 3;
   }
 
   async function execute(st) {
@@ -1634,8 +1651,9 @@
       const firstPendingRect = pending[0].el.getBoundingClientRect();
       const firstDocTop = firstPendingRect.top + window.scrollY;
       const batch = [];
-      const queueCapacity = Math.max(1, Math.floor(st.maxAgentCount / 5));
-      for (let i = 0; i < pending.length && batch.length < queueCapacity;) {
+      const teamSizes = [];
+      let agentBudget = 0;
+      for (let i = 0; i < pending.length && batch.length < Math.floor(st.maxAgentCount / 3);) {
         const task = pending[i];
         if (task.el.classList.contains("swarm-built")) { pending.splice(i, 1); continue; }
 
@@ -1669,9 +1687,16 @@
         const docTop = rect.top + window.scrollY;
         if (batch.length && docTop - firstDocTop > innerHeight * 0.38) break;
 
+        // Team size follows the actual workload of this component. Three
+        // agents handle placement/copy/typing; dense components receive a
+        // fourth assistant to trace and prepare their inner content.
+        const teamSize = teamSizeForTask(task);
+        if (batch.length && agentBudget + teamSize > st.maxAgentCount) break;
         // Visibility is deliberately not checked: nearby tasks can be worked
         // on before auto-scroll brings them onto the screen.
         batch.push(task);
+        teamSizes.push(teamSize);
+        agentBudget += teamSize;
         pending.splice(i, 1);
       }
       if (!batch.length) {
@@ -1679,19 +1704,22 @@
         await wait(45);
         continue;
       }
-      // Scale the visible swarm to the actual workload. The hero name gets
-      // one additional dedicated copier so its two-line handoff never borrows
-      // a cursor assigned to another component.
-      const heroNameIndex = batch.findIndex(task => task.el.matches && task.el.matches(".hero-text h1"));
-      const dedicated = heroNameIndex >= 0 ? 0 : 0;
-      const requested = Math.min(st.maxAgentCount, batch.length * 5 + dedicated);
+      // Allocate non-overlapping cursor groups per component. Busy areas get
+      // more concurrent teams; simple text targets keep a compact three-agent
+      // crew. No cursor is shared by neighboring components in the same batch.
+      const requested = Math.min(st.maxAgentCount, agentBudget);
       growSwarm(st, requested);
-      const workers = Math.min(st.agents.length, requested);
-      st.agents.forEach((agent, index) => {
+      st.agents.forEach(agent => {
         agent.el.style.transition = "opacity .18s ease";
         agent.el.style.opacity = "0";
       });
-      await Promise.all(batch.map((task, index) => buildWithTeam(st, task, index * 5)));
+      let nextAgentIndex = 0;
+      const teamJobs = batch.map((task, index) => {
+        const assignedIndex = nextAgentIndex;
+        nextAgentIndex += teamSizes[index];
+        return buildWithTeam(st, task, assignedIndex);
+      });
+      await Promise.all(teamJobs);
     }
 
     if (!st.running) return;
