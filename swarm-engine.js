@@ -705,7 +705,38 @@
     await wait(75/st.speed);
     copied.remove();
     await move(st, copyIndex, clamp(secondRect.left,8,innerWidth-8), clamp(secondRect.top,8,innerHeight-8));
-    await typeTextLayer(st, "GURUH KENCANA", second, secondRect, copier.color);
+
+    // The GURUH KENCANA line gets its own assistant crew while the second
+    // cursor types. These helpers work only on the second-line rectangle.
+    const assistantA = (leadIndex + 2) % st.agents.length;
+    const assistantB = (leadIndex + 3) % st.agents.length;
+    const lineCrew = async (agentIndex, role) => {
+      const agent = st.agents[agentIndex];
+      if (!agent || agentIndex === leadIndex || agentIndex === copyIndex) return;
+      const left = clamp(secondRect.left + 2, 6, Math.max(6, innerWidth-6));
+      const right = clamp(secondRect.right - 2, 6, Math.max(6, innerWidth-6));
+      const top = clamp(secondRect.top + secondRect.height * .5, 6, Math.max(6, innerHeight-6));
+      agent.el.style.opacity = "1";
+      if (role === "prepare") {
+        await move(st, agentIndex, left, top);
+        const guide = ghost(st, left, secondRect.top, Math.max(8, right-left), Math.max(5, secondRect.height), agent.color);
+        await move(st, agentIndex, right, top);
+        await wait(65/st.speed);
+        guide.remove();
+      } else {
+        await move(st, agentIndex, left, top);
+        await move(st, agentIndex, (left+right)/2, top);
+        await move(st, agentIndex, right, top);
+        await move(st, agentIndex, right, clamp(secondRect.bottom-2, 6, Math.max(6, innerHeight-6)));
+      }
+      agent.el.style.opacity = "0";
+    };
+    status(st, "Cursor kedua mengetik GURUH KENCANA dibantu dua asisten yang menyiapkan baris dan memeriksa hasilnya.");
+    await Promise.all([
+      typeTextLayer(st, "GURUH KENCANA", second, secondRect, copier.color),
+      lineCrew(assistantA, "prepare"),
+      lineCrew(assistantB, "check")
+    ]);
     name.classList.add("swarm-built");
     name.querySelectorAll("[data-swarm-item]").forEach(child => child.classList.add("swarm-built"));
     return true;
@@ -1099,12 +1130,16 @@
     // one transfers the component, one prepares text rows, and one verifies.
     // The hero name already has its own second-cursor handoff, so it uses
     // two additional assistants without borrowing another team's cursor.
-    const jobs = [
-      build(st, task, leadIndex),
-      assistComponent(st, task, helperA, "copy"),
-      assistComponent(st, task, helperB, isHeroName ? "scan" : "fill")
-    ];
-    if (!isHeroName) jobs.push(assistComponent(st, task, helperC, "scan"));
+    const jobs = [build(st, task, leadIndex)];
+    if (!isHeroName) {
+      jobs.push(
+        assistComponent(st, task, helperA, "copy"),
+        assistComponent(st, task, helperB, "fill"),
+        assistComponent(st, task, helperC, "scan")
+      );
+    }
+    // The hero-name workflow manages its own dedicated assistants so they
+    // can join specifically during the GURUH KENCANA typing phase.
     await Promise.all(jobs);
   }
 
